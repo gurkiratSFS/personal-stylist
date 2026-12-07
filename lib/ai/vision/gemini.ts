@@ -1,6 +1,7 @@
 import {
   STYLING_SYSTEM_PROMPT,
   buildCategorizeItemUserPrompt,
+  buildColorAnalysisUserPrompt,
   buildCompareUserPrompt,
   buildFollowUpUserPrompt,
   buildGenerateCombinationsUserPrompt,
@@ -8,6 +9,7 @@ import {
 } from "@/lib/ai/vision/prompt";
 import type {
   CategorizeItemInput,
+  ColorVisionInput,
   CompareVisionInput,
   FollowUpVisionInput,
   GenerateCombinationsVisionInput,
@@ -132,6 +134,30 @@ const GENERATE_COMBINATIONS_RESPONSE_SCHEMA = {
     },
   },
   required: ["combinations"],
+} as const;
+
+const COLOR_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    undertone: { type: "STRING" },
+    confidence: { type: "STRING" },
+    summary: { type: "STRING" },
+    palette: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          hex: { type: "STRING" },
+          role: { type: "STRING" },
+          note: { type: "STRING", nullable: true },
+        },
+        required: ["name", "hex", "role"],
+      },
+    },
+    clothing_tips: { type: "ARRAY", items: { type: "STRING" } },
+  },
+  required: ["undertone", "confidence", "summary", "palette", "clothing_tips"],
 } as const;
 
 function redactKey(message: string, apiKey: string) {
@@ -325,6 +351,19 @@ export function createGeminiAnalyzer(config: GeminiConfig): VisionAnalyzer & {
         userText: buildGenerateCombinationsUserPrompt(input),
         images: [],
         responseSchema: GENERATE_COMBINATIONS_RESPONSE_SCHEMA,
+      });
+      lastUsage = result.usage ?? null;
+      return result.payload;
+    },
+    async analyzeColor(input: ColorVisionInput) {
+      const image = await imageUrlToInlineData(input.imageUrl, fetchImpl);
+      const result = await callGemini({
+        apiKey: config.apiKey,
+        model: config.model,
+        fetchImpl,
+        userText: buildColorAnalysisUserPrompt(input),
+        images: [image],
+        responseSchema: COLOR_RESPONSE_SCHEMA,
       });
       lastUsage = result.usage ?? null;
       return result.payload;

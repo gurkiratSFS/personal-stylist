@@ -35,4 +35,14 @@ describe("photoRegisterSchema", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("accepts color analysis photo type", () => {
+    const parsed = photoRegisterSchema.parse({
+      photo_type: "color",
+      storage_path: "u1/p1/color.jpg",
+      consent_storage: true,
+    });
+    expect(parsed.photo_type).toBe("color");
+  });
 });
+

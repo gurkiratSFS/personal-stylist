@@ -129,6 +129,7 @@ export const PHOTO_TYPES = [
   { value: "face", label: "Face" },
   { value: "full_body", label: "Full body" },
   { value: "other", label: "Other" },
+  { value: "color", label: "Color analysis" },
 ] as const;
 
 export type OptionValue<T extends readonly { value: string }[]> = T[number]["value"];

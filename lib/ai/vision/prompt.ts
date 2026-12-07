@@ -1,5 +1,6 @@
 import type {
   CategorizeItemInput,
+  ColorVisionInput,
   CompareVisionInput,
   FollowUpVisionInput,
   GenerateCombinationsVisionInput,
@@ -16,6 +17,12 @@ Hard rules:
 - Do not give medical, dermatological, or diagnostic advice.
 - Be specific, kind, and actionable. Prefer concrete swaps over vague praise.
 - Return JSON only that matches the requested schema.`;
+
+export const COLOR_SYSTEM_RULES = `Personal color analysis rules:
+- Estimate clothing undertone only from visible facial coloring characteristics in the photo (relative warmth/coolness of skin cast under typical lighting).
+- Never label ethnicity, race, medical conditions, dermatology, aging, or attractiveness.
+- Never invent clinical diagnoses. This is a styling palette estimate only.
+- Prefer honest lower confidence when lighting is harsh, filtered, or unclear.`;
 
 export function buildOutfitUserPrompt(input: OutfitVisionInput) {
   const categories = OUTFIT_CATEGORY_VALUES.join(", ");
@@ -201,4 +208,31 @@ Respond with JSON:
     }
   ]
 }`;
+}
+
+export function buildColorAnalysisUserPrompt(input: ColorVisionInput) {
+  return `${COLOR_SYSTEM_RULES}
+
+Estimate a personal clothing color profile from this face photo.
+
+User context:
+${styleContextBits(input.styleContext)}
+
+Respond with JSON:
+{
+  "undertone": "warm" | "cool" | "neutral",
+  "confidence": "low" | "medium" | "high",
+  "summary": short styling-facing explanation of the estimate (no medical or ethnicity language),
+  "palette": [
+    {
+      "name": color name,
+      "hex": "#RRGGBB",
+      "role": "best" | "good" | "neutral" | "accent" | "avoid",
+      "note": optional short tip
+    }
+  ],
+  "clothing_tips": string[]
+}
+
+Provide 4–12 palette swatches useful for clothing. Use "avoid" only for colors that typically clash for this estimate, framed as “use sparingly”.`;
 }

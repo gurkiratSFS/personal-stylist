@@ -54,6 +54,11 @@ export type GenerateCombinationsVisionInput = {
   styleContext?: StyleContextSummary;
 };
 
+export type ColorVisionInput = {
+  imageUrl: string;
+  styleContext?: StyleContextSummary;
+};
+
 export interface VisionAnalyzer {
   id: string;
   model: string;
@@ -62,6 +67,7 @@ export interface VisionAnalyzer {
   compareOutfits(input: CompareVisionInput): Promise<unknown>;
   categorizeItem(input: CategorizeItemInput): Promise<unknown>;
   generateCombinations(input: GenerateCombinationsVisionInput): Promise<unknown>;
+  analyzeColor(input: ColorVisionInput): Promise<unknown>;
 }
 
 export type VisionAnalyzerResult =

@@ -9,6 +9,7 @@ export const PROTECTED_APP_PATHS = [
   "/onboarding",
   "/profile",
   "/wardrobe",
+  "/color",
   "/discover",
   "/assistant",
   "/analyze",

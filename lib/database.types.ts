@@ -75,6 +75,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"color_profiles": {
+                  Row: {
+                    "confidence": string,"created_at": string,"id": string,"job_id": string | null,"palette": NonNullable<Json>,"palette_override": Json | null,"source_photo_id": string | null,"source_photo_path": string | null,"summary": string | null,"undertone_estimate": string,"undertone_override": string | null,"updated_at": string,"user_corrections": NonNullable<Json>,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confidence"?: string,"created_at"?: string,"id"?: string,"job_id"?: string | null,"palette"?: NonNullable<Json>,"palette_override"?: Json | null,"source_photo_id"?: string | null,"source_photo_path"?: string | null,"summary"?: string | null,"undertone_estimate": string,"undertone_override"?: string | null,"updated_at"?: string,"user_corrections"?: NonNullable<Json>,"user_id": string
+                  }
+                  Update: {
+                    "confidence"?: string,"created_at"?: string,"id"?: string,"job_id"?: string | null,"palette"?: NonNullable<Json>,"palette_override"?: Json | null,"source_photo_id"?: string | null,"source_photo_path"?: string | null,"summary"?: string | null,"undertone_estimate"?: string,"undertone_override"?: string | null,"updated_at"?: string,"user_corrections"?: NonNullable<Json>,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "color_profiles_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "ai_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "color_profiles_source_photo_id_fkey"
+      columns: ["source_photo_id"]
+isOneToOne: false
+      referencedRelation: "user_photos"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"outfit_calendar": {
                   Row: {
                     "combination_id": string,"created_at": string,"id": string,"notes": string | null,"scheduled_date": string,"updated_at": string,"user_id": string

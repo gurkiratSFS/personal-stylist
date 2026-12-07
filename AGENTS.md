@@ -21,7 +21,7 @@ Each phase ships a complete user-facing slice: migrations, row-level security, s
 2. Style profile — progressive onboarding, preferences, private photos, editable Style DNA (Done).
 3. Outfit analyzer — upload, validated structured AI feedback, saved analyses (Done).
 4. Wardrobe — items, AI categorize, manual + AI combinations, favorites, calendar (Done).
-5. Color analysis — palette from a photo, user corrections.
+5. Color analysis — palette from a photo, user corrections (Done).
 6. Grooming studio — hair, beard, and routine guidance. No medical diagnosis.
 7. Habits — challenges, reminders, streaks, achievements.
 8. Trends — live data from a permitted source only.

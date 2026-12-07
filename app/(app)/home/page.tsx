@@ -31,6 +31,13 @@ const journeys = [
     image: "/images/preview-wardrobe-ui.jpg",
   },
   {
+    title: "Find your colors",
+    body: "Estimate undertone and a clothing palette from a face photo, then explore occasions.",
+    href: "/color",
+    cta: "Open color",
+    image: "/images/preview-wardrobe-ui.jpg",
+  },
+  {
     title: "Discover trends",
     body: "Explore current fashion once a live discovery source is connected.",
     href: "/discover",

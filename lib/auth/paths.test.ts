@@ -17,6 +17,7 @@ describe("auth path helpers", () => {
     expect(isProtectedAppPath("/onboarding")).toBe(true);
     expect(isProtectedAppPath("/profile")).toBe(true);
     expect(isProtectedAppPath("/analyze")).toBe(true);
+    expect(isProtectedAppPath("/color")).toBe(true);
     expect(isProtectedAppPath("/grooming")).toBe(true);
     expect(isProtectedAppPath("/shopping")).toBe(true);
     expect(isProtectedAppPath("/login")).toBe(false);

@@ -1,4 +1,5 @@
 import { createGeminiAnalyzer } from "@/lib/ai/vision/gemini";
+import { colorAnalysisReportSchema } from "@/lib/color/schemas";
 import { outfitAnalysisReportSchema } from "@/lib/outfits/schemas";
 import { OUTFIT_CATEGORY_VALUES } from "@/lib/outfits/options";
 
@@ -136,6 +137,53 @@ describe("createGeminiAnalyzer", () => {
     });
 
     expect(() => outfitAnalysisReportSchema.parse(raw)).toThrow();
+  });
+
+  it("returns a color analysis payload that Zod can accept", async () => {
+    const payload = {
+      undertone: "cool",
+      confidence: "medium",
+      summary: "Cool cast suggests clear blues and cool neutrals.",
+      palette: [
+        { name: "True navy", hex: "#1e3a5f", role: "best" },
+        { name: "Charcoal", hex: "#3a3a3a", role: "good" },
+        { name: "White", hex: "#f5f5f5", role: "neutral" },
+        { name: "Berry", hex: "#7a3e5c", role: "accent" },
+      ],
+      clothing_tips: ["Keep cool metals near the face."],
+    };
+    const fetchImpl = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("generativelanguage.googleapis.com")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              candidates: [
+                { content: { parts: [{ text: JSON.stringify(payload) }] } },
+              ],
+            }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => "image/jpeg" },
+        arrayBuffer: async () => new ArrayBuffer(8),
+      } as unknown as Response;
+    });
+
+    const analyzer = createGeminiAnalyzer({
+      apiKey: "secret-key-abc",
+      model: "gemini-2.5-flash",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+
+    const raw = await analyzer.analyzeColor({
+      imageUrl: "https://example.com/face.jpg",
+    });
+    expect(colorAnalysisReportSchema.parse(raw).undertone).toBe("cool");
   });
 
   it("redacts the API key from error messages", async () => {
