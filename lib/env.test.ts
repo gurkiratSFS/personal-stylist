@@ -10,12 +10,13 @@ describe("readPublicEnv", () => {
     expect(readPublicEnv(validPublic)).toEqual(validPublic);
   });
 
-  it("throws a Zod error when the URL is missing", () => {
+  it("throws a clear error when the URL is missing", () => {
     expect(() =>
       readPublicEnv({
+        NEXT_PUBLIC_SUPABASE_URL: undefined,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "publishable-key",
       }),
-    ).toThrow();
+    ).toThrow(/Missing or invalid public env/);
   });
 
   it("does not expose SUPABASE_SECRET_KEY on the public schema", () => {

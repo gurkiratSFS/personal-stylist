@@ -10,7 +10,7 @@ import { readPublicEnv } from "@/lib/env";
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
-  const env = readPublicEnv(process.env);
+  const env = readPublicEnv();
 
   const supabase = createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,

@@ -5,7 +5,7 @@ import type { Database } from "@/lib/database.types";
 import { readPublicEnv } from "@/lib/env";
 
 export async function createServerSupabaseClient() {
-  const env = readPublicEnv(process.env);
+  const env = readPublicEnv();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(

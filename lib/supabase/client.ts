@@ -4,7 +4,7 @@ import type { Database } from "@/lib/database.types";
 import { readPublicEnv } from "@/lib/env";
 
 export function createBrowserSupabaseClient(
-  env = readPublicEnv(process.env),
+  env = readPublicEnv(),
 ) {
   return createBrowserClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,

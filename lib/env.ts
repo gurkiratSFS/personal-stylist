@@ -30,40 +30,99 @@ export const serverEnvSchema = publicEnvSchema.extend({
   PINTEREST_APP_SECRET: z.string().min(1).optional(),
 });
 
-export function readPublicEnv(source: Record<string, string | undefined>) {
-  return publicEnvSchema.parse({
-    NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
-      source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-  });
+function formatEnvIssues(error: z.ZodError) {
+  return error.issues
+    .map((issue) => `${issue.path.join(".") || "env"}: ${issue.message}`)
+    .join("; ");
 }
 
-export function readServerEnv(source: Record<string, string | undefined>) {
-  return serverEnvSchema.parse({
-    NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
+/** Static process.env reads so Next can inline vars for Edge/middleware. */
+function livePublicEnv(): Record<string, string | undefined> {
+  return {
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
-      source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    SUPABASE_SECRET_KEY: source.SUPABASE_SECRET_KEY,
-    VISION_PROVIDER: source.VISION_PROVIDER || undefined,
-    XAI_API_KEY: source.XAI_API_KEY || undefined,
-    XAI_MODEL: source.XAI_MODEL || undefined,
-    XAI_IMAGE_MODEL: source.XAI_IMAGE_MODEL || undefined,
-    GOOGLE_GEMINI_API_KEY: source.GOOGLE_GEMINI_API_KEY || undefined,
-    GEMINI_MODEL: source.GEMINI_MODEL || undefined,
-    GEMINI_IMAGE_MODEL: source.GEMINI_IMAGE_MODEL || undefined,
-    INTERNAL_RUNNER_TOKEN: source.INTERNAL_RUNNER_TOKEN || undefined,
-    APP_URL: source.APP_URL || undefined,
-    SMTP_HOST: source.SMTP_HOST || undefined,
-    SMTP_PORT: source.SMTP_PORT || undefined,
-    SMTP_USER: source.SMTP_USER || undefined,
-    SMTP_PASS: source.SMTP_PASS || undefined,
-    SMTP_FROM: source.SMTP_FROM || undefined,
-    CRON_SECRET: source.CRON_SECRET || undefined,
-    YOUTUBE_API_KEY: source.YOUTUBE_API_KEY || undefined,
-    PINTEREST_ACCESS_TOKEN: source.PINTEREST_ACCESS_TOKEN || undefined,
-    PINTEREST_APP_ID: source.PINTEREST_APP_ID || undefined,
-    PINTEREST_APP_SECRET: source.PINTEREST_APP_SECRET || undefined,
-  });
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  };
+}
+
+function liveServerEnv(): Record<string, string | undefined> {
+  return {
+    ...livePublicEnv(),
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    VISION_PROVIDER: process.env.VISION_PROVIDER || undefined,
+    XAI_API_KEY: process.env.XAI_API_KEY || undefined,
+    XAI_MODEL: process.env.XAI_MODEL || undefined,
+    XAI_IMAGE_MODEL: process.env.XAI_IMAGE_MODEL || undefined,
+    GOOGLE_GEMINI_API_KEY: process.env.GOOGLE_GEMINI_API_KEY || undefined,
+    GEMINI_MODEL: process.env.GEMINI_MODEL || undefined,
+    GEMINI_IMAGE_MODEL: process.env.GEMINI_IMAGE_MODEL || undefined,
+    INTERNAL_RUNNER_TOKEN: process.env.INTERNAL_RUNNER_TOKEN || undefined,
+    APP_URL: process.env.APP_URL || undefined,
+    SMTP_HOST: process.env.SMTP_HOST || undefined,
+    SMTP_PORT: process.env.SMTP_PORT || undefined,
+    SMTP_USER: process.env.SMTP_USER || undefined,
+    SMTP_PASS: process.env.SMTP_PASS || undefined,
+    SMTP_FROM: process.env.SMTP_FROM || undefined,
+    CRON_SECRET: process.env.CRON_SECRET || undefined,
+    YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY || undefined,
+    PINTEREST_ACCESS_TOKEN: process.env.PINTEREST_ACCESS_TOKEN || undefined,
+    PINTEREST_APP_ID: process.env.PINTEREST_APP_ID || undefined,
+    PINTEREST_APP_SECRET: process.env.PINTEREST_APP_SECRET || undefined,
+  };
+}
+
+export function readPublicEnv(source?: Record<string, string | undefined>) {
+  const values = source
+    ? {
+        NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+          source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      }
+    : livePublicEnv();
+  const parsed = publicEnvSchema.safeParse(values);
+  if (!parsed.success) {
+    throw new Error(
+      `Missing or invalid public env (${formatEnvIssues(parsed.error)}). Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.`,
+    );
+  }
+  return parsed.data;
+}
+
+export function readServerEnv(source?: Record<string, string | undefined>) {
+  const values = source
+    ? {
+        NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+          source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        SUPABASE_SECRET_KEY: source.SUPABASE_SECRET_KEY,
+        VISION_PROVIDER: source.VISION_PROVIDER || undefined,
+        XAI_API_KEY: source.XAI_API_KEY || undefined,
+        XAI_MODEL: source.XAI_MODEL || undefined,
+        XAI_IMAGE_MODEL: source.XAI_IMAGE_MODEL || undefined,
+        GOOGLE_GEMINI_API_KEY: source.GOOGLE_GEMINI_API_KEY || undefined,
+        GEMINI_MODEL: source.GEMINI_MODEL || undefined,
+        GEMINI_IMAGE_MODEL: source.GEMINI_IMAGE_MODEL || undefined,
+        INTERNAL_RUNNER_TOKEN: source.INTERNAL_RUNNER_TOKEN || undefined,
+        APP_URL: source.APP_URL || undefined,
+        SMTP_HOST: source.SMTP_HOST || undefined,
+        SMTP_PORT: source.SMTP_PORT || undefined,
+        SMTP_USER: source.SMTP_USER || undefined,
+        SMTP_PASS: source.SMTP_PASS || undefined,
+        SMTP_FROM: source.SMTP_FROM || undefined,
+        CRON_SECRET: source.CRON_SECRET || undefined,
+        YOUTUBE_API_KEY: source.YOUTUBE_API_KEY || undefined,
+        PINTEREST_ACCESS_TOKEN: source.PINTEREST_ACCESS_TOKEN || undefined,
+        PINTEREST_APP_ID: source.PINTEREST_APP_ID || undefined,
+        PINTEREST_APP_SECRET: source.PINTEREST_APP_SECRET || undefined,
+      }
+    : liveServerEnv();
+  const parsed = serverEnvSchema.safeParse(values);
+  if (!parsed.success) {
+    throw new Error(
+      `Missing or invalid server env (${formatEnvIssues(parsed.error)}).`,
+    );
+  }
+  return parsed.data;
 }
 
 export type VisionProvider = z.infer<typeof visionProviderSchema>;

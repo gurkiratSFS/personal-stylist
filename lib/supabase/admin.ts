@@ -4,7 +4,7 @@ import type { Database } from "@/lib/database.types";
 import { readServerEnv } from "@/lib/env";
 
 export function createServiceSupabaseClient(
-  source: Record<string, string | undefined> = process.env,
+  source?: Record<string, string | undefined>,
 ) {
   const env = readServerEnv(source);
   return createClient<Database>(
