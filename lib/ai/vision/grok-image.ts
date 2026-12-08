@@ -18,8 +18,28 @@ type GrokImageResponse = {
     url?: string | null;
     mime_type?: string | null;
   }>;
-  error?: { message?: string };
+  code?: string;
+  error?: string | { message?: string };
+  message?: string;
 };
+
+function formatGrokImageError(
+  status: number,
+  parsed: GrokImageResponse,
+  rawText: string,
+) {
+  const fromError =
+    typeof parsed.error === "string"
+      ? parsed.error
+      : parsed.error?.message;
+  const detail =
+    fromError ||
+    parsed.message ||
+    (parsed.code ? `${parsed.code}` : null) ||
+    rawText.slice(0, 300) ||
+    `status ${status}`;
+  return `Grok image request failed (${status}): ${detail}`;
+}
 
 function redactKey(message: string, apiKey: string) {
   return message.split(apiKey).join("[REDACTED]");
@@ -66,6 +86,13 @@ export async function callGrokImageEdit(options: {
     throw new Error("At least one reference image is required.");
   }
 
+  // Groq keys look like gsk_*; xAI console keys are typically xai-*.
+  if (/^gsk_/i.test(options.apiKey.trim())) {
+    throw new Error(
+      "XAI_API_KEY looks like a Groq key (gsk_…). Use an xAI key from https://console.x.ai for api.x.ai image edits.",
+    );
+  }
+
   const body: Record<string, unknown> = {
     model: options.model,
     prompt: options.prompt,
@@ -77,14 +104,13 @@ export async function callGrokImageEdit(options: {
     body.aspect_ratio = options.aspectRatio;
   }
 
+  // Prefer `images[]` for 2+ refs; single image uses `image.url` (data URI OK).
   if (options.images.length === 1) {
     body.image = {
       url: toDataUri(options.images[0]),
-      type: "image_url",
     };
   } else {
     body.images = options.images.map((image) => ({
-      type: "image_url",
       url: toDataUri(image),
     }));
   }
@@ -121,8 +147,7 @@ export async function callGrokImageEdit(options: {
   if (!response.ok) {
     throw new Error(
       redactKey(
-        parsed.error?.message ||
-          `Grok image request failed (${response.status}).`,
+        formatGrokImageError(response.status, parsed, rawText),
         options.apiKey,
       ),
     );
