@@ -15,9 +15,16 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Outfit combinations" };
 export const instant = false;
 
-export default async function WardrobeCombinationsPage() {
+export default async function WardrobeCombinationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ fromTrend?: string; trendTitle?: string }>;
+}) {
   await connection();
   const user = await requireUser();
+  const params = await searchParams;
+  const fromTrend = params.fromTrend?.trim() || null;
+  const trendTitle = params.trendTitle?.trim() || null;
   const visionReady = isVisionConfigured();
   const [items, combinations] = await Promise.all([
     listWardrobeItems(user.id),
@@ -43,6 +50,36 @@ export default async function WardrobeCombinationsPage() {
           Plan on calendar
         </Link>
       </div>
+
+      {fromTrend ? (
+        <section className="rounded-[1.3rem] border border-accent/30 bg-mist px-5 py-5">
+          <p className="text-xs tracking-[0.16em] text-accent uppercase">
+            Recreate from Discover
+          </p>
+          <p className="mt-2 font-display text-xl tracking-tight">
+            {trendTitle || "Saved inspiration"}
+          </p>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Build a combination from your closet that echoes this trend. AI
+            recreate is not required — pick pieces that match the vibe, then save
+            the look.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href={`/discover/${fromTrend}`}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              Back to trend
+            </Link>
+            <Link
+              href="/wardrobe/combinations"
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+            >
+              Dismiss
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {!visionReady ? <WardrobeSetupRequired /> : null}
 

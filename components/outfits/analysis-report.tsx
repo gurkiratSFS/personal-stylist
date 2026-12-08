@@ -4,7 +4,12 @@ import Image from "next/image";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { deleteOutfitAction, saveLookAction, unsaveLookAction } from "@/app/outfits/actions";
+import {
+  addLookToWardrobeAction,
+  deleteOutfitAction,
+  saveLookAction,
+  unsaveLookAction,
+} from "@/app/outfits/actions";
 import { CategoryScoreBar } from "@/components/outfits/category-score-bar";
 import { FollowUpThread, type FollowUpItem } from "@/components/outfits/follow-up-thread";
 import { ScoreRing } from "@/components/outfits/score-ring";
@@ -25,6 +30,7 @@ export function AnalysisReport({
   signedUrl,
   saved,
   visionReady,
+  wardrobeItemId = null,
 }: {
   analysis: {
     id: string;
@@ -46,9 +52,13 @@ export function AnalysisReport({
   signedUrl: string | null;
   saved: boolean;
   visionReady: boolean;
+  wardrobeItemId?: string | null;
 }) {
   const router = useRouter();
   const [isSaved, setIsSaved] = useState(saved);
+  const [filedItemId, setFiledItemId] = useState<string | null>(wardrobeItemId);
+  const [wardrobeMessage, setWardrobeMessage] = useState<string | null>(null);
+  const [wardrobeError, setWardrobeError] = useState<string | null>(null);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -127,6 +137,37 @@ export function AnalysisReport({
           </div>
 
           <div className="flex flex-wrap gap-3">
+            {filedItemId ? (
+              <Button
+                type="button"
+                disabled={pending}
+                onClick={() => router.push(`/wardrobe/${filedItemId}`)}
+              >
+                Already in wardrobe
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                disabled={!outfit || pending}
+                onClick={() => {
+                  if (!outfit) return;
+                  setWardrobeError(null);
+                  setWardrobeMessage(null);
+                  startTransition(async () => {
+                    const result = await addLookToWardrobeAction(outfit.id);
+                    if (result.error) {
+                      setWardrobeError(result.error);
+                      return;
+                    }
+                    if (result.itemId) setFiledItemId(result.itemId);
+                    setWardrobeMessage(result.message);
+                    router.refresh();
+                  });
+                }}
+              >
+                Add this look to my wardrobe
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -160,6 +201,25 @@ export function AnalysisReport({
               Delete report
             </Button>
           </div>
+          {wardrobeError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {wardrobeError}
+            </p>
+          ) : null}
+          {wardrobeMessage ? (
+            <p className="text-sm text-muted-foreground" role="status">
+              {wardrobeMessage}{" "}
+              {filedItemId ? (
+                <button
+                  type="button"
+                  className="underline underline-offset-4"
+                  onClick={() => router.push(`/wardrobe/${filedItemId}`)}
+                >
+                  Open piece
+                </button>
+              ) : null}
+            </p>
+          ) : null}
           {deleteError ? (
             <p className="text-sm text-destructive" role="alert">
               {deleteError}

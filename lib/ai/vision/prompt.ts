@@ -28,39 +28,7 @@ export const COLOR_SYSTEM_RULES = `Personal color analysis rules:
 
 export function buildOutfitUserPrompt(input: OutfitVisionInput) {
   const categories = OUTFIT_CATEGORY_VALUES.join(", ");
-  const styleBits = input.styleContext
-    ? [
-        input.styleContext.summary
-          ? `Style DNA summary: ${input.styleContext.summary}`
-          : null,
-        input.styleContext.preferred_styles?.length
-          ? `Preferred styles: ${input.styleContext.preferred_styles.join(", ")}`
-          : null,
-        input.styleContext.fashion_categories?.length
-          ? `Fashion categories: ${input.styleContext.fashion_categories.join(", ")}`
-          : null,
-        input.styleContext.budget_band
-          ? `Budget band: ${input.styleContext.budget_band}`
-          : null,
-        input.styleContext.climate
-          ? `Climate: ${input.styleContext.climate}`
-          : null,
-        input.styleContext.lifestyle
-          ? `Lifestyle: ${input.styleContext.lifestyle}`
-          : null,
-        input.styleContext.favorite_colors?.length
-          ? `Favorite colors: ${input.styleContext.favorite_colors.join(", ")}`
-          : null,
-        input.styleContext.disliked_colors?.length
-          ? `Disliked colors: ${input.styleContext.disliked_colors.join(", ")}`
-          : null,
-        input.styleContext.fit_preferences?.length
-          ? `Fit preferences: ${input.styleContext.fit_preferences.join(", ")}`
-          : null,
-      ]
-        .filter(Boolean)
-        .join("\n")
-    : "No style profile context provided.";
+  const styleBits = styleContextBits(input.styleContext);
 
   const depthGuidance =
     input.feedbackDepth === "casual"
@@ -126,7 +94,7 @@ Respond with JSON:
 Judge styling only. Never judge attractiveness or personal worth.`;
 }
 
-function styleContextBits(
+export function styleContextBits(
   styleContext: CategorizeItemInput["styleContext"] | undefined,
 ) {
   if (!styleContext) return "No style profile context provided.";
@@ -140,11 +108,25 @@ function styleContextBits(
     styleContext.fashion_categories?.length
       ? `Fashion categories: ${styleContext.fashion_categories.join(", ")}`
       : null,
+    styleContext.budget_band
+      ? `Budget band: ${styleContext.budget_band}`
+      : null,
+    styleContext.climate ? `Climate: ${styleContext.climate}` : null,
+    styleContext.lifestyle ? `Lifestyle: ${styleContext.lifestyle}` : null,
     styleContext.favorite_colors?.length
       ? `Favorite colors: ${styleContext.favorite_colors.join(", ")}`
       : null,
     styleContext.disliked_colors?.length
       ? `Disliked colors: ${styleContext.disliked_colors.join(", ")}`
+      : null,
+    styleContext.fit_preferences?.length
+      ? `Fit preferences: ${styleContext.fit_preferences.join(", ")}`
+      : null,
+    styleContext.colorUndertone
+      ? `Personal color undertone: ${styleContext.colorUndertone}. Weigh color harmony against this undertone.`
+      : null,
+    styleContext.colorPaletteNames?.length
+      ? `Recommended clothing palette: ${styleContext.colorPaletteNames.join(", ")}. Prefer combinations that respect this palette when suggesting improvements.`
       : null,
   ]
     .filter(Boolean)

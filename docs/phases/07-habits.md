@@ -11,6 +11,7 @@ Practice layer over Analyze, Wardrobe, Color, and Grooming — not a standalone 
 - Soft practice nudges after analyze, wardrobe combos, color results, grooming routines
 - **Action-only points:** verified challenges complete via real app events (no free Complete); journal challenges need a short note
 - Auto-credit when an **active** matching challenge aligns with a real action (combo, calendar, color analysis, outfit analysis, grooming step, reminder/goal create)
+- Auto-enroll starter seed `daily-outfit-intentional` when the user has zero active challenges (Home / Daily Pulse)
 - Weekly AI challenge enriched with style/color/calendar/routine context (seed fallback)
 
 ## Ops

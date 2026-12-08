@@ -24,6 +24,7 @@ const occasion = z.enum(
 );
 
 export const wardrobeUploadSchema = z.object({
+  id: z.uuid().optional(),
   image_path: z.string().min(3).max(512),
   consent_storage: z.literal(true),
   consent_ai_processing: z.enum(["granted", "denied"]),

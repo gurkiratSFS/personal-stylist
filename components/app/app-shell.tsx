@@ -83,8 +83,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/90 px-4 py-3 pr-[calc(1rem+var(--drawer-scrollbar-compensation,0px))] backdrop-blur md:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:h-svh">
+        <header className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-border bg-background/90 px-4 py-3 pr-[calc(1rem+var(--drawer-scrollbar-compensation,0px))] backdrop-blur md:hidden">
           <BrandLogo href="/home" variant="wordmark" className="text-base" />
           <Suspense
             fallback={
@@ -94,7 +94,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <MobileHeaderActions />
           </Suspense>
         </header>
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
       </div>
     </div>
   );

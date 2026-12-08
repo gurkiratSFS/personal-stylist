@@ -763,7 +763,9 @@ export async function getHabitsHomeSignals(userId: string) {
     activeChallengeCount: dash.activeChallenges.length,
     currentStreak: dash.profile.current_streak,
     points: dash.profile.points,
-    hasAnyActivity: Boolean(dash.profile.last_activity_on),
+    hasAnyActivity:
+      Boolean(dash.profile.last_activity_on) ||
+      dash.activeChallenges.length > 0,
   };
 }
 
@@ -836,6 +838,31 @@ export async function countUnfinishedGroomingSteps(userId: string) {
   return Math.max(0, (itemCount ?? 0) - (doneCount ?? 0));
 }
 
+const STARTER_CHALLENGE_SLUG = "daily-outfit-intentional";
+
+/** Enroll the seed starter challenge when the user has no active enrollments. */
+export async function ensureStarterChallengeEnrollment(userId: string) {
+  const supabase = createServiceSupabaseClient();
+  const { count, error: countError } = await supabase
+    .from("user_challenges")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("status", "active");
+  if (countError) throw new HabitsError(countError.message);
+  if ((count ?? 0) > 0) return null;
+
+  const { data: challenge, error } = await supabase
+    .from("challenges")
+    .select("id")
+    .eq("slug", STARTER_CHALLENGE_SLUG)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (error) throw new HabitsError(error.message);
+  if (!challenge) return null;
+
+  return enrollChallenge(userId, { challenge_id: challenge.id });
+}
+
 export async function buildDailyPulse(input: {
   userId: string;
   plannedThisWeek: number;
@@ -843,6 +870,14 @@ export async function buildDailyPulse(input: {
   latestLookImage: string | null;
   hasColorProfile: boolean;
 }): Promise<PulseCandidate & { streak: number; overdueReminders: number }> {
+  try {
+    await ensureStarterChallengeEnrollment(input.userId);
+  } catch (error) {
+    console.warn(
+      "[habits] starter challenge enroll failed",
+      error instanceof Error ? error.message : error,
+    );
+  }
   const dash = await getTodayDashboard(input.userId);
   const unfinishedGroomingSteps = await countUnfinishedGroomingSteps(
     input.userId,

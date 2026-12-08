@@ -39,19 +39,10 @@ export default async function TrendDetailPage({
   });
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <Link href="/discover" className="text-muted-foreground underline">
-          ← Feed
-        </Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href="/discover/saved" className="text-muted-foreground underline">
-          Saved
-        </Link>
-      </div>
+    <div className="flex h-full min-h-0 flex-col gap-6">
 
-      <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="space-y-4">
+      <div className="grid min-h-0 flex-1 gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:overflow-hidden">
+        <div className="min-w-0 lg:self-start">
           {youtube?.embed_url ? (
             <div className="aspect-video overflow-hidden rounded-[1.3rem] border border-border bg-black">
               <iframe
@@ -63,7 +54,7 @@ export default async function TrendDetailPage({
               />
             </div>
           ) : image ? (
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.3rem] border border-border bg-mist">
+            <div className="relative aspect-[4/5] max-h-[min(70vh,36rem)] overflow-hidden rounded-[1.3rem] border border-border bg-mist lg:max-h-full">
               <Image
                 src={image}
                 alt=""
@@ -73,13 +64,13 @@ export default async function TrendDetailPage({
               />
             </div>
           ) : (
-            <div className="flex aspect-[4/5] items-center justify-center rounded-[1.3rem] border border-border bg-mist text-sm text-muted-foreground">
+            <div className="flex aspect-[4/5] max-h-[min(70vh,36rem)] items-center justify-center rounded-[1.3rem] border border-border bg-mist text-sm text-muted-foreground lg:max-h-full">
               No media attached
             </div>
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="min-h-0 space-y-5 lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <div className="space-y-2">
             <p className="text-xs tracking-[0.18em] text-accent uppercase">
               {labelFor(TREND_CATEGORIES, trend.category)} ·{" "}
@@ -120,10 +111,10 @@ export default async function TrendDetailPage({
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/wardrobe/combinations"
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                href={`/wardrobe/combinations?fromTrend=${encodeURIComponent(trend.id)}&trendTitle=${encodeURIComponent(trend.title)}`}
+                className={cn(buttonVariants({ size: "sm" }))}
               >
-                Try in wardrobe
+                Recreate with my closet
               </Link>
               <Link
                 href="/color/results"

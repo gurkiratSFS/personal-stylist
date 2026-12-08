@@ -99,11 +99,6 @@ export function SidebarNav({
                       <Icon className="size-4 shrink-0 opacity-70" aria-hidden />
                       {!collapsed ? <span>{item.label}</span> : null}
                     </span>
-                    {!collapsed ? (
-                      <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
-                        P{item.phase}
-                      </span>
-                    ) : null}
                   </Link>
                 </li>
               );

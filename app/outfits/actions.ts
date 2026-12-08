@@ -25,6 +25,7 @@ import {
   deleteOutfit,
   enqueueCompare,
   enqueueOutfitAnalysis,
+  fileOutfitLookToWardrobe,
   getCompareResult,
   getOutfitJobStatus,
   registerOutfit,
@@ -33,6 +34,7 @@ import {
   startAnalysisForExistingOutfit,
   unsaveLook,
 } from "@/lib/outfits/service";
+import { triggerWardrobeJob } from "@/lib/wardrobe/runner";
 
 export type OutfitActionState = {
   error: string | null;
@@ -285,6 +287,39 @@ export async function saveLookAction(outfitId: string, notes?: string) {
     return {
       error: error instanceof Error ? error.message : "Could not save look.",
       message: null,
+    };
+  }
+}
+
+export async function addLookToWardrobeAction(outfitId: string) {
+  const user = await requireUser();
+  try {
+    const result = await fileOutfitLookToWardrobe(user.id, outfitId);
+    if (result.jobId) {
+      after(() => {
+        void triggerWardrobeJob(result.jobId!);
+      });
+    }
+    revalidatePath("/analyze");
+    revalidatePath("/wardrobe");
+    revalidatePath(`/wardrobe/${result.itemId}`);
+    return {
+      error: null as string | null,
+      message: result.alreadyFiled
+        ? "Already in wardrobe."
+        : "Look added to wardrobe. Categorizing…",
+      itemId: result.itemId,
+      alreadyFiled: result.alreadyFiled,
+    };
+  } catch (error) {
+    return {
+      error:
+        error instanceof Error
+          ? error.message
+          : "Could not add look to wardrobe.",
+      message: null as string | null,
+      itemId: null as string | null,
+      alreadyFiled: false,
     };
   }
 }

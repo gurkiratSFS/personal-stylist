@@ -8,6 +8,10 @@ export type StyleContextSummary = {
   disliked_colors?: string[];
   fit_preferences?: string[];
   summary?: string | null;
+  /** Effective color undertone from color analysis when available. */
+  colorUndertone?: string | null;
+  /** Short palette color names (best/good roles preferred). */
+  colorPaletteNames?: string[];
 };
 
 export type OutfitVisionInput = {

@@ -32,6 +32,17 @@
 - Habits: Home Daily Pulse; challenges/reminders/goals; cross-module soft CTAs + auto-credit; SMTP cron; opt-in landing board
 - Discover: YouTube + Pinterest ingest, personalized feed, saves, cron refresh, honest per-provider empty states
 
+## Connection bridge (cross-module)
+
+- Shared Home ladder (`lib/home/ladder.ts`): Analyze → wardrobe (≥5) → color → combo → plan; CTA and checklist cannot diverge
+- Week-1 Home stays slim (Pulse + CTA + checklist) until first analysis and ≥1 wardrobe piece
+- Analyze report: **Add this look to my wardrobe** copies outfit image → categorize (idempotent via `source_outfit_id` attribute)
+- Color undertone + palette names inject into Analyze and wardrobe combo AI prompts
+- Starter challenge `daily-outfit-intentional` auto-enrolls when user has no active challenges
+- Mobile: hamburger drawer for primary nav + Coming next (no module rail)
+- Discover: **Recreate with my closet** → `/wardrobe/combinations?fromTrend=`
+- Marketing: full-bleed hero; Shopping/Assistant only as Coming next
+
 Phase 2 doc: [phases/02-style-profile.md](phases/02-style-profile.md)
 
 Phase 3 doc: [phases/03-outfit-analyzer.md](phases/03-outfit-analyzer.md)

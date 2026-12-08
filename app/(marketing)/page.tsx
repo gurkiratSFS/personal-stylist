@@ -33,20 +33,26 @@ function PracticeShowcaseFallback() {
 export default function LandingPage() {
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-border">
-        <div className="absolute inset-0 editorial-grid opacity-40" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
-          <div className="space-y-7">
+      <section className="relative min-h-[88vh] overflow-hidden border-b border-border">
+        <Image
+          src="/images/hero-editorial.jpg"
+          alt="Editorial fashion portrait representing personal style confidence"
+          fill
+          priority
+          className="object-cover object-[center_20%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/75 to-background/25" />
+        <div className="relative mx-auto flex min-h-[88vh] max-w-6xl flex-col justify-end px-4 py-16 sm:px-6 lg:justify-center lg:py-24">
+          <div className="max-w-xl space-y-7">
             <p className="text-xs tracking-[0.22em] text-accent uppercase">
               AI style & lifestyle companion
             </p>
             <h1 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
               {PRODUCT_NAME}
             </h1>
-            <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
-              Analyze outfits, build looks from your closet with try-on, lock your
-              colors, open grooming, and keep a daily practice pulse — one private
-              Style DNA tying it together.
+            <p className="text-lg text-muted-foreground sm:text-xl">
+              Understand a look, wear what you own better, and lock colors that
+              suit you — one private Style DNA across analyze, closet, and practice.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -64,46 +70,6 @@ export default function LandingPage() {
               >
                 See how it works
               </Link>
-            </div>
-            <dl className="grid max-w-xl grid-cols-2 gap-4 border-t border-border pt-6 text-sm sm:grid-cols-4">
-              <div>
-                <dt className="text-muted-foreground">Analyze</dt>
-                <dd className="font-medium">Reports + compare</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Wardrobe</dt>
-                <dd className="font-medium">Try-on + calendar</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Color</dt>
-                <dd className="font-medium">Palette you control</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Grooming</dt>
-                <dd className="font-medium">Live studio</dd>
-              </div>
-            </dl>
-          </div>
-          <div className="relative">
-            <div className="surface-panel relative overflow-hidden rounded-[1.5rem]">
-              <Image
-                src="/images/hero-editorial.jpg"
-                alt="Editorial fashion portrait representing personal style confidence"
-                width={1280}
-                height={720}
-                className="h-full w-full object-cover"
-                priority
-              />
-            </div>
-            <div className="surface-panel absolute -bottom-5 left-4 right-4 rounded-2xl p-4 sm:left-auto sm:right-6 sm:w-80">
-              <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase">
-                Sample outfit insight
-              </p>
-              <p className="mt-1 font-display text-lg">Balanced silhouette · 8.4</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Strong color harmony. Try a cleaner footwear finish for sharper
-                polish — the kind of note the analyzer returns on real uploads.
-              </p>
             </div>
           </div>
         </div>
@@ -227,8 +193,9 @@ export default function LandingPage() {
               Live modules that share one Style DNA
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Outfit reports, wardrobe try-on, color, grooming, and profile sit
-              together today. Coming next stays clearly labeled.
+              Outfit reports, wardrobe try-on, color, grooming, Discover, daily
+              practice, and profile sit together today. Shopping and chat stay
+              clearly labeled Coming next.
             </p>
           </div>
           {LIVE_FEATURES.slice(0, 4).map((feature, index) => (
@@ -318,9 +285,9 @@ export default function LandingPage() {
               barber cards are real product surfaces — not wireframe placeholders.
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Home answers what to do next with a checklist and don’t-miss strip.</li>
+              <li>Home answers what to do next with a checklist and daily pulse.</li>
               <li>Try-on previews follow saved looks onto the calendar.</li>
-              <li>Discover, shopping, and chat stay labeled Coming next.</li>
+              <li>Shopping and chat stay labeled Coming next — Discover is live.</li>
             </ul>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -385,9 +352,9 @@ export default function LandingPage() {
             Style is a practice. {PRODUCT_NAME} keeps you consistent.
           </h2>
           <p className="mt-4 max-w-lg text-white/75">
-            Analyze what you wore, learn from the report, file the pieces, and
-            plan the next look — then let grooming, habits, and shopping join when
-            they are ready.
+            Analyze what you wore, file the pieces into your wardrobe, lock your
+            colors, and keep a daily practice pulse — shopping and chat join when
+            their sources are ready.
           </p>
           <Link
             href="/signup"

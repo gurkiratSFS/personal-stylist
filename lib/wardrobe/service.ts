@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 
 import { getVisionAnalyzer } from "@/lib/ai/vision/factory";
+import { loadStyleContextForAi } from "@/lib/ai/vision/load-style-context";
 import type { StyleContextSummary } from "@/lib/ai/vision/provider";
 import type { Json } from "@/lib/database.types";
 import { createServiceSupabaseClient } from "@/lib/supabase/admin";
@@ -108,6 +109,7 @@ export async function registerWardrobeItem(
   const { data, error } = await supabase
     .from("wardrobe_items")
     .insert({
+      ...(values.id ? { id: values.id } : {}),
       user_id: viewerId,
       name: values.name ?? null,
       category: values.category ?? null,
@@ -130,17 +132,7 @@ export async function registerWardrobeItem(
 async function loadStyleContext(
   userId: string,
 ): Promise<StyleContextSummary | undefined> {
-  const supabase = createServiceSupabaseClient();
-  const { data } = await supabase
-    .from("style_profiles")
-    .select(
-      "preferred_styles, fashion_categories, budget_band, climate, lifestyle, favorite_colors, disliked_colors, fit_preferences, summary",
-    )
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (!data) return undefined;
-  return data;
+  return loadStyleContextForAi(userId);
 }
 
 async function signWardrobeImage(
@@ -333,17 +325,22 @@ export async function processWardrobeJob(jobId: string) {
           ).lastUsage
         : null;
 
+    // Keep bridge attributes (e.g. source_outfit_id) when refreshing AI attrs.
     await supabase
       .from("wardrobe_item_attributes")
       .delete()
       .eq("item_id", item.id)
-      .eq("user_id", item.user_id);
+      .eq("user_id", item.user_id)
+      .neq("attribute_key", "source_outfit_id");
 
-    if (report.attributes.length > 0) {
+    const aiAttributes = report.attributes.filter(
+      (attr) => attr.key !== "source_outfit_id",
+    );
+    if (aiAttributes.length > 0) {
       const { error: attrError } = await supabase
         .from("wardrobe_item_attributes")
         .insert(
-          report.attributes.map((attr) => ({
+          aiAttributes.map((attr) => ({
             item_id: item.id,
             user_id: item.user_id,
             attribute_key: attr.key,

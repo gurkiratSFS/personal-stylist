@@ -7,7 +7,10 @@ import { PracticeNudge } from "@/components/habits/practice-nudge";
 import { AnalysisReport } from "@/components/outfits/analysis-report";
 import { isVisionConfigured } from "@/lib/ai/vision/factory";
 import { requireUser } from "@/lib/auth/session";
-import { getAnalysisDetail } from "@/lib/outfits/service";
+import {
+  findWardrobeItemForOutfit,
+  getAnalysisDetail,
+} from "@/lib/outfits/service";
 
 export const metadata = { title: "Outfit report" };
 export const instant = false;
@@ -22,6 +25,10 @@ export default async function AnalysisDetailPage({
   const { analysisId } = await params;
   const detail = await getAnalysisDetail(user.id, analysisId);
   if (!detail || !detail.outfit) notFound();
+  const wardrobeItemId = await findWardrobeItemForOutfit(
+    user.id,
+    detail.outfit.id,
+  );
 
   const improvement =
     Array.isArray(detail.analysis.improvements) &&
@@ -52,6 +59,7 @@ export default async function AnalysisDetailPage({
         signedUrl={detail.signedUrl}
         saved={Boolean(detail.savedLook)}
         visionReady={isVisionConfigured()}
+        wardrobeItemId={wardrobeItemId}
       />
     </div>
   );

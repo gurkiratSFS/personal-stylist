@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 
 import { getVisionAnalyzer } from "@/lib/ai/vision/factory";
+import { loadStyleContextForAi } from "@/lib/ai/vision/load-style-context";
 import type { StyleContextSummary } from "@/lib/ai/vision/provider";
 import {
   canAccessAnalysis,
@@ -26,6 +27,12 @@ import {
 import { createServiceSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/database.types";
+import {
+  buildWardrobeStoragePath,
+  enqueueWardrobeCategorize,
+  registerWardrobeItem,
+  WARDROBE_IMAGES_BUCKET,
+} from "@/lib/wardrobe/service";
 
 type JsonObject = Exclude<Json, string | number | boolean | null | Json[]>;
 
@@ -115,17 +122,7 @@ export async function registerOutfit(viewerId: string, input: OutfitUpload) {
 async function loadStyleContext(
   userId: string,
 ): Promise<StyleContextSummary | undefined> {
-  const supabase = createServiceSupabaseClient();
-  const { data } = await supabase
-    .from("style_profiles")
-    .select(
-      "preferred_styles, fashion_categories, budget_band, climate, lifestyle, favorite_colors, disliked_colors, fit_preferences, summary",
-    )
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (!data) return undefined;
-  return data;
+  return loadStyleContextForAi(userId);
 }
 
 async function signOutfitImage(
@@ -1163,4 +1160,106 @@ export async function findAnalysisIdForJob(jobId: string) {
     status: data?.status ?? null,
     analysisId: result.analysis_id ?? null,
   };
+}
+
+const SOURCE_OUTFIT_ATTR = "source_outfit_id";
+
+export async function findWardrobeItemForOutfit(
+  viewerId: string,
+  outfitId: string,
+) {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("wardrobe_item_attributes")
+    .select("item_id")
+    .eq("user_id", viewerId)
+    .eq("attribute_key", SOURCE_OUTFIT_ATTR)
+    .eq("attribute_value", outfitId)
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data?.item_id ?? null;
+}
+
+/** Copy an analyzed look into the wardrobe and enqueue categorize. */
+export async function fileOutfitLookToWardrobe(
+  viewerId: string,
+  outfitId: string,
+) {
+  const existing = await findWardrobeItemForOutfit(viewerId, outfitId);
+  if (existing) {
+    return { itemId: existing, alreadyFiled: true as const, jobId: null };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { data: outfit, error: outfitError } = await supabase
+    .from("outfits")
+    .select(OUTFIT_COLUMNS)
+    .eq("id", outfitId)
+    .maybeSingle();
+
+  if (outfitError) throw new Error(outfitError.message);
+  if (!outfit) throw new Error("Outfit not found.");
+  if (!canAccessOutfit(viewerId, outfit.user_id)) {
+    throw new Error("You can only file your own looks.");
+  }
+
+  const admin = createServiceSupabaseClient();
+  const { data: blob, error: downloadError } = await admin.storage
+    .from(OUTFIT_IMAGES_BUCKET)
+    .download(outfit.image_path);
+
+  if (downloadError || !blob) {
+    throw new Error(downloadError?.message || "Could not read outfit image.");
+  }
+
+  const itemId = randomUUID();
+  const ext =
+    outfit.mime_type === "image/png"
+      ? "png"
+      : outfit.mime_type === "image/webp"
+        ? "webp"
+        : "jpg";
+  const filename = `from-outfit.${ext}`;
+  const imagePath = buildWardrobeStoragePath(viewerId, itemId, filename);
+  const buffer = Buffer.from(await blob.arrayBuffer());
+  const mimeType =
+    outfit.mime_type === "image/png" || outfit.mime_type === "image/webp"
+      ? outfit.mime_type
+      : "image/jpeg";
+
+  const { error: uploadError } = await admin.storage
+    .from(WARDROBE_IMAGES_BUCKET)
+    .upload(imagePath, buffer, {
+      contentType: mimeType,
+      upsert: false,
+    });
+
+  if (uploadError) throw new Error(uploadError.message);
+
+  const item = await registerWardrobeItem(viewerId, {
+    id: itemId,
+    image_path: imagePath,
+    consent_storage: true,
+    consent_ai_processing: "granted",
+    name: outfit.title?.trim() || "Look from analysis",
+    color: undefined,
+    brand: undefined,
+    bytes: outfit.bytes ?? buffer.byteLength,
+    mime_type: mimeType,
+  });
+
+  const { error: attrError } = await supabase
+    .from("wardrobe_item_attributes")
+    .insert({
+      item_id: item.id,
+      user_id: viewerId,
+      attribute_key: SOURCE_OUTFIT_ATTR,
+      attribute_value: outfitId,
+    });
+  if (attrError) throw new Error(attrError.message);
+
+  const { jobId } = await enqueueWardrobeCategorize(viewerId, item.id);
+  return { itemId: item.id, alreadyFiled: false as const, jobId };
 }
