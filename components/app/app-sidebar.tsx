@@ -55,13 +55,16 @@ export function AppSidebar({
     >
       <div
         className={cn(
-          "flex items-start gap-2 border-b border-border",
+          "flex items-center gap-2 border-b border-border",
           collapsed ? "flex-col px-2 py-3" : "px-4 py-5",
         )}
       >
         <div className={cn("min-w-0 flex-1", collapsed && "hidden")}>
-          <BrandLogo href="/home" variant="wordmark" />
-          <p className="mt-1 text-xs text-muted-foreground">Your style companion</p>
+          <BrandLogo
+            href="/home"
+            variant="wordmark"
+            tagline="Your style companion"
+          />
         </div>
         {collapsed ? (
           <BrandLogo
@@ -74,7 +77,7 @@ export function AppSidebar({
           type="button"
           variant="ghost"
           size="sm"
-          className={cn("shrink-0", collapsed && "mx-auto")}
+          className={cn("shrink-0 self-center", collapsed && "mx-auto")}
           onClick={toggle}
           aria-pressed={collapsed}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}

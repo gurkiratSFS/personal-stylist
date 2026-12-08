@@ -15,7 +15,7 @@ Practice layer over Analyze, Wardrobe, Color, and Grooming — not a standalone 
 
 ## Ops
 
-- SMTP + Vercel Cron for reminders (see `.env.example`)
+- SMTP + Supabase Cron → `POST https://personalstylist-beep.vercel.app/api/cron/reminders` (Vault `dailoom_cron_secret`)
 - Landing practice board: opt-in members via service-role RPC; labeled examples when empty
 
 ## Docs

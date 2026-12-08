@@ -20,7 +20,7 @@ Live trend product over YouTube Data API and Pinterest API — never invented fi
 ## Ops
 
 - Env: `YOUTUBE_API_KEY`, `PINTEREST_ACCESS_TOKEN` (optional app id/secret), reuse `CRON_SECRET` / `APP_URL`
-- Vercel Cron every 6 hours → `/api/cron/trends-refresh`
+- Supabase Cron every 6 hours → `POST …/api/cron/trends-refresh` (see `supabase/migrations/20261208170000_supabase_cron_http.sql`)
 - Idempotent upsert on `(provider, external_key)`; one provider failure does not abort the other
 
 ## Out of scope

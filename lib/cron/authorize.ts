@@ -1,6 +1,6 @@
 import { getCronSecret } from "@/lib/env";
 
-/** Shared Bearer / ?secret= gate for Vercel cron routes. */
+/** Shared Bearer / ?secret= gate for Supabase Cron (or manual) HTTP triggers. */
 export function authorizeCronRequest(
   request: Request,
   source: Record<string, string | undefined> = process.env,

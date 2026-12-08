@@ -1,12 +1,12 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import { getPublicOptInLeaderboard } from "@/lib/habits/service";
+import { getCachedPublicOptInLeaderboard } from "@/lib/habits/marketing-leaderboard";
 import { PRACTICE_BOARD_EXAMPLES } from "@/lib/marketing/content";
 import { cn } from "@/lib/utils";
 
 export async function PracticeShowcase() {
-  const live = await getPublicOptInLeaderboard(6);
+  const live = await getCachedPublicOptInLeaderboard(6);
   const usingExamples = live.length === 0;
   const rows = usingExamples
     ? PRACTICE_BOARD_EXAMPLES.map((row) => ({

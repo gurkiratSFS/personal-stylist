@@ -882,27 +882,41 @@ export async function buildDailyPulse(input: {
   };
 }
 
+function isPrerenderAbortMessage(message: string) {
+  return /prerendering|prerender is complete|aborted|AbortError/i.test(message);
+}
+
 export async function getPublicOptInLeaderboard(limit = 8) {
-  const supabase = createServiceSupabaseClient();
-  const { data, error } = await supabase.rpc("habits_leaderboard", {
-    result_limit: limit,
-  });
-  if (error) {
-    console.warn("[habits] leaderboard for marketing failed", error.message);
+  try {
+    const supabase = createServiceSupabaseClient();
+    const { data, error } = await supabase.rpc("habits_leaderboard", {
+      result_limit: limit,
+    });
+    if (error) {
+      if (!isPrerenderAbortMessage(error.message)) {
+        console.warn("[habits] leaderboard for marketing failed", error.message);
+      }
+      return [];
+    }
+    return (data ?? []).map((row) => ({
+      displayName: row.display_name,
+      points: row.points,
+      level: row.level,
+      currentStreak: row.current_streak,
+      initials: (row.display_name || "S")
+        .split(/\s+/)
+        .map((part) => part[0] || "")
+        .join("")
+        .slice(0, 2)
+        .toUpperCase(),
+    }));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!isPrerenderAbortMessage(message)) {
+      console.warn("[habits] leaderboard for marketing failed", message);
+    }
     return [];
   }
-  return (data ?? []).map((row) => ({
-    displayName: row.display_name,
-    points: row.points,
-    level: row.level,
-    currentStreak: row.current_streak,
-    initials: (row.display_name || "S")
-      .split(/\s+/)
-      .map((part) => part[0] || "")
-      .join("")
-      .slice(0, 2)
-      .toUpperCase(),
-  }));
 }
 
 export { getProfileTimezone };

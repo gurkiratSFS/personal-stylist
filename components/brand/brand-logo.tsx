@@ -13,6 +13,8 @@ type BrandLogoProps = {
   /** Light mark for dark backgrounds (footer, overlays). */
   inverse?: boolean;
   priority?: boolean;
+  /** Optional line under the wordmark (e.g. sidebar tagline). */
+  tagline?: string;
 };
 
 function Mark({
@@ -23,8 +25,9 @@ function Mark({
   inverse?: boolean;
 }) {
   return (
-    <Image
-      src="/logo-mark.png"
+    // eslint-disable-next-line @next/next/no-img-element -- SVG mark keeps currentColor + crisp edges
+    <img
+      src="/logo-mark.svg"
       alt=""
       width={32}
       height={32}
@@ -41,15 +44,29 @@ function Mark({
 function Wordmark({
   className,
   inverse,
+  tagline,
 }: {
   className?: string;
   inverse?: boolean;
+  tagline?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
       <Mark className="size-7" inverse={inverse} />
-      <span className="font-body text-lg font-semibold tracking-[0.22em] uppercase">
-        {PRODUCT_NAME}
+      <span className="min-w-0">
+        <span
+          className={cn(
+            "block font-body text-lg font-semibold leading-none tracking-[0.22em] uppercase",
+            inverse && "text-inherit",
+          )}
+        >
+          {PRODUCT_NAME}
+        </span>
+        {tagline ? (
+          <span className="mt-1.5 block text-xs font-normal tracking-normal text-muted-foreground normal-case">
+            {tagline}
+          </span>
+        ) : null}
       </span>
     </span>
   );
@@ -80,6 +97,7 @@ export function BrandLogo({
   className,
   inverse,
   priority,
+  tagline,
 }: BrandLogoProps) {
   const content =
     variant === "mark" ? (
@@ -87,12 +105,12 @@ export function BrandLogo({
     ) : variant === "full" ? (
       <FullLockup className={className} priority={priority} />
     ) : (
-      <Wordmark className={className} inverse={inverse} />
+      <Wordmark className={className} inverse={inverse} tagline={tagline} />
     );
 
   if (!href) {
     return (
-      <span className="inline-flex" aria-label={PRODUCT_NAME}>
+      <span className="inline-flex items-center" aria-label={PRODUCT_NAME}>
         {content}
       </span>
     );
@@ -101,7 +119,7 @@ export function BrandLogo({
   return (
     <Link
       href={href}
-      className="inline-flex transition-opacity hover:opacity-90"
+      className="inline-flex items-center transition-opacity hover:opacity-90"
       aria-label={`${PRODUCT_NAME} home`}
     >
       {content}
