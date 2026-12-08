@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { saveLookAction, unsaveLookAction } from "@/app/outfits/actions";
+import { deleteOutfitAction, saveLookAction, unsaveLookAction } from "@/app/outfits/actions";
 import { CategoryScoreBar } from "@/components/outfits/category-score-bar";
 import { FollowUpThread, type FollowUpItem } from "@/components/outfits/follow-up-thread";
 import { ScoreRing } from "@/components/outfits/score-ring";
@@ -50,6 +50,7 @@ export function AnalysisReport({
   const router = useRouter();
   const [isSaved, setIsSaved] = useState(saved);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const categories = Array.isArray(analysis.category_scores)
@@ -137,7 +138,33 @@ export function AnalysisReport({
             <Button type="button" variant="outline" onClick={copySummary}>
               Copy summary
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!outfit || pending}
+              onClick={() => {
+                if (!outfit) return;
+                const title = outfit.title?.trim() || "this report";
+                if (!window.confirm(`Delete “${title}” and its analysis?`)) return;
+                setDeleteError(null);
+                startTransition(async () => {
+                  const result = await deleteOutfitAction(outfit.id);
+                  if (result.error) {
+                    setDeleteError(result.error);
+                    return;
+                  }
+                  router.push("/analyze/history");
+                });
+              }}
+            >
+              Delete report
+            </Button>
           </div>
+          {deleteError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {deleteError}
+            </p>
+          ) : null}
           {copyMessage ? (
             <p className="text-sm text-muted-foreground" role="status">
               {copyMessage}

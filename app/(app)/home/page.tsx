@@ -2,57 +2,106 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { DailyPulseCard } from "@/components/habits/daily-pulse-card";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
+import { COLOR_UNDERTONES } from "@/lib/color/options";
+import { buildDailyPulse } from "@/lib/habits/service";
+import {
+  buildHomeChecklist,
+  HOME_DONT_MISS,
+} from "@/lib/home/checklist";
+import { getHomeInsights } from "@/lib/home/insights";
+import { HOME_UPCOMING_SHORTCUTS } from "@/lib/home/shortcuts";
+import { OUTFIT_CATEGORIES } from "@/lib/outfits/options";
 import { getProfileForUser } from "@/lib/profile/service";
 import {
   getStyleProfileForUser,
   isOnboardingEssentialsComplete,
 } from "@/lib/style-profile/service";
-import { labelFor, BUDGET_BANDS, PREFERRED_STYLES } from "@/lib/style-profile/options";
+import {
+  labelFor,
+  BUDGET_BANDS,
+  PREFERRED_STYLES,
+} from "@/lib/style-profile/options";
+import { listFreshTrendsForHome } from "@/lib/trends/service";
+import { WARDROBE_CATEGORIES } from "@/lib/wardrobe/options";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Home" };
 export const instant = false;
 
-const journeys = [
-  {
-    title: "Analyze an outfit",
-    body: "Upload a look for structured feedback on color, fit, and accessories.",
-    href: "/analyze",
-    cta: "Open analyzer",
-    image: "/images/preview-outfit-ui.jpg",
-  },
-  {
-    title: "Build your wardrobe",
-    body: "Upload pieces, auto-categorize them, and generate outfits from clothes you own.",
-    href: "/wardrobe",
-    cta: "Open wardrobe",
-    image: "/images/preview-wardrobe-ui.jpg",
-  },
-  {
-    title: "Find your colors",
-    body: "Estimate undertone and a clothing palette from a face photo, then explore occasions.",
-    href: "/color",
-    cta: "Open color",
-    image: "/images/preview-wardrobe-ui.jpg",
-  },
-  {
-    title: "Discover trends",
-    body: "Explore current fashion once a live discovery source is connected.",
-    href: "/discover",
-    cta: "Open discover",
-    image: "/images/hero-editorial.jpg",
-  },
-] as const;
+const comingPreview = HOME_UPCOMING_SHORTCUTS.filter((item) =>
+  ["/shopping", "/assistant"].includes(item.href),
+);
+
+function formatPlanDate(isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function primaryCta(input: {
+  essentialsComplete: boolean;
+  analyses: number;
+  wardrobeItems: number;
+  hasColor: boolean;
+  combinations: number;
+  plannedThisWeek: number;
+  groomingSessions: number;
+  habitsActivity: boolean;
+  overdueReminders: number;
+}) {
+  if (!input.essentialsComplete) {
+    return { href: "/onboarding", label: "Finish style essentials" };
+  }
+  if (input.analyses === 0) {
+    return { href: "/analyze?new=1", label: "Analyze your first look" };
+  }
+  if (input.wardrobeItems < 5) {
+    return { href: "/wardrobe?new=1", label: "Add wardrobe pieces" };
+  }
+  if (!input.hasColor) {
+    return { href: "/color?new=1", label: "Find my colors" };
+  }
+  if (input.combinations === 0) {
+    return { href: "/wardrobe/combinations", label: "Build your first look" };
+  }
+  if (input.plannedThisWeek === 0) {
+    return { href: "/wardrobe/calendar", label: "Plan a day this week" };
+  }
+  if (input.groomingSessions === 0) {
+    return { href: "/grooming?new=1", label: "Try a grooming plan" };
+  }
+  if (input.overdueReminders > 0) {
+    return { href: "/habits", label: "Catch up on reminders" };
+  }
+  if (!input.habitsActivity) {
+    return { href: "/habits/challenges", label: "Start a habit challenge" };
+  }
+  return { href: "/analyze?new=1", label: "Analyze a new look" };
+}
 
 export default async function HomePage() {
   await connection();
   const user = await requireUser();
-  const [profile, style] = await Promise.all([
+  const [profile, style, insights, freshTrends] = await Promise.all([
     getProfileForUser(user.id),
     getStyleProfileForUser(user.id),
+    getHomeInsights(user.id),
+    listFreshTrendsForHome(4),
   ]);
+  const pulse = await buildDailyPulse({
+    userId: user.id,
+    plannedThisWeek: insights.counts.plannedThisWeek,
+    latestImprovement: insights.latestInsight?.improvement ?? null,
+    latestLookImage: insights.latestInsight?.signedUrl ?? null,
+    hasColorProfile: Boolean(insights.color),
+  });
   const name =
     profile?.display_name?.trim() || user.email?.split("@")[0] || "there";
   const essentialsComplete = isOnboardingEssentialsComplete(style);
@@ -60,6 +109,32 @@ export default async function HomePage() {
     .slice(0, 3)
     .map((value) => labelFor(PREFERRED_STYLES, value))
     .join(" · ");
+  const cta = primaryCta({
+    essentialsComplete,
+    analyses: insights.counts.analyses,
+    wardrobeItems: insights.counts.wardrobeItems,
+    hasColor: Boolean(insights.color),
+    combinations: insights.counts.combinations,
+    plannedThisWeek: insights.counts.plannedThisWeek,
+    groomingSessions: insights.counts.groomingSessions,
+    habitsActivity: insights.counts.habitsActivity,
+    overdueReminders: insights.counts.overdueReminders,
+  });
+  const checklist = buildHomeChecklist({
+    essentialsComplete,
+    hasColor: Boolean(insights.color),
+    analyses: insights.counts.analyses,
+    wardrobeItems: insights.counts.wardrobeItems,
+    combinations: insights.counts.combinations,
+    plannedLooks: insights.counts.plannedThisWeek,
+    groomingSessions: insights.counts.groomingSessions,
+    habitsActivity: insights.counts.habitsActivity,
+  });
+  const checklistDone = checklist.filter((item) => item.done).length;
+  const showChecklist = checklistDone < checklist.length;
+  const undertoneLabel = insights.color
+    ? labelFor(COLOR_UNDERTONES, insights.color.undertone)
+    : null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-10">
@@ -68,8 +143,8 @@ export default async function HomePage() {
           <div className="space-y-1">
             <p className="font-display text-xl">Finish your style essentials</p>
             <p className="text-sm text-muted-foreground">
-              Categories, styles, budget, and lifestyle unlock a Style DNA that later modules
-              can actually use. Photos stay optional.
+              Categories, styles, budget, and lifestyle unlock a Style DNA that
+              later modules can actually use.
             </p>
           </div>
           <Link href="/onboarding" className={cn(buttonVariants(), "shrink-0")}>
@@ -78,69 +153,537 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="relative min-h-[22rem] overflow-hidden rounded-[1.75rem] border border-border sm:min-h-[26rem]">
-        <Image
-          src="/images/hero-editorial.jpg"
-          alt=""
-          fill
-          className="object-cover"
-          priority
-          aria-hidden
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-xs tracking-[0.2em] text-accent uppercase">
+              Today
+            </p>
+            <h1 className="font-display text-4xl tracking-tight sm:text-5xl">
+              Hello, {name}.
+            </h1>
+            <p className="text-muted-foreground">
+              {insights.latestInsight?.summary ||
+                style?.summary?.trim() ||
+                "Your next useful step — looks, closet, colors, and plans in one place."}
+            </p>
+          </div>
+          <Link href={cta.href} className={cn(buttonVariants({ size: "lg" }), "h-11")}>
+            {cta.label}
+          </Link>
+        </div>
+
+        <DailyPulseCard
+          pulse={pulse}
+          streak={pulse.streak}
+          overdueReminders={pulse.overdueReminders}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/92 via-ink/75 to-ink/25" />
-        <div className="relative flex h-full min-h-[22rem] flex-col justify-end gap-5 px-6 py-10 text-white sm:min-h-[26rem] sm:px-10 sm:py-14">
-          <p className="font-display text-sm tracking-[0.2em] text-white/70 uppercase">
-            Your style home
-          </p>
-          <h1 className="max-w-xl font-display text-4xl tracking-tight sm:text-5xl">
-            Hello, {name}.
-          </h1>
-          <p className="max-w-xl text-base text-white/75 sm:text-lg">
-            {style?.summary?.trim() ||
-              "Outfits, grooming, wardrobe, and habits in one companion. Build your Style DNA to personalize what comes next."}
-          </p>
-          <div className="flex flex-wrap gap-3">
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              label: "Analyses",
+              value: String(insights.counts.analyses),
+              href: "/analyze/history",
+            },
+            {
+              label: "Avg look score",
+              value:
+                insights.averageScore != null
+                  ? `${insights.averageScore}/10`
+                  : "—",
+              href: "/analyze",
+            },
+            {
+              label: "Wardrobe pieces",
+              value: String(insights.counts.wardrobeItems),
+              href: "/wardrobe",
+            },
+            {
+              label: "Saved looks",
+              value: String(insights.counts.savedLooks),
+              href: "/analyze/saved",
+            },
+          ].map((stat) => (
             <Link
-              href="/analyze"
+              key={stat.label}
+              href={stat.href}
+              className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
+            >
+              <p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
+                {stat.label}
+              </p>
+              <p className="mt-2 font-display text-3xl tracking-tight">
+                {stat.value}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {showChecklist ? (
+        <section className="rounded-[1.5rem] border border-border bg-card p-5 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                First week
+              </p>
+              <h2 className="mt-1 font-display text-2xl tracking-tight">
+                {checklistDone} of {checklist.length} complete
+              </h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              A short path so nothing useful stays buried.
+            </p>
+          </div>
+          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+            {checklist.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.href}
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors",
+                    item.done
+                      ? "border-border/60 bg-mist/40 text-muted-foreground"
+                      : "border-border bg-background hover:border-accent/40",
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={cn(
+                        "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]",
+                        item.done
+                          ? "border-accent/50 bg-accent/15 text-accent"
+                          : "border-border text-muted-foreground",
+                      )}
+                      aria-hidden
+                    >
+                      {item.done ? "✓" : ""}
+                    </span>
+                    <span className="truncate font-medium">
+                      {item.label}
+                      {item.optional ? (
+                        <span className="ml-1 font-normal text-muted-foreground">
+                          (optional)
+                        </span>
+                      ) : null}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {item.done ? "Done" : "Open"}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="space-y-4">
+        <div>
+          <p className="text-xs tracking-[0.18em] text-accent uppercase">
+            Don&apos;t miss
+          </p>
+          <h2 className="mt-1 font-display text-2xl tracking-tight">
+            Features people skip
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {HOME_DONT_MISS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
+            >
+              <p className="font-display text-lg tracking-tight">{item.title}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{item.body}</p>
+            </Link>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {insights.color ? (
+            <Link
+              href="/wardrobe/combinations"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              Use your palette in wardrobe
+            </Link>
+          ) : null}
+          {insights.counts.groomingSessions > 0 ? (
+            <Link
+              href="/grooming"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              Open grooming plan
+            </Link>
+          ) : (
+            <Link
+              href="/grooming?new=1"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              Start grooming
+            </Link>
+          )}
+          {insights.counts.analyses >= 2 ? (
+            <Link
+              href="/analyze/compare"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            >
+              Compare two looks
+            </Link>
+          ) : null}
+        </div>
+      </section>
+
+      {(insights.counts.attentionUploads > 0 ||
+        insights.counts.wardrobeDrafts > 0 ||
+        insights.counts.overdueReminders > 0) && (
+        <section className="rounded-[1.4rem] border border-accent/25 bg-mist px-5 py-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                Needs attention
+              </p>
+              <h2 className="mt-1 font-display text-2xl tracking-tight">
+                Finish unfinished work
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {insights.counts.attentionUploads > 0 ? (
+                <Link
+                  href="/analyze/uploads"
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                >
+                  {insights.counts.attentionUploads} outfit
+                  {insights.counts.attentionUploads === 1 ? "" : "s"}
+                </Link>
+              ) : null}
+              {insights.counts.wardrobeDrafts > 0 ? (
+                <Link
+                  href="/wardrobe/uploads"
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                >
+                  {insights.counts.wardrobeDrafts} wardrobe draft
+                  {insights.counts.wardrobeDrafts === 1 ? "" : "s"}
+                </Link>
+              ) : null}
+              {insights.counts.overdueReminders > 0 ? (
+                <Link
+                  href="/habits"
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                >
+                  {insights.counts.overdueReminders} reminder
+                  {insights.counts.overdueReminders === 1 ? "" : "s"}
+                </Link>
+              ) : null}
+            </div>
+          </div>
+          {insights.attentionUploads.length > 0 ? (
+            <ul className="mt-4 space-y-2">
+              {insights.attentionUploads.slice(0, 3).map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href="/analyze/uploads"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/70 px-3 py-2.5 text-sm hover:bg-background"
+                  >
+                    <span className="truncate font-medium">{item.title}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {item.reason}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      )}
+
+      <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="space-y-5 rounded-[1.5rem] border border-border bg-card p-5 sm:p-6">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                Look insights
+              </p>
+              <h2 className="mt-1 font-display text-3xl tracking-tight">
+                Recent analyses
+              </h2>
+            </div>
+            <Link
+              href="/analyze/history"
+              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            >
+              View all
+            </Link>
+          </div>
+
+          {insights.latestInsight ? (
+            <div className="grid gap-4 rounded-[1.2rem] border border-border bg-mist/50 p-4 sm:grid-cols-[0.75fr_1.25fr]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-mist sm:aspect-auto sm:min-h-44">
+                {insights.latestInsight.signedUrl ? (
+                  <Image
+                    src={insights.latestInsight.signedUrl}
+                    alt=""
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                ) : null}
+              </div>
+              <div className="space-y-3">
+                <p className="font-display text-2xl tracking-tight">
+                  {insights.latestInsight.score}/10
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {insights.latestInsight.summary}
+                </p>
+                {insights.latestInsight.strength ? (
+                  <p className="text-sm">
+                    <span className="text-muted-foreground">Strength: </span>
+                    {insights.latestInsight.strength}
+                  </p>
+                ) : null}
+                {insights.latestInsight.improvement ? (
+                  <p className="text-sm">
+                    <span className="text-muted-foreground">Try next: </span>
+                    {insights.latestInsight.improvement}
+                  </p>
+                ) : null}
+                <Link
+                  href={`/analyze/${insights.latestInsight.id}`}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-fit")}
+                >
+                  Open report
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-[1.2rem] border border-dashed border-border px-5 py-8">
+              <p className="font-display text-xl">No look insights yet</p>
+              <p className="mt-2 max-w-md text-sm text-muted-foreground">
+                Upload an outfit photo for a validated score, strengths, and
+                concrete improvements — never invented sample results.
+              </p>
+              <Link
+                href="/analyze?new=1"
+                className={cn(buttonVariants({ size: "sm" }), "mt-4 inline-flex")}
+              >
+                Analyze an outfit
+              </Link>
+            </div>
+          )}
+
+          {insights.recentLooks.length > 1 ? (
+            <div className="grid gap-3 sm:grid-cols-3">
+              {insights.recentLooks.slice(1).map((look) => (
+                <Link
+                  key={look.id}
+                  href={`/analyze/${look.id}`}
+                  className="overflow-hidden rounded-[1.1rem] border border-border transition-colors hover:border-accent/40"
+                >
+                  <div className="relative h-28 bg-mist">
+                    {look.signedUrl ? (
+                      <Image
+                        src={look.signedUrl}
+                        alt=""
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="space-y-1 p-3">
+                    <p className="truncate text-sm font-medium">{look.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {look.score}/10
+                      {look.topCategory
+                        ? ` · ${labelFor(OUTFIT_CATEGORIES, look.topCategory)}`
+                        : ""}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="space-y-6">
+          <div className="rounded-[1.5rem] border border-border bg-card p-5 sm:p-6">
+            <p className="text-xs tracking-[0.18em] text-accent uppercase">
+              Closet signals
+            </p>
+            <h2 className="mt-1 font-display text-2xl tracking-tight">
+              Wardrobe snapshot
+            </h2>
+            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-xl bg-mist px-3 py-3">
+                <dt className="text-muted-foreground">Pieces</dt>
+                <dd className="mt-1 font-display text-2xl">
+                  {insights.counts.wardrobeItems}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-mist px-3 py-3">
+                <dt className="text-muted-foreground">Combinations</dt>
+                <dd className="mt-1 font-display text-2xl">
+                  {insights.counts.combinations}
+                </dd>
+              </div>
+            </dl>
+            {insights.topCategories.length > 0 ? (
+              <ul className="mt-4 space-y-2">
+                {insights.topCategories.map((row) => (
+                  <li
+                    key={row.category}
+                    className="flex items-center justify-between text-sm"
+                  >
+                    <span>
+                      {labelFor(WARDROBE_CATEGORIES, row.category)}
+                    </span>
+                    <span className="text-muted-foreground">{row.count}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 text-sm text-muted-foreground">
+                Add pieces to see category mix and plan outfits from what you own.
+              </p>
+            )}
+            <Link
+              href="/wardrobe"
               className={cn(
-                buttonVariants({ size: "lg" }),
-                "h-11 bg-white px-5 text-ink hover:bg-white/90",
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "mt-5 w-fit",
               )}
             >
-              Analyze outfit
+              Open wardrobe
             </Link>
-            <Link
-              href="/profile#style-dna"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-11 border-white/30 bg-transparent px-5 text-white hover:bg-white/10",
-              )}
-            >
-              View Style DNA
-            </Link>
+          </div>
+
+          <div className="rounded-[1.5rem] border border-border bg-card p-5 sm:p-6">
+            <p className="text-xs tracking-[0.18em] text-accent uppercase">
+              Color
+            </p>
+            <h2 className="mt-1 font-display text-2xl tracking-tight">
+              Palette peek
+            </h2>
+            {insights.color ? (
+              <div className="mt-4 space-y-3">
+                <p className="text-sm">
+                  Undertone{" "}
+                  <span className="font-medium">{undertoneLabel}</span>
+                  {insights.color.confidence
+                    ? ` · ${insights.color.confidence} confidence`
+                    : ""}
+                </p>
+                {insights.color.summary ? (
+                  <p className="text-sm text-muted-foreground">
+                    {insights.color.summary}
+                  </p>
+                ) : null}
+                {insights.color.palette.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {insights.color.palette.map((swatch) => (
+                      <div
+                        key={`${swatch.hex}-${swatch.name}`}
+                        className="flex items-center gap-2 rounded-full border border-border px-2 py-1"
+                      >
+                        <span
+                          className="size-4 rounded-full border border-border"
+                          style={{ backgroundColor: swatch.hex }}
+                          aria-hidden
+                        />
+                        <span className="text-xs">{swatch.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+                <Link
+                  href="/color/results"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "w-fit",
+                  )}
+                >
+                  Open color results
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  No color profile yet. A face photo unlocks undertone and a
+                  clothing palette you can correct.
+                </p>
+                <Link
+                  href="/color?new=1"
+                  className={cn(buttonVariants({ size: "sm" }), "w-fit")}
+                >
+                  Find my colors
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
+      <section className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="rounded-[1.5rem] border border-border bg-card p-5 sm:p-6">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                This week
+              </p>
+              <h2 className="mt-1 font-display text-2xl tracking-tight">
+                Planned looks
+              </h2>
+            </div>
+            <Link
+              href="/wardrobe/calendar"
+              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            >
+              Calendar
+            </Link>
+          </div>
+          {insights.plannedLooks.length > 0 ? (
+            <ul className="mt-4 space-y-2">
+              {insights.plannedLooks.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2.5 text-sm"
+                >
+                  <span className="truncate font-medium">{entry.title}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {formatPlanDate(entry.date)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Nothing planned yet. Build a combination, then assign it on the
+              wardrobe calendar.
+            </p>
+          )}
+        </div>
+
         <div className="relative overflow-hidden rounded-[1.5rem] border border-border bg-card">
-          <div className="grid h-full md:grid-cols-[0.9fr_1.1fr]">
-            <div className="relative min-h-48 md:min-h-full">
+          <div className="grid h-full md:grid-cols-[0.85fr_1.15fr]">
+            <div className="relative min-h-40 md:min-h-full">
               <Image
                 src="/images/lifestyle-mood.jpg"
-                alt="Lifestyle style inspiration"
+                alt=""
                 fill
                 className="object-cover"
+                aria-hidden
               />
             </div>
-            <div className="flex flex-col justify-center space-y-4 p-6 sm:p-8">
+            <div className="flex flex-col justify-center space-y-3 p-5 sm:p-6">
               <p className="text-xs tracking-[0.18em] text-accent uppercase">
-                Style profile
+                Style DNA
               </p>
-              <h2 className="font-display text-3xl tracking-tight">
-                {essentialsComplete ? "Essentials locked in" : "Set your style context"}
+              <h2 className="font-display text-2xl tracking-tight">
+                {essentialsComplete ? "Your style context" : "Set your context"}
               </h2>
-              <p className="text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {essentialsComplete
                   ? [
                       stylesPreview || null,
@@ -152,78 +695,91 @@ export default async function HomePage() {
                         : null,
                     ]
                       .filter(Boolean)
-                      .join(" · ")
-                  : "Add categories, styles, budget, and lifestyle so recommendations speak your context."}
+                      .join(" · ") ||
+                    style?.summary?.trim() ||
+                    "Essentials are in. Add DNA notes when you want sharper guidance."
+                  : "Add categories, styles, budget, and lifestyle so reports speak your context."}
               </p>
               <Link
-                href={essentialsComplete ? "/profile" : "/onboarding"}
-                className={cn(buttonVariants({ variant: "outline" }), "w-fit")}
+                href={essentialsComplete ? "/profile#style-dna" : "/onboarding"}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-fit")}
               >
-                {essentialsComplete ? "Open profile" : "Start style setup"}
+                {essentialsComplete ? "Edit Style DNA" : "Start style setup"}
               </Link>
             </div>
           </div>
         </div>
-
-        <div className="flex flex-col justify-between rounded-[1.5rem] bg-mist px-6 py-8 sm:px-8">
-          <div className="space-y-3">
-            <p className="text-xs tracking-[0.18em] text-accent uppercase">Today</p>
-            <h2 className="font-display text-3xl tracking-tight">Daily style challenge</h2>
-            <p className="text-muted-foreground">
-              Habit challenges arrive in a later phase. Until then, refine one DNA note or add
-              an optional photo to your vault.
-            </p>
-          </div>
-          <Link
-            href="/profile#style-dna"
-            className={cn(buttonVariants({ variant: "outline" }), "mt-6 w-fit")}
-          >
-            Edit Style DNA
-          </Link>
-        </div>
       </section>
 
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs tracking-[0.18em] text-accent uppercase">Quick access</p>
-            <h2 className="mt-2 font-display text-3xl tracking-tight">
-              Continue your style journey
-            </h2>
-          </div>
-          <Link
-            href="/shopping"
-            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-          >
-            Smart shopping preview
-          </Link>
-        </div>
-        <div className="grid gap-5 lg:grid-cols-3">
-          {journeys.map((item) => (
-            <article
-              key={item.title}
-              className="group overflow-hidden rounded-[1.4rem] border border-border bg-card transition-transform duration-300 hover:-translate-y-0.5"
+      {freshTrends.length > 0 ? (
+        <section className="space-y-4">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                Discover
+              </p>
+              <h2 className="mt-1 font-display text-2xl tracking-tight">
+                Fresh this week
+              </h2>
+            </div>
+            <Link
+              href="/discover"
+              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
-              <div className="relative h-44 overflow-hidden">
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  aria-hidden
-                />
-              </div>
-              <div className="space-y-3 p-5">
-                <h3 className="font-display text-xl">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.body}</p>
-                <Link
-                  href={item.href}
-                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-                >
-                  {item.cta}
-                </Link>
-              </div>
-            </article>
+              Open Discover
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {freshTrends.map((trend) => (
+              <Link
+                key={trend.id}
+                href={`/discover/${trend.id}`}
+                className="overflow-hidden rounded-[1.1rem] border border-border bg-card transition-colors hover:border-accent/40"
+              >
+                <div className="relative aspect-[4/5] bg-mist">
+                  {trend.image ? (
+                    <Image
+                      src={trend.image}
+                      alt=""
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  ) : null}
+                </div>
+                <div className="space-y-1 p-3">
+                  <p className="truncate text-sm font-medium">{trend.title}</p>
+                  <p className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                    {trend.freshness} · {trend.provider}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="space-y-4">
+        <div>
+          <p className="text-xs tracking-[0.18em] text-accent uppercase">
+            Coming next
+          </p>
+          <h2 className="mt-1 font-display text-2xl tracking-tight">
+            Later phases stay honest
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {comingPreview.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex items-center justify-between rounded-[1.1rem] border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-accent/40"
+            >
+              <span>{item.title}</span>
+              <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                Phase {item.phase}
+              </span>
+            </Link>
           ))}
         </div>
       </section>

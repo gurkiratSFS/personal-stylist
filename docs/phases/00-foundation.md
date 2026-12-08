@@ -40,7 +40,7 @@ Covers:
 ## Manual checklist
 
 1. Run `npm run dev` and open the app.
-2. Home shows Personal Stylist and all five navigation items.
+2. Home shows DAILOOM and all five navigation items.
 3. Wardrobe, Discover, AI Assistant, and Profile each say "This section is not built yet."
 4. View page source and confirm it does not contain the secret key or access token.
 5. Confirm nothing on screen looks like a live analysis, trend, or product.

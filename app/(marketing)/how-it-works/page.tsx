@@ -12,8 +12,8 @@ export default function HowItWorksPage() {
     <div>
       <PageHero
         eyebrow="How it works"
-        title="A clear path from curiosity to a daily style practice"
-        description="Personal Stylist is designed as a journey: understand yourself, get feedback, keep what works."
+        title="From first photo to planned looks and grooming"
+        description="Upload a look, build from your closet with try-on, lock colors, then open the grooming studio — one Style DNA across every step."
       />
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <ol className="space-y-6">

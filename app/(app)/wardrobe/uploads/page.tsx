@@ -17,7 +17,7 @@ export default async function WardrobeUploadsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl tracking-tight">Needs attention</h1>
+        <h1 className="font-display text-3xl tracking-tight">Finish details</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Draft uploads and failed categorizations you can retry without re-uploading.
         </p>

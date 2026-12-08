@@ -1,5 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
+
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { PRODUCT_NAME } from "@/lib/brand";
 
 export function AuthSplit({
   title,
@@ -27,16 +29,14 @@ export function AuthSplit({
         <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 space-y-1 p-5 text-white">
           <p className="text-[10px] tracking-[0.2em] text-white/70 uppercase">
-            Personal Stylist
+            {PRODUCT_NAME}
           </p>
           <p className="font-display text-xl leading-snug">{panelTitle}</p>
         </div>
       </div>
 
       <div className="flex min-h-svh flex-col justify-center overflow-y-auto px-6 py-10 sm:px-10 lg:px-16">
-        <Link href="/" className="font-display text-2xl tracking-tight">
-          Personal Stylist
-        </Link>
+        <BrandLogo href="/" variant="wordmark" />
         <div className="mt-10 max-w-md space-y-3">
           <h1 className="font-display text-3xl tracking-tight sm:text-4xl">
             {title}
@@ -59,7 +59,7 @@ export function AuthSplit({
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/10" />
         <div className="absolute inset-x-0 bottom-0 space-y-3 p-10 text-white">
           <p className="text-xs tracking-[0.2em] text-white/70 uppercase">
-            Personal Stylist
+            {PRODUCT_NAME}
           </p>
           <h2 className="max-w-md font-display text-3xl leading-tight">
             {panelTitle}

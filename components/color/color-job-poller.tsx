@@ -95,7 +95,7 @@ export function ColorJobPoller({ jobId }: { jobId: string }) {
             </Button>
           ) : null}
           <Link
-            href="/color/analyze"
+            href="/color?new=1"
             className={cn(buttonVariants({ variant: "outline" }))}
           >
             Back to analyze

@@ -19,6 +19,10 @@ import {
   wardrobeItemUpdateSchema,
   wardrobeUploadSchema,
 } from "@/lib/wardrobe/schemas";
+import {
+  generateLookPreview,
+  toUserFacingTryOnError,
+} from "@/lib/wardrobe/look-preview";
 import { triggerWardrobeJob } from "@/lib/wardrobe/runner";
 import {
   assignCalendarDate,
@@ -46,6 +50,8 @@ export type WardrobeActionState = {
 
 function revalidateWardrobe() {
   revalidatePath("/wardrobe");
+  revalidatePath("/wardrobe/combinations");
+  revalidatePath("/wardrobe/calendar");
 }
 
 export async function prepareWardrobeUpload(input: {
@@ -311,6 +317,23 @@ export async function createCombinationAction(
       error:
         error instanceof Error ? error.message : "Could not save combination.",
       message: null,
+    };
+  }
+}
+
+export async function generateLookPreviewAction(combinationId: string) {
+  const user = await requireUser();
+  try {
+    const result = await generateLookPreview(user.id, combinationId);
+    revalidateWardrobe();
+    return { error: null as string | null, previewUrl: result.previewUrl };
+  } catch (error) {
+    const raw =
+      error instanceof Error ? error.message : "Could not create the try-on.";
+    console.error("[look-preview]", combinationId, raw);
+    return {
+      error: toUserFacingTryOnError(raw),
+      previewUrl: null,
     };
   }
 }

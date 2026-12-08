@@ -1,15 +1,21 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
 
+import { ColorToolbar } from "@/components/color/color-toolbar";
 import { PaletteSwatches } from "@/components/color/palette-swatches";
 import { buttonVariants } from "@/components/ui/button";
+import { isVisionConfigured } from "@/lib/ai/vision/factory";
 import { requireUser } from "@/lib/auth/session";
 import {
   COLOR_UNDERTONES,
   labelFor,
   undertoneDescription,
 } from "@/lib/color/options";
-import { getColorProfileForUser } from "@/lib/color/service";
+import {
+  getColorProfileForUser,
+  listFacePhotosForColor,
+} from "@/lib/color/service";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Color" };
@@ -18,31 +24,43 @@ export const instant = false;
 export default async function ColorOverviewPage() {
   await connection();
   const user = await requireUser();
-  const profile = await getColorProfileForUser(user.id);
+  const visionReady = isVisionConfigured();
+  const [profile, photos] = await Promise.all([
+    getColorProfileForUser(user.id),
+    listFacePhotosForColor(user.id),
+  ]);
 
   if (!profile) {
     return (
       <div className="space-y-6">
         <div className="space-y-3">
-          <p className="text-xs tracking-[0.18em] text-accent uppercase">Color</p>
+          <p className="text-xs tracking-[0.18em] text-accent uppercase">
+            Your colors
+          </p>
           <h1 className="font-display text-4xl tracking-tight">
-            Personal color analysis
+            Colors that work on you
           </h1>
           <p className="max-w-2xl text-muted-foreground">
-            Estimate your clothing undertone and palette from a vault face photo
-            or a new upload. Visible characteristics only — never medical or
-            ethnicity labels.
+            A face photo estimates which clothing colors to wear often, which to
+            use as a base, and which to keep as a small pop. Visible color only —
+            never medical or ethnicity labels.
           </p>
         </div>
-        <Link href="/color/analyze" className={cn(buttonVariants())}>
-          Start analysis
-        </Link>
-        <Link
-          href="/color/explore"
-          className={cn(buttonVariants({ variant: "outline" }), "ml-3")}
-        >
-          Explore palettes
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Suspense fallback={<div className="h-10 w-36 rounded-lg bg-mist" />}>
+            <ColorToolbar
+              visionReady={visionReady}
+              photos={photos}
+              hasProfile={false}
+            />
+          </Suspense>
+          <Link
+            href="/color/explore"
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            Browse color ideas
+          </Link>
+        </div>
       </div>
     );
   }
@@ -51,44 +69,82 @@ export default async function ColorOverviewPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-3">
-        <p className="text-xs tracking-[0.18em] text-accent uppercase">Color</p>
-        <h1 className="font-display text-4xl tracking-tight">Your palette</h1>
-        <p className="max-w-2xl text-muted-foreground">
-          Effective undertone:{" "}
-          <span className="font-medium text-foreground">
-            {labelFor(COLOR_UNDERTONES, effective.undertone)}
-          </span>{" "}
-          ({effective.undertoneSource}
-          {effective.confidence ? ` · ${effective.confidence} confidence` : ""})
-        </p>
-        <p className="max-w-2xl text-muted-foreground">
-          {undertoneDescription(effective.undertone)}
-        </p>
-        {effective.summary ? (
-          <p className="max-w-2xl text-muted-foreground">{effective.summary}</p>
-        ) : null}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-3">
+          <p className="text-xs tracking-[0.18em] text-accent uppercase">
+            Your colors
+          </p>
+          <h1 className="font-display text-4xl tracking-tight">
+            {labelFor(COLOR_UNDERTONES, effective.undertone)} coloring
+          </h1>
+          <p className="max-w-2xl text-muted-foreground">
+            {undertoneDescription(effective.undertone)}
+          </p>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            {effective.undertoneSource === "override"
+              ? "You confirmed this coloring."
+              : "This is an estimate from your photo."}
+            {effective.confidence
+              ? ` Confidence is ${effective.confidence} — if a color feels wrong, adjust it.`
+              : ""}
+          </p>
+          {effective.summary ? (
+            <p className="max-w-2xl text-muted-foreground">{effective.summary}</p>
+          ) : null}
+        </div>
+        <Suspense fallback={<div className="h-10 w-40 rounded-lg bg-mist" />}>
+          <ColorToolbar
+            visionReady={visionReady}
+            photos={photos}
+            hasProfile
+          />
+        </Suspense>
       </div>
 
       <PaletteSwatches swatches={effective.palette} />
 
-      <div className="flex flex-wrap gap-3">
-        <Link href="/color/results" className={cn(buttonVariants())}>
-          View results & corrections
-        </Link>
+      <section className="grid gap-3 sm:grid-cols-3">
         <Link
           href="/color/explore"
-          className={cn(buttonVariants({ variant: "outline" }))}
+          className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
         >
-          Explore occasions
+          <p className="text-xs tracking-[0.14em] text-accent uppercase">
+            Don&apos;t miss
+          </p>
+          <p className="mt-2 font-display text-xl tracking-tight">Color ideas</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Occasion palettes and pairings for the clothes you already own.
+          </p>
         </Link>
         <Link
-          href="/color/analyze"
-          className={cn(buttonVariants({ variant: "outline" }))}
+          href="/color/results"
+          className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
         >
-          Re-analyze
+          <p className="text-xs tracking-[0.14em] text-accent uppercase">
+            Stay in control
+          </p>
+          <p className="mt-2 font-display text-xl tracking-tight">
+            Adjust colors
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Override undertone or tips when the estimate feels off.
+          </p>
         </Link>
-      </div>
+        <Link
+          href="/wardrobe/combinations"
+          className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
+        >
+          <p className="text-xs tracking-[0.14em] text-accent uppercase">
+            Use it
+          </p>
+          <p className="mt-2 font-display text-xl tracking-tight">
+            Build a look
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Put this palette to work with pieces from your closet.
+          </p>
+        </Link>
+      </section>
     </div>
   );
 }

@@ -21,7 +21,9 @@ export function ColorExplore({
   defaultUndertone: "warm" | "cool" | "neutral";
 }) {
   const [undertone, setUndertone] = useState(defaultUndertone);
-  const [seed, setSeed] = useState(GARMENT_SEED_COLORS[0].value);
+  const [seed, setSeed] = useState<(typeof GARMENT_SEED_COLORS)[number]["value"]>(
+    GARMENT_SEED_COLORS[0].value,
+  );
   const [occasion, setOccasion] = useState<string>("");
 
   const occasions = useMemo(() => getOccasionPalettes(undertone), [undertone]);
@@ -54,7 +56,11 @@ export function ColorExplore({
           ))}
         </select>
         <p className="text-sm text-muted-foreground">
-          Rule-based palettes — works even when vision AI isn’t configured.
+          {undertone === "warm"
+            ? "Warm means gold, cream, and earth tones usually sit closer to your coloring than icy blue-white."
+            : undertone === "cool"
+              ? "Cool means crisp white, blue-gray, and berry usually stay clearer on you than orange or camel."
+              : "Neutral means both warm and cool colors can work. Keep one quiet base so the outfit doesn’t fight itself."}
         </p>
       </div>
 
@@ -94,7 +100,12 @@ export function ColorExplore({
               id="seed-color"
               className="h-11 min-w-[12rem] rounded-lg border border-input bg-transparent px-2.5 text-sm"
               value={seed}
-              onChange={(event) => setSeed(event.target.value)}
+              onChange={(event) =>
+                setSeed(
+                  event.target
+                    .value as (typeof GARMENT_SEED_COLORS)[number]["value"],
+                )
+              }
             >
               {GARMENT_SEED_COLORS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -126,7 +137,14 @@ export function ColorExplore({
             className="h-10 w-10 rounded-lg border border-border"
             style={{ backgroundColor: garment.seed.hex }}
           />
-          <p className="text-sm text-muted-foreground">{garment.note}</p>
+          <p className="text-sm text-muted-foreground">
+            {garment.note}{" "}
+            {undertone === "warm"
+              ? `With ${garment.seed.label}, stay near cream, camel, and brown rather than stark blue-white.`
+              : undertone === "cool"
+                ? `With ${garment.seed.label}, stay near white, charcoal, and blue-gray rather than orange.`
+                : `With ${garment.seed.label}, pair one stronger color with a quiet neutral.`}
+          </p>
         </div>
         <ol className="list-decimal space-y-2 pl-5 text-foreground">
           {garment.suggestions.map((item) => (

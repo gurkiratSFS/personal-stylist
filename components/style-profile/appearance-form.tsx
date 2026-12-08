@@ -42,7 +42,7 @@ export function AppearanceForm({
   return (
     <form action={formAction} className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        Everything here is optional. Never required to use Personal Stylist.
+        Everything here is optional. Never required to use DAILOOM.
       </p>
       <input type="hidden" name="preferred_hairstyles" value={hairstyles.join(",")} />
       <input type="hidden" name="grooming_preferences" value={grooming.join(",")} />

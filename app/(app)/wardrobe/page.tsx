@@ -5,11 +5,12 @@ import { connection } from "next/server";
 import { WardrobeEmptyState } from "@/components/wardrobe/empty-state";
 import { WardrobeItemCard } from "@/components/wardrobe/item-card";
 import { WardrobeSetupRequired } from "@/components/wardrobe/setup-required";
+import { WardrobeItemEditDialog } from "@/components/wardrobe/item-edit-dialog";
 import { WardrobeToolbar } from "@/components/wardrobe/wardrobe-toolbar";
 import { isVisionConfigured } from "@/lib/ai/vision/factory";
 import { requireUser } from "@/lib/auth/session";
 import { WARDROBE_CATEGORIES, labelFor } from "@/lib/wardrobe/options";
-import { listWardrobeItems } from "@/lib/wardrobe/service";
+import { getWardrobeItem, listWardrobeItems } from "@/lib/wardrobe/service";
 
 export const metadata = { title: "My Wardrobe" };
 export const instant = false;
@@ -17,14 +18,17 @@ export const instant = false;
 export default async function WardrobePage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; edit?: string }>;
 }) {
   await connection();
   const user = await requireUser();
   const params = await searchParams;
   const category = params.category || undefined;
   const visionReady = isVisionConfigured();
-  const items = await listWardrobeItems(user.id, category);
+  const [items, editing] = await Promise.all([
+    listWardrobeItems(user.id, category),
+    params.edit ? getWardrobeItem(user.id, params.edit) : Promise.resolve(null),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -44,6 +48,35 @@ export default async function WardrobePage({
           <WardrobeToolbar visionReady={visionReady} />
         </Suspense>
       </div>
+
+      <section className="grid gap-3 sm:grid-cols-2">
+        <Link
+          href="/wardrobe/combinations"
+          className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
+        >
+          <p className="text-xs tracking-[0.14em] text-accent uppercase">
+            Don&apos;t miss
+          </p>
+          <p className="mt-2 font-display text-xl tracking-tight">
+            Build & try on looks
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Combine pieces and generate a mannequin preview matched to your tone.
+          </p>
+        </Link>
+        <Link
+          href="/wardrobe/calendar"
+          className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
+        >
+          <p className="text-xs tracking-[0.14em] text-accent uppercase">
+            Plan ahead
+          </p>
+          <p className="mt-2 font-display text-xl tracking-tight">Plan days</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Assign saved looks to the week so outfits show up when you need them.
+          </p>
+        </Link>
+      </section>
 
       {!visionReady ? <WardrobeSetupRequired /> : null}
 
@@ -79,10 +112,19 @@ export default async function WardrobePage({
               color={item.color}
               status={item.status}
               signedUrl={item.signedUrl}
+              categoryFilter={category}
             />
           ))}
         </div>
       )}
+
+      {editing ? (
+        <WardrobeItemEditDialog
+          item={editing}
+          visionReady={visionReady}
+          categoryFilter={category}
+        />
+      ) : null}
     </div>
   );
 }

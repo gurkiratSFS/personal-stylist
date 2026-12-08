@@ -8,7 +8,7 @@ import { LogOut, Menu, X } from "lucide-react";
 
 import { signOut } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
-import { APP_NAV_ITEMS } from "@/lib/navigation";
+import { PRIMARY_NAV_ITEMS, UPCOMING_NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const CLOSE_MS = 280;
@@ -35,6 +35,10 @@ function lockBodyScroll() {
       "--drawer-scrollbar-compensation",
     );
   };
+}
+
+function isActivePath(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function MobileNavDrawer({
@@ -136,44 +140,62 @@ export function MobileNavDrawer({
 
               <nav className="flex-1 overflow-y-auto p-3" aria-label="Application">
                 <ul className="space-y-1">
-                  {APP_NAV_ITEMS.map((item) => {
-                    const active =
-                      pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
+                  {PRIMARY_NAV_ITEMS.map((item) => {
+                    const active = isActivePath(pathname, item.href);
                     const Icon = item.icon;
                     return (
                       <li key={item.href}>
                         <Link
                           href={item.href}
                           className={cn(
-                            "flex items-center justify-between rounded-xl px-3 py-3 text-sm transition-colors",
+                            "flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm transition-colors",
                             active
                               ? "bg-primary text-primary-foreground"
                               : "text-foreground hover:bg-mist",
                           )}
                           onClick={closeDrawer}
                         >
-                          <span className="flex items-center gap-2.5">
-                            <Icon className="size-4 shrink-0" aria-hidden />
-                            {item.label}
-                          </span>
-                          {!item.available ? (
-                            <span
-                              className={cn(
-                                "text-[10px] tracking-wide uppercase",
-                                active
-                                  ? "text-primary-foreground/70"
-                                  : "text-muted-foreground",
-                              )}
-                            >
-                              Soon
-                            </span>
-                          ) : null}
+                          <Icon className="size-4 shrink-0" aria-hidden />
+                          {item.label}
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
+
+                <div className="mt-5 border-t border-border pt-4">
+                  <p className="mb-2 px-3 text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                    Coming next
+                  </p>
+                  <ul className="space-y-1">
+                    {UPCOMING_NAV_ITEMS.map((item) => {
+                      const active = isActivePath(pathname, item.href);
+                      const Icon = item.icon;
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            className={cn(
+                              "flex items-center justify-between rounded-xl px-3 py-3 text-sm transition-colors",
+                              active
+                                ? "bg-mist text-foreground"
+                                : "text-muted-foreground hover:bg-mist hover:text-foreground",
+                            )}
+                            onClick={closeDrawer}
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <Icon className="size-4 shrink-0" aria-hidden />
+                              {item.label}
+                            </span>
+                            <span className="text-[10px] tracking-wide uppercase">
+                              Phase {item.phase}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </nav>
 
               <div className="space-y-3 border-t border-border p-4">

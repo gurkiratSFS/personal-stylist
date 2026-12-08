@@ -1,44 +1,18 @@
-export const HOME_SHORTCUTS = [
-  {
-    title: "Outfit Analyzer",
-    description: "Upload a look and get styling feedback.",
-    href: null,
-    available: false,
-  },
-  {
-    title: "Grooming Studio",
-    description: "Hair, beard, and care guidance.",
-    href: null,
-    available: false,
-  },
-  {
-    title: "Trends",
-    description: "Current fashion from live sources.",
-    href: "/discover",
-    available: false,
-  },
-  {
-    title: "Recommendations",
-    description: "Personalized next steps from your profile.",
-    href: null,
-    available: false,
-  },
-  {
-    title: "Daily Challenge",
-    description: "A small style or grooming habit for today.",
-    href: null,
-    available: false,
-  },
-  {
-    title: "Saved Looks",
-    description: "Outfits and inspiration you keep.",
-    href: null,
-    available: false,
-  },
-  {
-    title: "Shopping",
-    description: "Find products that match your style.",
-    href: null,
-    available: false,
-  },
-] as const;
+import { PRIMARY_NAV_ITEMS, UPCOMING_NAV_ITEMS } from "@/lib/navigation";
+
+/** Shipped module shortcuts for Home (excludes Home + Profile chrome). */
+export const HOME_LIVE_SHORTCUTS = PRIMARY_NAV_ITEMS.filter(
+  (item) => item.href !== "/home" && item.href !== "/profile",
+).map((item) => ({
+  title: item.label,
+  href: item.href,
+  available: true as const,
+}));
+
+/** Roadmap modules for Home Coming next strip. */
+export const HOME_UPCOMING_SHORTCUTS = UPCOMING_NAV_ITEMS.map((item) => ({
+  title: item.label,
+  href: item.href,
+  phase: item.phase,
+  available: false as const,
+}));

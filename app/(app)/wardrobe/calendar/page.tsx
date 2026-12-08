@@ -26,15 +26,16 @@ export default async function WardrobeCalendarPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl tracking-tight">Calendar</h1>
+        <h1 className="font-display text-3xl tracking-tight">Plan your days</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Tap a day to see planned looks or assign a combination.
+          Tap a day to see the try-on for a planned look, or assign one you already saved.
         </p>
       </div>
       <CalendarPanel
         combinations={combinations.map((combo) => ({
           id: combo.id,
           title: combo.title,
+          previewUrl: combo.previewUrl,
           items: combo.items,
         }))}
         entries={entries}

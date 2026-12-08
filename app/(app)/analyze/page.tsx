@@ -49,6 +49,36 @@ export default async function AnalyzePage() {
         >
           <AnalyzeToolbar visionReady={visionReady} />
         </Suspense>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link
+            href="/analyze/compare"
+            className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
+          >
+            <p className="text-xs tracking-[0.14em] text-accent uppercase">
+              Don&apos;t miss
+            </p>
+            <p className="mt-2 font-display text-xl tracking-tight">
+              Compare two looks
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Side-by-side styling call on saved reports or a fresh upload pair.
+            </p>
+          </Link>
+          <Link
+            href="/analyze/saved"
+            className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
+          >
+            <p className="text-xs tracking-[0.14em] text-accent uppercase">
+              Keep going
+            </p>
+            <p className="mt-2 font-display text-xl tracking-tight">
+              Kept looks
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Revisit favorites and pull them into compare when you need a sharper call.
+            </p>
+          </Link>
+        </div>
       </section>
 
       {!visionReady ? <SetupRequired /> : null}

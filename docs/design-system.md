@@ -1,4 +1,4 @@
-# Design system — Personal Stylist
+# Design system — DAILOOM
 
 Production visual language for the public site, authentication, and signed-in product.
 

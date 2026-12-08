@@ -355,6 +355,16 @@ export async function processColorAnalysisJob(jobId: string) {
       })
       .eq("id", jobId);
 
+    try {
+      const { creditMatchingChallenges } = await import("@/lib/habits/service");
+      await creditMatchingChallenges(job.user_id, "color_analysis");
+    } catch (creditError) {
+      console.warn(
+        "[habits-credit] color_analysis",
+        creditError instanceof Error ? creditError.message : creditError,
+      );
+    }
+
     return { ok: true as const, colorProfileId: profileId };
   } catch (error) {
     const message =

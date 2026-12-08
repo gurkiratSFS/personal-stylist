@@ -19,6 +19,7 @@ const initial: WardrobeActionState = { error: null, message: null };
 type ComboOption = {
   id: string;
   title: string;
+  previewUrl?: string | null;
   items?: Array<{
     id: string;
     name: string | null;
@@ -37,6 +38,17 @@ type Entry = {
 };
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function formatDayTitle(isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 function toIsoDate(year: number, month: number, day: number) {
   const mm = String(month + 1).padStart(2, "0");
@@ -198,6 +210,13 @@ export function CalendarPanel({
             const dayEntries = entriesByDate.get(cell.iso) ?? [];
             const hasLooks = dayEntries.length > 0;
             const isToday = cell.iso === todayIso;
+            const dayPreview = dayEntries
+              .map((entry) =>
+                entry.combination
+                  ? combosById.get(entry.combination.id)?.previewUrl
+                  : null,
+              )
+              .find(Boolean);
             return (
               <button
                 key={cell.iso}
@@ -212,6 +231,17 @@ export function CalendarPanel({
                 )}
               >
                 <span className="text-sm font-medium">{cell.day}</span>
+                {dayPreview ? (
+                  <span className="relative mt-auto block h-8 w-full overflow-hidden rounded-md bg-background">
+                    <Image
+                      src={dayPreview}
+                      alt=""
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </span>
+                ) : null}
                 {hasLooks ? (
                   <span className="line-clamp-2 text-[10px] leading-tight text-muted-foreground sm:text-xs">
                     {dayEntries
@@ -244,7 +274,7 @@ export function CalendarPanel({
                   Planned looks
                 </p>
                 <h3 className="mt-1 font-display text-2xl tracking-tight">
-                  {selectedDate}
+                  {formatDayTitle(selectedDate)}
                 </h3>
               </div>
               <Button
@@ -296,6 +326,17 @@ export function CalendarPanel({
                             Remove
                           </Button>
                         </div>
+                        {combo?.previewUrl ? (
+                          <div className="relative mt-3 aspect-[3/4] overflow-hidden rounded-xl bg-mist">
+                            <Image
+                              src={combo.previewUrl}
+                              alt={`${entry.combination?.title || "Look"} try-on`}
+                              fill
+                              unoptimized
+                              className="object-cover"
+                            />
+                          </div>
+                        ) : null}
                         {combo?.items?.length ? (
                           <div className="mt-3 flex gap-2 overflow-x-auto">
                             {combo.items.filter(Boolean).map((item) =>

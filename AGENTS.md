@@ -8,9 +8,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Personal Stylist
+# DAILOOM
 
-AI style and lifestyle companion. Next.js app in this directory. Product spec is `../OVERVIEW.md`. Build one finished phase at a time. Do not generate the whole product in one pass.
+AI style and lifestyle companion. Product name is **DAILOOM**. Next.js app in this directory (folder may still be named `personal-stylist`). Product spec is `../OVERVIEW.md`. Build one finished phase at a time. Do not generate the whole product in one pass.
 
 Each phase ships a complete user-facing slice: migrations, row-level security, server logic, UI, Jest tests for business logic, and a short feature doc. Later modules stay as honest empty states until their phase. Schema arrives with the feature that uses it.
 
@@ -50,7 +50,7 @@ Link this checkout to the hosted project:
 npx supabase link --project-ref <ref> --yes
 ```
 
-That command needs a user-scoped personal access token. This repo stores it as `SUPABASE_ACCESS_TOKEN` in `.env`. The project publishable and secret keys do not authenticate the CLI. The token should be scoped to this project with at least `project_admin_read`. Hosted database commands read `SUPABASE_DB_PASSWORD`; this repo stores that password as `DB_PASSWORD` in `.env`, so export it under the CLI name before `db push`, `db pull`, or `migration list --remote`. The CLI does not load `.env` by itself. Do not commit the token or the password. The linked project is `efrhsdxijxwauiveprum` (`personal-stylist`, production).
+That command needs a user-scoped personal access token. This repo stores it as `SUPABASE_ACCESS_TOKEN` in `.env`. The project publishable and secret keys do not authenticate the CLI. The token should be scoped to this project with at least `project_admin_read`. Hosted database commands read `SUPABASE_DB_PASSWORD`; this repo stores that password as `DB_PASSWORD` in `.env`, so export it under the CLI name before `db push`, `db pull`, or `migration list --remote`. The CLI does not load `.env` by itself. Do not commit the token or the password. The linked project is `efrhsdxijxwauiveprum` (hosted Supabase project slug `personal-stylist`; product name is DAILOOM).
 
 App environment variables:
 

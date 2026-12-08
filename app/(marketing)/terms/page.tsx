@@ -8,13 +8,13 @@ export default function TermsPage() {
       <PageHero
         eyebrow="Terms"
         title="Terms of Service"
-        description="A plain-language overview of how Personal Stylist is offered. Full legal terms will expand as the product reaches public release."
+        description="A plain-language overview of how DAILOOM is offered. Full legal terms will expand as the product reaches public release."
       />
       <div className="mx-auto max-w-3xl space-y-8 px-4 py-16 text-muted-foreground sm:px-6">
         <section className="space-y-3">
           <h2 className="font-display text-2xl text-foreground">Service</h2>
           <p>
-            Personal Stylist provides style, grooming, and lifestyle guidance.
+            DAILOOM provides style, grooming, and lifestyle guidance.
             It does not provide medical diagnosis or professional legal advice.
           </p>
         </section>

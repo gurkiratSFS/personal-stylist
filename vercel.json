@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/trends-refresh",
+      "schedule": "0 */6 * * *"
+    }
+  ]
+}

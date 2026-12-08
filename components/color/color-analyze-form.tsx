@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ImagePlus } from "lucide-react";
-
+import { useActionState, useEffect, useState, useTransition } from "react";
 import {
   prepareColorPhotoUpload,
   startColorAnalysisAction,
   type ColorActionState,
 } from "@/app/color/actions";
+import { ImageDropzone } from "@/components/photos/image-dropzone";
+import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { MAX_PHOTO_BYTES } from "@/lib/photos/schemas";
@@ -30,7 +30,7 @@ export function ColorAnalyzeForm({
   visionReady: boolean;
 }) {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [viewer, setViewer] = useState<{ src: string; alt: string } | null>(null);
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(
     photos[0]?.id ?? null,
   );
@@ -145,7 +145,7 @@ export function ColorAnalyzeForm({
               {photos.map((photo) => {
                 const selected = selectedPhotoId === photo.id;
                 return (
-                  <li key={photo.id}>
+                  <li key={photo.id} className="relative">
                     <button
                       type="button"
                       onClick={() => setSelectedPhotoId(photo.id)}
@@ -169,6 +169,20 @@ export function ColorAnalyzeForm({
                         </span>
                       )}
                     </button>
+                    {photo.signedUrl ? (
+                      <button
+                        type="button"
+                        className="absolute inset-x-0 bottom-0 bg-ink/55 px-2 py-1 text-left text-[10px] text-white"
+                        onClick={() =>
+                          setViewer({
+                            src: photo.signedUrl as string,
+                            alt: "Vault face photo",
+                          })
+                        }
+                      >
+                        Click to preview and zoom
+                      </button>
+                    ) : null}
                   </li>
                 );
               })}
@@ -181,37 +195,26 @@ export function ColorAnalyzeForm({
       ) : (
         <div className="space-y-3">
           <Label>Upload a new face photo for color analysis</Label>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
+          <ImageDropzone
+            busy={isPreparing}
+            previewUrl={pendingUpload?.previewUrl}
+            previewAlt="Color photo preview"
+            emptyLabel="Drag a face photo here, or click to choose"
+            onFile={(file) => onFileChange(file)}
+            onPreview={() => {
+              if (!pendingUpload) return;
+              setViewer({
+                src: pendingUpload.previewUrl,
+                alt: "Color photo preview",
+              });
+            }}
           />
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPreparing}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <ImagePlus className="mr-2 h-4 w-4" />
-            {isPreparing ? "Uploading…" : "Choose image"}
-          </Button>
           {pendingUpload ? (
-            <div className="relative h-40 w-32 overflow-hidden rounded-xl border border-border">
-              <Image
-                src={pendingUpload.previewUrl}
-                alt="Upload preview"
-                fill
-                unoptimized
-                className="object-cover"
-              />
-              <input
-                type="hidden"
-                name="storage_path"
-                value={pendingUpload.storage_path}
-              />
-            </div>
+            <input
+              type="hidden"
+              name="storage_path"
+              value={pendingUpload.storage_path}
+            />
           ) : null}
         </div>
       )}
@@ -236,6 +239,15 @@ export function ColorAnalyzeForm({
           {localError || state.error}
         </p>
       )}
+
+      {viewer ? (
+        <PhotoViewer
+          src={viewer.src}
+          alt={viewer.alt}
+          open
+          onClose={() => setViewer(null)}
+        />
+      ) : null}
 
       <Button
         type="submit"

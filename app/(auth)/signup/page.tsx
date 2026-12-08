@@ -11,7 +11,7 @@ export default function SignupPage() {
       title="Create your account"
       description="Start with email and password. Locale preferences and deeper style DNA follow inside the app."
       panelTitle="Discover the style that feels like you."
-      panelCopy="Personal Stylist learns your preferences so recommendations stay useful — never generic."
+      panelCopy="DAILOOM learns your preferences so recommendations stay useful — never generic."
       imageSrc="/images/auth-signup-visual.jpg"
       imageAlt="Lifestyle fashion photograph for the signup experience"
       footer={

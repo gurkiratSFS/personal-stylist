@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 
 import {
   categorizeWardrobeItemAction,
@@ -18,6 +18,7 @@ const initial: WardrobeActionState = { error: null, message: null };
 export function WardrobeItemEditForm({
   item,
   visionReady,
+  onSaved,
 }: {
   item: {
     id: string;
@@ -29,12 +30,12 @@ export function WardrobeItemEditForm({
     consent_ai_processing: string;
   };
   visionReady: boolean;
+  onSaved?: () => void;
 }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(
-    updateWardrobeItemAction,
-    initial,
-  );
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [isSaving, startSaving] = useTransition();
   const [catState, catAction, catPending] = useActionState(
     categorizeWardrobeItemAction,
     initial,
@@ -57,9 +58,23 @@ export function WardrobeItemEditForm({
     }
   }, [delState.message, delState.error, router]);
 
+  function saveItem(formData: FormData) {
+    setSaveError(null);
+    setSaveMessage(null);
+    startSaving(async () => {
+      const result = await updateWardrobeItemAction(initial, formData);
+      if (result.error) {
+        setSaveError(result.error);
+        return;
+      }
+      setSaveMessage(result.message);
+      onSaved?.();
+    });
+  }
+
   return (
     <div className="space-y-6">
-      <form action={formAction} className="space-y-4">
+      <form action={saveItem} className="space-y-4">
         <input type="hidden" name="item_id" value={item.id} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -106,14 +121,14 @@ export function WardrobeItemEditForm({
             />
           </div>
         </div>
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save changes"}
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? "Saving…" : "Save changes"}
         </Button>
-        {state.error ? (
-          <p className="text-sm text-destructive">{state.error}</p>
+        {saveError ? (
+          <p className="text-sm text-destructive">{saveError}</p>
         ) : null}
-        {state.message ? (
-          <p className="text-sm text-muted-foreground">{state.message}</p>
+        {saveMessage ? (
+          <p className="text-sm text-muted-foreground">{saveMessage}</p>
         ) : null}
       </form>
 

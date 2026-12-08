@@ -1,15 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ImagePlus } from "lucide-react";
-
+import { useActionState, useEffect, useState, useTransition } from "react";
 import {
   createAndAnalyzeOutfit,
   prepareOutfitUpload,
   type OutfitActionState,
 } from "@/app/outfits/actions";
+import { ImageDropzone } from "@/components/photos/image-dropzone";
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -22,7 +20,6 @@ import { MAX_OUTFIT_BYTES } from "@/lib/outfits/schemas";
 const initialState: OutfitActionState = { error: null, message: null };
 
 export function OutfitUploader({ visionReady }: { visionReady: boolean }) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [consentStorage, setConsentStorage] = useState(false);
   const [consentAi, setConsentAi] = useState(false);
@@ -204,46 +201,19 @@ export function OutfitUploader({ visionReady }: { visionReady: boolean }) {
 
       <div className="space-y-2">
         <Label htmlFor="outfit_file">Outfit image</Label>
-        <input
-          ref={fileInputRef}
+        <ImageDropzone
           id="outfit_file"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={!consentStorage || isPreparing}
-          className="sr-only"
-          onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
+          disabled={!consentStorage}
+          busy={isPreparing}
+          previewUrl={pendingUpload?.previewUrl}
+          previewAlt="Outfit upload preview"
+          onFile={(file) => onFileChange(file)}
+          onPreview={() => setViewerOpen(true)}
         />
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 gap-2"
-          disabled={!consentStorage || isPreparing}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <ImagePlus className="size-4" />
-          {isPreparing ? "Uploading…" : "Choose image"}
-        </Button>
-        <p className="text-xs text-muted-foreground">JPEG, PNG, or WebP up to 8 MB.</p>
       </div>
 
       {pendingUpload ? (
-        <div className="space-y-3 rounded-2xl border border-border p-4">
-          <button
-            type="button"
-            className="relative block h-56 w-full overflow-hidden rounded-xl"
-            onClick={() => setViewerOpen(true)}
-          >
-            <Image
-              src={pendingUpload.previewUrl}
-              alt="Outfit upload preview"
-              fill
-              unoptimized
-              className="object-cover"
-            />
-            <span className="absolute inset-x-0 bottom-0 bg-ink/55 px-3 py-2 text-left text-xs text-white">
-              Click to preview and zoom
-            </span>
-          </button>
+        <div className="space-y-3">
           <Button
             type="button"
             disabled={pending || isSaving || !consentAi || !visionReady}

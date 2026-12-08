@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 
 import {
@@ -9,6 +8,7 @@ import {
   skipOnboarding,
   type StyleActionState,
 } from "@/app/style-profile/actions";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { PhotoUploader } from "@/components/photos/photo-uploader";
 import { OptionChips } from "@/components/style-profile/option-chips";
 import { Button } from "@/components/ui/button";
@@ -129,9 +129,7 @@ export function OnboardingWizard({ defaults }: { defaults: WizardDefaults }) {
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_0.95fr]">
       <div className="flex min-h-svh flex-col overflow-y-auto px-5 py-8 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/home" className="font-display text-xl tracking-tight">
-            Personal Stylist
-          </Link>
+          <BrandLogo href="/home" variant="wordmark" />
           <form action={skipOnboarding}>
             <Button type="submit" variant="ghost" size="sm">
               Skip for now

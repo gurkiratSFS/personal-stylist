@@ -392,6 +392,75 @@ export async function startCompareAction(
   }
 }
 
+export async function compareUploadedLooksAction(
+  _prev: OutfitActionState,
+  formData: FormData,
+): Promise<OutfitActionState> {
+  const user = await requireUser();
+  if (!isVisionConfigured()) {
+    return {
+      error: toUserFacingUnavailableMessage(),
+      message: null,
+    };
+  }
+  if (formData.get("consent_ai_processing") !== "true") {
+    return {
+      error: "AI processing consent is required to compare these photos.",
+      message: null,
+    };
+  }
+
+  const left = outfitUploadSchema.safeParse({
+    image_path: String(formData.get("image_path_a") ?? ""),
+    consent_storage: true,
+    consent_ai_processing: "granted",
+    title: "Compare upload A",
+    bytes: Number(formData.get("bytes_a") || 0) || undefined,
+    mime_type: String(formData.get("mime_type_a") || "") || undefined,
+  });
+  const right = outfitUploadSchema.safeParse({
+    image_path: String(formData.get("image_path_b") ?? ""),
+    consent_storage: true,
+    consent_ai_processing: "granted",
+    title: "Compare upload B",
+    bytes: Number(formData.get("bytes_b") || 0) || undefined,
+    mime_type: String(formData.get("mime_type_b") || "") || undefined,
+  });
+
+  if (!left.success || !right.success) {
+    return {
+      error: "Upload two photos before comparing.",
+      message: null,
+    };
+  }
+
+  try {
+    const outfitA = await registerOutfit(user.id, left.data);
+    const outfitB = await registerOutfit(user.id, right.data);
+    const { jobId } = await enqueueCompare(user.id, {
+      outfit_a_id: outfitA.id,
+      outfit_b_id: outfitB.id,
+    });
+    after(() => {
+      void triggerOutfitJob(jobId);
+    });
+    revalidatePath("/analyze");
+    revalidatePath("/analyze/compare");
+    return {
+      error: null,
+      message: "Comparison started.",
+      jobId,
+    };
+  } catch (error) {
+    return {
+      error: toUserFacingAnalysisError(
+        error instanceof Error ? error.message : "Could not start comparison.",
+      ),
+      message: null,
+    };
+  }
+}
+
 export async function pollCompareJob(jobId: string) {
   const user = await requireUser();
   return getCompareResult(user.id, jobId);

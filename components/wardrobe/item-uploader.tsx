@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ImagePlus, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import {
   createWardrobeItemAction,
   prepareWardrobeUpload,
   type WardrobeActionState,
 } from "@/app/wardrobe/actions";
+import { ImageDropzone } from "@/components/photos/image-dropzone";
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -327,52 +327,16 @@ export function WardrobeItemUploader({
 
             <div className="space-y-2">
               <Label htmlFor={`file-${piece.key}`}>Clothing image</Label>
-              <input
+              <ImageDropzone
                 id={`file-${piece.key}`}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={!consentStorage || isSaving || piece.preparing}
-                className="sr-only"
-                onChange={(event) =>
-                  void onFileChange(piece.key, event.target.files?.[0] ?? null)
-                }
+                disabled={!consentStorage || isSaving}
+                busy={piece.preparing}
+                previewUrl={piece.upload?.previewUrl}
+                previewAlt={piece.name || `Piece ${index + 1} preview`}
+                onFile={(file) => void onFileChange(piece.key, file)}
+                onPreview={() => setViewerUrl(piece.upload?.previewUrl ?? null)}
               />
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11 gap-2"
-                disabled={!consentStorage || isSaving || piece.preparing}
-                onClick={() =>
-                  document.getElementById(`file-${piece.key}`)?.click()
-                }
-              >
-                <ImagePlus className="size-4" />
-                {piece.preparing
-                  ? "Uploading…"
-                  : piece.upload
-                    ? "Replace image"
-                    : "Choose image"}
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                JPEG, PNG, or WebP up to 8 MB.
-              </p>
             </div>
-
-            {piece.upload ? (
-              <button
-                type="button"
-                className="relative block h-40 w-full overflow-hidden rounded-xl border border-border"
-                onClick={() => setViewerUrl(piece.upload?.previewUrl ?? null)}
-              >
-                <Image
-                  src={piece.upload.previewUrl}
-                  alt={piece.name || `Piece ${index + 1} preview`}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              </button>
-            ) : null}
           </section>
         ))}
       </div>

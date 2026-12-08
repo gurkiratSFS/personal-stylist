@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 
+import { PRODUCT_NAME } from "@/lib/brand";
+
 import "./globals.css";
 
 const display = Fraunces({
@@ -15,8 +17,8 @@ const body = Source_Sans_3({
 
 export const metadata: Metadata = {
   title: {
-    default: "Personal Stylist",
-    template: "%s · Personal Stylist",
+    default: PRODUCT_NAME,
+    template: `%s · ${PRODUCT_NAME}`,
   },
   description:
     "AI-powered personal style companion for outfits, grooming, wardrobe, and everyday confidence.",

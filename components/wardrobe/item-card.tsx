@@ -10,6 +10,7 @@ export function WardrobeItemCard({
   color,
   status,
   signedUrl,
+  categoryFilter,
 }: {
   id: string;
   name: string | null;
@@ -17,10 +18,15 @@ export function WardrobeItemCard({
   color: string | null;
   status: string;
   signedUrl: string | null;
+  categoryFilter?: string;
 }) {
+  const params = new URLSearchParams();
+  if (categoryFilter) params.set("category", categoryFilter);
+  params.set("edit", id);
+
   return (
     <Link
-      href={`/wardrobe/${id}`}
+      href={`/wardrobe?${params.toString()}`}
       className="group block overflow-hidden rounded-[1.25rem] border border-border bg-card transition-colors hover:border-accent/40"
     >
       <div className="relative aspect-[4/5] bg-mist">

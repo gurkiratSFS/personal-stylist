@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { ColorCorrectionForm } from "@/components/color/color-correction-form";
 import { PaletteSwatches } from "@/components/color/palette-swatches";
+import { PracticeNudge } from "@/components/habits/practice-nudge";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
 import {
@@ -25,14 +26,14 @@ export default async function ColorResultsPage() {
     return (
       <div className="space-y-6">
         <div className="space-y-3">
-          <p className="text-xs tracking-[0.18em] text-accent uppercase">Results</p>
-          <h1 className="font-display text-4xl tracking-tight">No profile yet</h1>
+          <p className="text-xs tracking-[0.18em] text-accent uppercase">Adjust colors</p>
+          <h1 className="font-display text-4xl tracking-tight">No colors yet</h1>
           <p className="max-w-2xl text-muted-foreground">
             Run an analysis first, or explore occasion palettes without one.
           </p>
         </div>
-        <Link href="/color/analyze" className={cn(buttonVariants())}>
-          Analyze
+        <Link href="/color?new=1" className={cn(buttonVariants())}>
+          Find my colors
         </Link>
       </div>
     );
@@ -47,16 +48,25 @@ export default async function ColorResultsPage() {
 
   return (
     <div className="space-y-10">
+      <PracticeNudge
+        title="Practice your palette this week"
+        body="Wear one accent from your colors — or enroll a color challenge on Habits."
+        href="/habits/challenges"
+        ctaLabel="Browse color practice"
+      />
       <div className="space-y-3">
-        <p className="text-xs tracking-[0.18em] text-accent uppercase">Results</p>
+        <p className="text-xs tracking-[0.18em] text-accent uppercase">Adjust colors</p>
         <h1 className="font-display text-4xl tracking-tight">
-          {labelFor(COLOR_UNDERTONES, effective.undertone)} undertone
+          {labelFor(COLOR_UNDERTONES, effective.undertone)} coloring
         </h1>
         <p className="max-w-2xl text-muted-foreground">
           {undertoneDescription(effective.undertone)}
         </p>
         <p className="text-sm text-muted-foreground">
-          Source: {effective.undertoneSource} · Confidence: {effective.confidence}
+          {effective.undertoneSource === "override"
+            ? "Using the coloring you confirmed."
+            : "Using the estimate from your photo."}
+          {effective.confidence ? ` Confidence: ${effective.confidence}.` : ""}
         </p>
         {effective.summary ? (
           <p className="max-w-2xl text-muted-foreground">{effective.summary}</p>
@@ -80,10 +90,10 @@ export default async function ColorResultsPage() {
       ) : null}
 
       <section className="space-y-4">
-        <h2 className="font-display text-3xl tracking-tight">Corrections</h2>
+        <h2 className="font-display text-3xl tracking-tight">Change what feels off</h2>
         <p className="max-w-2xl text-muted-foreground">
-          Override the estimate anytime. Later modules read your effective
-          undertone and palette.
+          If a group of colors doesn’t sound like you, switch the coloring here.
+          Looks and color ideas will follow what you confirm.
         </p>
         <ColorCorrectionForm
           currentUndertone={effective.undertone}

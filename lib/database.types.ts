@@ -1,4 +1,4 @@
-
+﻿
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -27,7 +27,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "ai_jobs": {
+            "achievements": {
+                  Row: {
+                    "code": string,"created_at": string,"description": string,"id": string,"points_bonus": number,"threshold_type": string,"threshold_value": number,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"description": string,"id"?: string,"points_bonus"?: number,"threshold_type": string,"threshold_value": number,"title": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"description"?: string,"id"?: string,"points_bonus"?: number,"threshold_type"?: string,"threshold_value"?: number,"title"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_jobs": {
                   Row: {
                     "completed_at": string | null,"created_at": string,"error": string | null,"id": string,"input_reference": NonNullable<Json>,"job_type": string,"result_reference": Json | null,"started_at": string | null,"status": string,"updated_at": string,"user_id": string
                   }
@@ -75,6 +89,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"challenges": {
+                  Row: {
+                    "action_href": string | null,"action_label": string | null,"cadence": string,"category": string,"completion_mode": string,"created_at": string,"description": string,"id": string,"is_active": boolean,"points_reward": number,"slug": string,"source": string,"title": string,"verification_event": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_href"?: string | null,"action_label"?: string | null,"cadence": string,"category": string,"completion_mode"?: string,"created_at"?: string,"description": string,"id"?: string,"is_active"?: boolean,"points_reward"?: number,"slug": string,"source"?: string,"title": string,"verification_event"?: string | null
+                  }
+                  Update: {
+                    "action_href"?: string | null,"action_label"?: string | null,"cadence"?: string,"category"?: string,"completion_mode"?: string,"created_at"?: string,"description"?: string,"id"?: string,"is_active"?: boolean,"points_reward"?: number,"slug"?: string,"source"?: string,"title"?: string,"verification_event"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"color_profiles": {
                   Row: {
                     "confidence": string,"created_at": string,"id": string,"job_id": string | null,"palette": NonNullable<Json>,"palette_override": Json | null,"source_photo_id": string | null,"source_photo_path": string | null,"summary": string | null,"undertone_estimate": string,"undertone_override": string | null,"updated_at": string,"user_corrections": NonNullable<Json>,"user_id": string
@@ -98,6 +126,158 @@ isOneToOne: false
       columns: ["source_photo_id"]
 isOneToOne: false
       referencedRelation: "user_photos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"grooming_previews": {
+                  Row: {
+                    "created_at": string,"id": string,"is_hero": boolean,"job_id": string | null,"label": string,"storage_path": string,"suggestion_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_hero"?: boolean,"job_id"?: string | null,"label"?: string,"storage_path": string,"suggestion_id": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_hero"?: boolean,"job_id"?: string | null,"label"?: string,"storage_path"?: string,"suggestion_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "grooming_previews_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "ai_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "grooming_previews_suggestion_id_fkey"
+      columns: ["suggestion_id"]
+isOneToOne: false
+      referencedRelation: "grooming_suggestions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"grooming_routine_items": {
+                  Row: {
+                    "created_at": string,"frequency": string | null,"id": string,"instruction": string,"routine_id": string,"step_order": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"frequency"?: string | null,"id"?: string,"instruction": string,"routine_id": string,"step_order": number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"frequency"?: string | null,"id"?: string,"instruction"?: string,"routine_id"?: string,"step_order"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "grooming_routine_items_routine_id_fkey"
+      columns: ["routine_id"]
+isOneToOne: false
+      referencedRelation: "grooming_routines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"grooming_routines": {
+                  Row: {
+                    "category": string,"created_at": string,"disclaimer": string,"id": string,"session_id": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"created_at"?: string,"disclaimer": string,"id"?: string,"session_id": string,"title": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"disclaimer"?: string,"id"?: string,"session_id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "grooming_routines_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "grooming_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"grooming_sessions": {
+                  Row: {
+                    "barber_card": NonNullable<Json>,"confidence": string,"consent_ai_processing": string,"created_at": string,"id": string,"source_photo_id": string | null,"source_photo_path": string,"status": string,"suggest_job_id": string | null,"summary": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barber_card"?: NonNullable<Json>,"confidence"?: string,"consent_ai_processing"?: string,"created_at"?: string,"id"?: string,"source_photo_id"?: string | null,"source_photo_path": string,"status"?: string,"suggest_job_id"?: string | null,"summary"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "barber_card"?: NonNullable<Json>,"confidence"?: string,"consent_ai_processing"?: string,"created_at"?: string,"id"?: string,"source_photo_id"?: string | null,"source_photo_path"?: string,"status"?: string,"suggest_job_id"?: string | null,"summary"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "grooming_sessions_source_photo_id_fkey"
+      columns: ["source_photo_id"]
+isOneToOne: false
+      referencedRelation: "user_photos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "grooming_sessions_suggest_job_id_fkey"
+      columns: ["suggest_job_id"]
+isOneToOne: false
+      referencedRelation: "ai_jobs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"grooming_suggestions": {
+                  Row: {
+                    "beard": Json | null,"created_at": string,"hair": Json | null,"id": string,"is_hero_candidate": boolean,"kind": string,"rank": number,"rationale": string,"session_id": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "beard"?: Json | null,"created_at"?: string,"hair"?: Json | null,"id"?: string,"is_hero_candidate"?: boolean,"kind": string,"rank": number,"rationale": string,"session_id": string,"title": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "beard"?: Json | null,"created_at"?: string,"hair"?: Json | null,"id"?: string,"is_hero_candidate"?: boolean,"kind"?: string,"rank"?: number,"rationale"?: string,"session_id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "grooming_suggestions_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "grooming_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"habit_profiles": {
+                  Row: {
+                    "created_at": string,"current_streak": number,"last_activity_on": string | null,"leaderboard_opt_in": boolean,"level": number,"longest_streak": number,"points": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"current_streak"?: number,"last_activity_on"?: string | null,"leaderboard_opt_in"?: boolean,"level"?: number,"longest_streak"?: number,"points"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"current_streak"?: number,"last_activity_on"?: string | null,"leaderboard_opt_in"?: boolean,"level"?: number,"longest_streak"?: number,"points"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"outfit_analyses": {
+                  Row: {
+                    "category_scores": NonNullable<Json>,"confidence": string,"created_at": string,"feedback_depth": string,"id": string,"improvements": (string)[],"job_id": string | null,"model_name": string,"model_provider": string,"model_version": string | null,"outfit_id": string,"overall_score": number,"strengths": (string)[],"summary": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_scores": NonNullable<Json>,"confidence": string,"created_at"?: string,"feedback_depth": string,"id"?: string,"improvements"?: (string)[],"job_id"?: string | null,"model_name": string,"model_provider": string,"model_version"?: string | null,"outfit_id": string,"overall_score": number,"strengths"?: (string)[],"summary": string,"user_id": string
+                  }
+                  Update: {
+                    "category_scores"?: NonNullable<Json>,"confidence"?: string,"created_at"?: string,"feedback_depth"?: string,"id"?: string,"improvements"?: (string)[],"job_id"?: string | null,"model_name"?: string,"model_provider"?: string,"model_version"?: string | null,"outfit_id"?: string,"overall_score"?: number,"strengths"?: (string)[],"summary"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outfit_analyses_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "ai_jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outfit_analyses_outfit_id_fkey"
+      columns: ["outfit_id"]
+isOneToOne: false
+      referencedRelation: "outfits"
       referencedColumns: ["id"]
     }
                   ]
@@ -167,32 +347,6 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"outfit_analyses": {
-                  Row: {
-                    "category_scores": NonNullable<Json>,"confidence": string,"created_at": string,"feedback_depth": string,"id": string,"improvements": (string)[],"job_id": string | null,"model_name": string,"model_provider": string,"model_version": string | null,"outfit_id": string,"overall_score": number,"strengths": (string)[],"summary": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "category_scores": NonNullable<Json>,"confidence": string,"created_at"?: string,"feedback_depth": string,"id"?: string,"improvements"?: (string)[],"job_id"?: string | null,"model_name": string,"model_provider": string,"model_version"?: string | null,"outfit_id": string,"overall_score": number,"strengths"?: (string)[],"summary": string,"user_id": string
-                  }
-                  Update: {
-                    "category_scores"?: NonNullable<Json>,"confidence"?: string,"created_at"?: string,"feedback_depth"?: string,"id"?: string,"improvements"?: (string)[],"job_id"?: string | null,"model_name"?: string,"model_provider"?: string,"model_version"?: string | null,"outfit_id"?: string,"overall_score"?: number,"strengths"?: (string)[],"summary"?: string,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "outfit_analyses_job_id_fkey"
-      columns: ["job_id"]
-isOneToOne: false
-      referencedRelation: "ai_jobs"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "outfit_analyses_outfit_id_fkey"
-      columns: ["outfit_id"]
-isOneToOne: false
-      referencedRelation: "outfits"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"outfit_follow_ups": {
                   Row: {
                     "analysis_id": string,"answer": string | null,"created_at": string,"id": string,"job_id": string | null,"question": string,"user_id": string
@@ -253,6 +407,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"point_events": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": string,"reason": string,"ref_id": string | null,"ref_type": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: string,"reason": string,"ref_id"?: string | null,"ref_type"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: string,"reason"?: string,"ref_id"?: string | null,"ref_type"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "country": string | null,"created_at": string,"currency": string | null,"display_name": string | null,"id": string,"language": string | null,"timezone": string | null,"updated_at": string
@@ -266,6 +434,78 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"reminders": {
+                  Row: {
+                    "channel": string,"created_at": string,"id": string,"last_error": string | null,"recurrence": string,"related_goal_id": string | null,"related_routine_item_id": string | null,"reminder_type": string,"scheduled_at": string,"sent_at": string | null,"status": string,"timezone_at_schedule": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel"?: string,"created_at"?: string,"id"?: string,"last_error"?: string | null,"recurrence"?: string,"related_goal_id"?: string | null,"related_routine_item_id"?: string | null,"reminder_type"?: string,"scheduled_at": string,"sent_at"?: string | null,"status"?: string,"timezone_at_schedule"?: string,"title": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "channel"?: string,"created_at"?: string,"id"?: string,"last_error"?: string | null,"recurrence"?: string,"related_goal_id"?: string | null,"related_routine_item_id"?: string | null,"reminder_type"?: string,"scheduled_at"?: string,"sent_at"?: string | null,"status"?: string,"timezone_at_schedule"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reminders_related_goal_id_fkey"
+      columns: ["related_goal_id"]
+isOneToOne: false
+      referencedRelation: "wellness_goals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reminders_related_routine_item_id_fkey"
+      columns: ["related_routine_item_id"]
+isOneToOne: false
+      referencedRelation: "grooming_routine_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"routine_completions": {
+                  Row: {
+                    "completed_at": string,"completed_on": string,"created_at": string,"id": string,"routine_item_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string,"completed_on": string,"created_at"?: string,"id"?: string,"routine_item_id": string,"user_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string,"completed_on"?: string,"created_at"?: string,"id"?: string,"routine_item_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_completions_routine_item_id_fkey"
+      columns: ["routine_item_id"]
+isOneToOne: false
+      referencedRelation: "grooming_routine_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"saved_inspirations": {
+                  Row: {
+                    "created_at": string,"id": string,"notes": string | null,"trend_id": string,"user_id": string,"video_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"notes"?: string | null,"trend_id": string,"user_id": string,"video_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"notes"?: string | null,"trend_id"?: string,"user_id"?: string,"video_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_inspirations_trend_id_fkey"
+      columns: ["trend_id"]
+isOneToOne: false
+      referencedRelation: "trends"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "saved_inspirations_video_id_fkey"
+      columns: ["video_id"]
+isOneToOne: false
+      referencedRelation: "trend_videos"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"saved_looks": {
                   Row: {
@@ -297,6 +537,148 @@ isOneToOne: false
                   }
                   Update: {
                     "budget_band"?: string | null,"climate"?: string | null,"created_at"?: string,"disliked_colors"?: (string)[],"fashion_categories"?: (string)[],"favorite_colors"?: (string)[],"fit_notes"?: string | null,"fit_preferences"?: (string)[],"goals"?: string | null,"grooming_notes"?: string | null,"id"?: string,"lifestyle"?: string | null,"onboarding_completed_at"?: string | null,"onboarding_skipped_at"?: string | null,"palette_notes"?: string | null,"preferred_styles"?: (string)[],"shopping_notes"?: string | null,"summary"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"trend_media": {
+                  Row: {
+                    "created_at": string,"height": number | null,"id": string,"media_type": string,"media_url": string,"sort_order": number,"trend_id": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"height"?: number | null,"id"?: string,"media_type": string,"media_url": string,"sort_order"?: number,"trend_id": string,"width"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"height"?: number | null,"id"?: string,"media_type"?: string,"media_url"?: string,"sort_order"?: number,"trend_id"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trend_media_trend_id_fkey"
+      columns: ["trend_id"]
+isOneToOne: false
+      referencedRelation: "trends"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trend_sources": {
+                  Row: {
+                    "created_at": string,"external_id": string,"homepage_url": string | null,"id": string,"is_active": boolean,"name": string,"provider": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"external_id": string,"homepage_url"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"provider": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"external_id"?: string,"homepage_url"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"provider"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"trend_videos": {
+                  Row: {
+                    "created_at": string,"embed_url": string | null,"id": string,"platform": string,"published_at": string | null,"thumbnail_url": string | null,"title": string,"trend_id": string,"video_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"embed_url"?: string | null,"id"?: string,"platform": string,"published_at"?: string | null,"thumbnail_url"?: string | null,"title": string,"trend_id": string,"video_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"embed_url"?: string | null,"id"?: string,"platform"?: string,"published_at"?: string | null,"thumbnail_url"?: string | null,"title"?: string,"trend_id"?: string,"video_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trend_videos_trend_id_fkey"
+      columns: ["trend_id"]
+isOneToOne: false
+      referencedRelation: "trends"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trends": {
+                  Row: {
+                    "category": string,"created_at": string,"description": string,"external_key": string,"freshness_computed_at": string,"id": string,"is_active": boolean,"provider": string,"published_at": string,"raw_metadata": NonNullable<Json>,"region": string,"source_id": string | null,"source_url": string,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"created_at"?: string,"description"?: string,"external_key": string,"freshness_computed_at"?: string,"id"?: string,"is_active"?: boolean,"provider": string,"published_at": string,"raw_metadata"?: NonNullable<Json>,"region"?: string,"source_id"?: string | null,"source_url": string,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"description"?: string,"external_key"?: string,"freshness_computed_at"?: string,"id"?: string,"is_active"?: boolean,"provider"?: string,"published_at"?: string,"raw_metadata"?: NonNullable<Json>,"region"?: string,"source_id"?: string | null,"source_url"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trends_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "trend_sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_achievements": {
+                  Row: {
+                    "achievement_id": string,"earned_at": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "achievement_id": string,"earned_at"?: string,"id"?: string,"user_id": string
+                  }
+                  Update: {
+                    "achievement_id"?: string,"earned_at"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_achievements_achievement_id_fkey"
+      columns: ["achievement_id"]
+isOneToOne: false
+      referencedRelation: "achievements"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_challenges": {
+                  Row: {
+                    "challenge_id": string,"completed_at": string | null,"completion_source": string | null,"created_at": string,"enrolled_at": string,"id": string,"journal_note": string | null,"period_key": string,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "challenge_id": string,"completed_at"?: string | null,"completion_source"?: string | null,"created_at"?: string,"enrolled_at"?: string,"id"?: string,"journal_note"?: string | null,"period_key": string,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "challenge_id"?: string,"completed_at"?: string | null,"completion_source"?: string | null,"created_at"?: string,"enrolled_at"?: string,"id"?: string,"journal_note"?: string | null,"period_key"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_challenges_challenge_id_fkey"
+      columns: ["challenge_id"]
+isOneToOne: false
+      referencedRelation: "challenges"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_photos": {
+                  Row: {
+                    "bytes": number | null,"consent_ai_processing": string,"consent_recorded_at": string,"consent_storage": boolean,"created_at": string,"height": number | null,"id": string,"mime_type": string | null,"photo_type": string,"storage_path": string,"updated_at": string,"user_id": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bytes"?: number | null,"consent_ai_processing"?: string,"consent_recorded_at"?: string,"consent_storage": boolean,"created_at"?: string,"height"?: number | null,"id"?: string,"mime_type"?: string | null,"photo_type": string,"storage_path": string,"updated_at"?: string,"user_id": string,"width"?: number | null
+                  }
+                  Update: {
+                    "bytes"?: number | null,"consent_ai_processing"?: string,"consent_recorded_at"?: string,"consent_storage"?: boolean,"created_at"?: string,"height"?: number | null,"id"?: string,"mime_type"?: string | null,"photo_type"?: string,"storage_path"?: string,"updated_at"?: string,"user_id"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"user_preferences": {
+                  Row: {
+                    "created_at": string,"id": string,"preference_key": string,"preference_value": NonNullable<Json>,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"preference_key": string,"preference_value"?: NonNullable<Json>,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"preference_key"?: string,"preference_value"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -341,30 +723,16 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"user_photos": {
+                },"wellness_goals": {
                   Row: {
-                    "bytes": number | null,"consent_ai_processing": string,"consent_recorded_at": string,"consent_storage": boolean,"created_at": string,"height": number | null,"id": string,"mime_type": string | null,"photo_type": string,"storage_path": string,"updated_at": string,"user_id": string,"width": number | null
+                    "category": string,"created_at": string,"frequency": string,"id": string,"period_key": string | null,"progress_count": number,"status": string,"target_count": number,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bytes"?: number | null,"consent_ai_processing"?: string,"consent_recorded_at"?: string,"consent_storage": boolean,"created_at"?: string,"height"?: number | null,"id"?: string,"mime_type"?: string | null,"photo_type": string,"storage_path": string,"updated_at"?: string,"user_id": string,"width"?: number | null
+                    "category"?: string,"created_at"?: string,"frequency"?: string,"id"?: string,"period_key"?: string | null,"progress_count"?: number,"status"?: string,"target_count"?: number,"title": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "bytes"?: number | null,"consent_ai_processing"?: string,"consent_recorded_at"?: string,"consent_storage"?: boolean,"created_at"?: string,"height"?: number | null,"id"?: string,"mime_type"?: string | null,"photo_type"?: string,"storage_path"?: string,"updated_at"?: string,"user_id"?: string,"width"?: number | null
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"user_preferences": {
-                  Row: {
-                    "created_at": string,"id": string,"preference_key": string,"preference_value": NonNullable<Json>,"updated_at": string,"user_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"id"?: string,"preference_key": string,"preference_value"?: NonNullable<Json>,"updated_at"?: string,"user_id": string
-                  }
-                  Update: {
-                    "created_at"?: string,"id"?: string,"preference_key"?: string,"preference_value"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string
+                    "category"?: string,"created_at"?: string,"frequency"?: string,"id"?: string,"period_key"?: string | null,"progress_count"?: number,"status"?: string,"target_count"?: number,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -375,7 +743,11 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "habits_leaderboard":
+{ Args: { "result_limit"?: number }; Returns: {
+              "current_streak": number,"display_name": string,"level": number,"points": number,"user_id": string
+            }[]
+                           }
           }
           Enums: {
             [_ in never]: never

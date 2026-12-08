@@ -7,7 +7,7 @@ export default function ContactPage() {
     <div>
       <PageHero
         eyebrow="Contact"
-        title="Talk with the Personal Stylist team"
+        title="Talk with the DAILOOM team"
         description="Questions about the product, privacy, or partnerships — we read every message."
       />
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">

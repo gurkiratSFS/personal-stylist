@@ -4,6 +4,8 @@ import type {
   CompareVisionInput,
   FollowUpVisionInput,
   GenerateCombinationsVisionInput,
+  GroomingPreviewInput,
+  GroomingVisionInput,
   OutfitVisionInput,
 } from "@/lib/ai/vision/provider";
 import { OUTFIT_CATEGORY_VALUES } from "@/lib/outfits/options";
@@ -235,4 +237,99 @@ Respond with JSON:
 }
 
 Provide 4–12 palette swatches useful for clothing. Use "avoid" only for colors that typically clash for this estimate, framed as “use sparingly”.`;
+}
+
+export const GROOMING_SYSTEM_RULES = `Grooming studio rules:
+- Suggest hairstyles, beard styles when relevant, and basic care routines for styling only.
+- Never diagnose medical or dermatological conditions. Never discuss disease, infection, prescription treatment, or clinical severity.
+- Never judge attractiveness, ethnicity, age in a demeaning way, or personal worth.
+- Prefer honest lower confidence when the photo is blurry, filtered, or poorly lit.
+- Exactly one suggestion must have is_hero_candidate true (best overall pick for a simulation preview).`;
+
+export function buildGroomingSuggestUserPrompt(input: GroomingVisionInput) {
+  const appearance = input.appearanceContext;
+  const appearanceBits = appearance
+    ? [
+        appearance.hair_type ? `Hair type preference: ${appearance.hair_type}` : null,
+        appearance.preferred_hairstyles?.length
+          ? `Preferred hairstyles: ${appearance.preferred_hairstyles.join(", ")}`
+          : null,
+        appearance.grooming_preferences?.length
+          ? `Grooming preferences: ${appearance.grooming_preferences.join(", ")}`
+          : null,
+        appearance.gender_presentation
+          ? `Shopping / presentation preference: ${appearance.gender_presentation}`
+          : null,
+        appearance.grooming_notes
+          ? `Grooming notes: ${appearance.grooming_notes}`
+          : null,
+        appearance.undertone ? `Color undertone context: ${appearance.undertone}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : "No appearance preferences on file.";
+
+  return `${GROOMING_SYSTEM_RULES}
+
+Analyze this clear face photo and produce grooming guidance.
+
+User style context:
+${styleContextBits(input.styleContext)}
+
+Appearance context:
+${appearanceBits}
+
+Respond with JSON matching:
+{
+  "summary": string,
+  "confidence": "low" | "medium" | "high",
+  "barber_card": {
+    "ask_for": string[],
+    "clipper_notes": optional string,
+    "maintenance": string
+  },
+  "suggestions": [
+    {
+      "rank": number,
+      "kind": "hair" | "beard" | "combined",
+      "title": string,
+      "rationale": string,
+      "is_hero_candidate": boolean,
+      "hair": optional { "length": "buzz"|"short"|"medium"|"long", "cut": string, "fringe"?: string, "layering"?: string, "fade_or_taper"?: string, "maintenance": string },
+      "beard": optional { "style": string, "shape"?: string, "trim"?: string, "maintenance": string }
+    }
+  ],
+  "routines": [
+    {
+      "title": string,
+      "category": "skincare" | "haircare" | "grooming",
+      "disclaimer": string (must say guidance only / not medical advice),
+      "items": [{ "step_order": number, "instruction": string, "frequency"?: string }]
+    }
+  ]
+}
+
+Provide 2–5 suggestions and at least one routine with one or more steps. Include beard only when facial hair is relevant. Routine copy must stay non-diagnostic.
+Omit optional fields instead of returning null. hair.length must be exactly one of: buzz, short, medium, long.
+Use kind "combined" only when both hair and beard objects are present; otherwise use "hair" or "beard" to match the objects you include.
+Exactly one suggestion must set is_hero_candidate to true.`;
+}
+
+export function buildGroomingPreviewUserPrompt(input: GroomingPreviewInput) {
+  return `Create a high-quality photorealistic hairstyle / grooming simulation based on the attached face photo.
+
+Hard rules:
+- Keep the same person recognizable: face identity, skin tone, facial structure, and expression must stay consistent.
+- Change only hair and/or beard according to the request.
+- Do not add text overlays, watermarks, or beauty filters that reshape the face.
+- This is a labeled simulation for styling inspiration, not a medical or identity claim.
+
+Style to apply:
+Title: ${input.title}
+Kind: ${input.kind}
+Rationale: ${input.rationale}
+Hair JSON: ${JSON.stringify(input.hair ?? null)}
+Beard JSON: ${JSON.stringify(input.beard ?? null)}
+
+Return a single edited image of the person with the requested grooming applied.`;
 }

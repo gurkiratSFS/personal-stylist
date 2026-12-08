@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { SidebarNav } from "@/components/app/sidebar-nav";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -60,19 +60,15 @@ export function AppSidebar({
         )}
       >
         <div className={cn("min-w-0 flex-1", collapsed && "hidden")}>
-          <Link href="/home" className="font-display text-xl tracking-tight">
-            Personal Stylist
-          </Link>
+          <BrandLogo href="/home" variant="wordmark" />
           <p className="mt-1 text-xs text-muted-foreground">Your style companion</p>
         </div>
         {collapsed ? (
-          <Link
+          <BrandLogo
             href="/home"
-            className="mx-auto font-display text-lg tracking-tight"
-            aria-label="Personal Stylist home"
-          >
-            PS
-          </Link>
+            variant="mark"
+            className="mx-auto size-8"
+          />
         ) : null}
         <Button
           type="button"

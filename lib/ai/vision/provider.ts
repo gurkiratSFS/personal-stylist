@@ -59,6 +59,30 @@ export type ColorVisionInput = {
   styleContext?: StyleContextSummary;
 };
 
+export type GroomingAppearanceContext = {
+  hair_type?: string | null;
+  preferred_hairstyles?: string[];
+  grooming_preferences?: string[];
+  gender_presentation?: string | null;
+  grooming_notes?: string | null;
+  undertone?: string | null;
+};
+
+export type GroomingVisionInput = {
+  imageUrl: string;
+  styleContext?: StyleContextSummary;
+  appearanceContext?: GroomingAppearanceContext;
+};
+
+export type GroomingPreviewInput = {
+  imageUrl: string;
+  title: string;
+  kind: string;
+  hair?: Record<string, unknown> | null;
+  beard?: Record<string, unknown> | null;
+  rationale: string;
+};
+
 export interface VisionAnalyzer {
   id: string;
   model: string;
@@ -68,6 +92,15 @@ export interface VisionAnalyzer {
   categorizeItem(input: CategorizeItemInput): Promise<unknown>;
   generateCombinations(input: GenerateCombinationsVisionInput): Promise<unknown>;
   analyzeColor(input: ColorVisionInput): Promise<unknown>;
+  suggestGrooming(input: GroomingVisionInput): Promise<unknown>;
+}
+
+export interface GroomingImageGenerator {
+  id: string;
+  model: string;
+  generateGroomingPreview(
+    input: GroomingPreviewInput,
+  ): Promise<{ mimeType: string; bytes: Buffer }>;
 }
 
 export type VisionAnalyzerResult =

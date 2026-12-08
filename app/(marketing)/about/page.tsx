@@ -8,7 +8,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About"
         title="Fashion entry. Personalization forever."
-        description="Personal Stylist began as a response to fragmented tools — chatbots that forget you, rating apps that shame, and shopping feeds that ignore your wardrobe."
+        description="DAILOOM began as a response to fragmented tools — chatbots that forget you, rating apps that shame, and shopping feeds that ignore your wardrobe."
       />
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-16 text-lg leading-relaxed text-muted-foreground sm:px-6">
         <p>

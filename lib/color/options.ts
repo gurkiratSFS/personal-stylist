@@ -26,11 +26,31 @@ export const COLOR_CONFIDENCE = [
 ] as const;
 
 export const PALETTE_ROLES = [
-  { value: "best", label: "Best" },
-  { value: "good", label: "Good" },
-  { value: "neutral", label: "Neutral" },
-  { value: "accent", label: "Accent" },
-  { value: "avoid", label: "Use sparingly" },
+  {
+    value: "best",
+    label: "Wear often",
+    hint: "Make these the main color of the outfit. They usually look the most like you.",
+  },
+  {
+    value: "good",
+    label: "Works well",
+    hint: "Safe choices when you want the outfit to feel intentional.",
+  },
+  {
+    value: "neutral",
+    label: "Easy base",
+    hint: "Trousers, shirts, and coats. Build the rest of the outfit on these.",
+  },
+  {
+    value: "accent",
+    label: "A small pop",
+    hint: "One piece only — a shoe, scarf, or bag — not the whole outfit.",
+  },
+  {
+    value: "avoid",
+    label: "Use rarely",
+    hint: "Fine in a tiny amount. Tiring when it covers most of what you’re wearing.",
+  },
 ] as const;
 
 export const COLOR_OCCASIONS = [

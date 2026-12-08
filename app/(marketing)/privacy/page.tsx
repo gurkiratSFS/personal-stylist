@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <PageHero
         eyebrow="Privacy"
         title="Your photos and preferences stay yours"
-        description="Personal Stylist handles appearance data carefully. This page summarizes how we approach privacy as the product grows."
+        description="DAILOOM handles appearance data carefully. This page summarizes how we approach privacy as the product grows."
       />
       <div className="mx-auto max-w-3xl space-y-8 px-4 py-16 text-muted-foreground sm:px-6">
         <section className="space-y-3">

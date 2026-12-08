@@ -13,6 +13,7 @@ import {
   isOwnedWardrobePath,
 } from "@/lib/wardrobe/access";
 import { toUserFacingWardrobeErrorDetails } from "@/lib/wardrobe/errors";
+import { signLookPreviews } from "@/lib/wardrobe/look-preview";
 import {
   MAX_CATALOG_ITEMS,
   MAX_GENERATE_COUNT,
@@ -941,6 +942,16 @@ export async function createCombination(
     throw new Error(linkError.message);
   }
 
+  try {
+    const { creditMatchingChallenges } = await import("@/lib/habits/service");
+    await creditMatchingChallenges(viewerId, "combination_created");
+  } catch (creditError) {
+    console.warn(
+      "[habits-credit] combination_created",
+      creditError instanceof Error ? creditError.message : creditError,
+    );
+  }
+
   return combo;
 }
 
@@ -1091,6 +1102,11 @@ export async function listCombinations(viewerId: string, favoritesOnly = false) 
     }),
   );
 
+  const previews = await signLookPreviews(
+    viewerId,
+    list.map((combo) => combo.id),
+  );
+
   return list.map((combo) => {
     const comboLinks = (links ?? [])
       .filter((link) => link.combination_id === combo.id)
@@ -1101,7 +1117,11 @@ export async function listCombinations(viewerId: string, favoritesOnly = false) 
           : null;
       })
       .filter(Boolean);
-    return { ...combo, items: comboLinks };
+    return {
+      ...combo,
+      items: comboLinks,
+      previewUrl: previews.get(combo.id) ?? null,
+    };
   });
 }
 
@@ -1140,6 +1160,17 @@ export async function assignCalendarDate(
     .single();
 
   if (upsertError) throw new Error(upsertError.message);
+
+  try {
+    const { creditMatchingChallenges } = await import("@/lib/habits/service");
+    await creditMatchingChallenges(viewerId, "calendar_planned");
+  } catch (creditError) {
+    console.warn(
+      "[habits-credit] calendar_planned",
+      creditError instanceof Error ? creditError.message : creditError,
+    );
+  }
+
   return data;
 }
 

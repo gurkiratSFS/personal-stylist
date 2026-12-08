@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { APP_NAV_ITEMS } from "@/lib/navigation";
+import { PRIMARY_NAV_ITEMS, UPCOMING_NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+
+function isActivePath(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function SidebarNav({
   orientation = "vertical",
@@ -25,8 +29,8 @@ export function SidebarNav({
       )}
       aria-label="Application"
     >
-      {APP_NAV_ITEMS.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+      {PRIMARY_NAV_ITEMS.map((item) => {
+        const active = isActivePath(pathname, item.href);
         const Icon = item.icon;
         return (
           <Link
@@ -46,23 +50,67 @@ export function SidebarNav({
                 : "text-muted-foreground hover:bg-mist hover:text-foreground",
             )}
           >
-            <span className={cn("flex items-center gap-2.5", collapsed && !horizontal && "gap-0")}>
+            <span
+              className={cn(
+                "flex items-center gap-2.5",
+                collapsed && !horizontal && "gap-0",
+              )}
+            >
               <Icon className="size-4 shrink-0" aria-hidden />
               {horizontal || !collapsed ? <span>{item.label}</span> : null}
             </span>
-            {!item.available && (horizontal || !collapsed) ? (
-              <span
-                className={cn(
-                  "text-[10px] tracking-wide uppercase",
-                  active ? "text-primary-foreground/70" : "text-muted-foreground",
-                )}
-              >
-                Soon
-              </span>
-            ) : null}
           </Link>
         );
       })}
+
+      {!horizontal ? (
+        <div className={cn("mt-3 pt-3", !collapsed && "border-t border-border")}>
+          {!collapsed ? (
+            <p className="mb-2 px-3 text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
+              Coming next
+            </p>
+          ) : null}
+          <ul className="flex flex-col gap-1">
+            {UPCOMING_NAV_ITEMS.map((item) => {
+              const active = isActivePath(pathname, item.href);
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    title={`${item.label} · Phase ${item.phase}`}
+                    aria-label={`${item.label}, coming in phase ${item.phase}`}
+                    className={cn(
+                      "flex items-center rounded-xl text-sm transition-colors",
+                      collapsed
+                        ? "justify-center px-2 py-2"
+                        : "justify-between gap-2 px-3 py-2",
+                      active
+                        ? "bg-mist text-foreground"
+                        : "text-muted-foreground hover:bg-mist/70 hover:text-foreground",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex items-center gap-2.5",
+                        collapsed && "gap-0",
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0 opacity-70" aria-hidden />
+                      {!collapsed ? <span>{item.label}</span> : null}
+                    </span>
+                    {!collapsed ? (
+                      <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                        P{item.phase}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
     </nav>
   );
 }

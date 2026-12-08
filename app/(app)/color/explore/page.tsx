@@ -22,13 +22,13 @@ export default async function ColorExplorePage() {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <p className="text-xs tracking-[0.18em] text-accent uppercase">Explore</p>
+        <p className="text-xs tracking-[0.18em] text-accent uppercase">Color ideas</p>
         <h1 className="font-display text-4xl tracking-tight">
-          Occasion & garment ideas
+          What to wear with what
         </h1>
         <p className="max-w-2xl text-muted-foreground">
-          Deterministic palette and pairing suggestions based on undertone. No
-          shopping links yet — styling ideas only.
+          Pick a coloring, then see which colors belong together for an occasion
+          or next to a piece you already own.
         </p>
       </div>
       <ColorExplore defaultUndertone={undertone} />

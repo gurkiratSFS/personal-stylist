@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { MARKETING_LINKS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -13,9 +14,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="font-display text-xl tracking-tight">
-          Personal Stylist
-        </Link>
+        <BrandLogo href="/" variant="wordmark" />
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           {MARKETING_LINKS.map((link) => (
             <Link

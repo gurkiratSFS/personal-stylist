@@ -449,6 +449,16 @@ export async function processOutfitAnalysisJob(jobId: string) {
       })
       .eq("id", jobId);
 
+    try {
+      const { creditMatchingChallenges } = await import("@/lib/habits/service");
+      await creditMatchingChallenges(job.user_id, "outfit_analysis");
+    } catch (creditError) {
+      console.warn(
+        "[habits-credit] outfit_analysis",
+        creditError instanceof Error ? creditError.message : creditError,
+      );
+    }
+
     return { ok: true as const, analysisId: analysis.id };
   } catch (error) {
     const message =

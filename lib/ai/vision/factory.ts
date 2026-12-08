@@ -1,20 +1,43 @@
 import { createGeminiAnalyzer } from "@/lib/ai/vision/gemini";
+import { createGrokAnalyzer } from "@/lib/ai/vision/grok";
 import type { VisionAnalyzerResult } from "@/lib/ai/vision/provider";
-import { getGeminiApiKey, getGeminiModel } from "@/lib/env";
+import {
+  getGeminiApiKey,
+  getGeminiModel,
+  getVisionProvider,
+  getXaiApiKey,
+  getXaiModel,
+} from "@/lib/env";
 
 export function getVisionAnalyzer(
   source: Record<string, string | undefined> = process.env,
 ): VisionAnalyzerResult {
-  const apiKey = getGeminiApiKey(source);
+  const provider = getVisionProvider(source);
+
+  if (provider === "gemini") {
+    const apiKey = getGeminiApiKey(source);
+    if (!apiKey) {
+      return { ok: false, reason: "missing_key" };
+    }
+    return {
+      ok: true,
+      analyzer: createGeminiAnalyzer({
+        apiKey,
+        model: getGeminiModel(source),
+      }),
+    };
+  }
+
+  const apiKey = getXaiApiKey(source);
   if (!apiKey) {
     return { ok: false, reason: "missing_key" };
   }
 
   return {
     ok: true,
-    analyzer: createGeminiAnalyzer({
+    analyzer: createGrokAnalyzer({
       apiKey,
-      model: getGeminiModel(source),
+      model: getXaiModel(source),
     }),
   };
 }

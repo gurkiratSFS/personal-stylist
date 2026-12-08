@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -6,6 +5,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { MobileNavDrawer } from "@/components/app/mobile-nav-drawer";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import { getOptionalUser } from "@/lib/auth/session";
 import { getProfileForUser } from "@/lib/profile/service";
@@ -85,9 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/90 px-4 py-3 pr-[calc(1rem+var(--drawer-scrollbar-compensation,0px))] backdrop-blur md:hidden">
-          <Link href="/home" className="font-display text-lg">
-            Personal Stylist
-          </Link>
+          <BrandLogo href="/home" variant="wordmark" className="text-base" />
           <Suspense
             fallback={
               <div className="h-10 w-10 rounded-lg border border-border bg-mist/50" />

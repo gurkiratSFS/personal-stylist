@@ -25,6 +25,10 @@ describe("readPublicEnv", () => {
   it("does not expose GOOGLE_GEMINI_API_KEY on the public schema", () => {
     expect(publicEnvSchema.shape).not.toHaveProperty("GOOGLE_GEMINI_API_KEY");
   });
+
+  it("does not expose XAI_API_KEY on the public schema", () => {
+    expect(publicEnvSchema.shape).not.toHaveProperty("XAI_API_KEY");
+  });
 });
 
 describe("readServerEnv", () => {
@@ -41,24 +45,45 @@ describe("readServerEnv", () => {
     ).toEqual({
       ...validPublic,
       SUPABASE_SECRET_KEY: "secret-key",
+      VISION_PROVIDER: undefined,
+      XAI_API_KEY: undefined,
+      XAI_MODEL: undefined,
+      XAI_IMAGE_MODEL: undefined,
       GOOGLE_GEMINI_API_KEY: undefined,
       GEMINI_MODEL: undefined,
+      GEMINI_IMAGE_MODEL: undefined,
       INTERNAL_RUNNER_TOKEN: undefined,
       APP_URL: undefined,
+      SMTP_HOST: undefined,
+      SMTP_PORT: undefined,
+      SMTP_USER: undefined,
+      SMTP_PASS: undefined,
+      SMTP_FROM: undefined,
+      CRON_SECRET: undefined,
+      YOUTUBE_API_KEY: undefined,
+      PINTEREST_ACCESS_TOKEN: undefined,
+      PINTEREST_APP_ID: undefined,
+      PINTEREST_APP_SECRET: undefined,
     });
   });
 
-  it("accepts optional Gemini and runner settings", () => {
+  it("accepts optional vision provider and runner settings", () => {
     expect(
       readServerEnv({
         ...validPublic,
         SUPABASE_SECRET_KEY: "secret-key",
+        VISION_PROVIDER: "grok",
+        XAI_API_KEY: "xai-key",
+        XAI_MODEL: "grok-2-vision-1212",
         GOOGLE_GEMINI_API_KEY: "gemini-key",
         GEMINI_MODEL: "gemini-3.5-flash",
         INTERNAL_RUNNER_TOKEN: "runner-token-123456",
         APP_URL: "http://localhost:3000",
       }),
     ).toMatchObject({
+      VISION_PROVIDER: "grok",
+      XAI_API_KEY: "xai-key",
+      XAI_MODEL: "grok-2-vision-1212",
       GOOGLE_GEMINI_API_KEY: "gemini-key",
       GEMINI_MODEL: "gemini-3.5-flash",
       INTERNAL_RUNNER_TOKEN: "runner-token-123456",

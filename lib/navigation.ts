@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   MessageSquare,
   UserRound,
+  Target,
 } from "lucide-react";
 
 export const MARKETING_LINKS = [
@@ -18,21 +19,37 @@ export const MARKETING_LINKS = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
-export const APP_NAV_ITEMS: readonly {
+export type NavItem = {
   href: string;
   label: string;
   available: boolean;
   icon: LucideIcon;
-}[] = [
+};
+
+export type UpcomingNavItem = NavItem & {
+  phase: number;
+};
+
+export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { href: "/home", label: "Home", available: true, icon: Home },
-  { href: "/analyze", label: "Outfit Analyzer", available: true, icon: ScanSearch },
-  { href: "/wardrobe", label: "My Wardrobe", available: true, icon: Shirt },
+  { href: "/analyze", label: "Analyze", available: true, icon: ScanSearch },
+  { href: "/wardrobe", label: "Wardrobe", available: true, icon: Shirt },
   { href: "/color", label: "Color", available: true, icon: Palette },
-  { href: "/discover", label: "Discover", available: false, icon: Compass },
-  { href: "/grooming", label: "Grooming", available: false, icon: Scissors },
-  { href: "/shopping", label: "Shopping", available: false, icon: ShoppingBag },
-  { href: "/assistant", label: "AI Assistant", available: false, icon: MessageSquare },
+  { href: "/grooming", label: "Grooming", available: true, icon: Scissors },
+  { href: "/habits", label: "Habits", available: true, icon: Target },
+  { href: "/discover", label: "Discover", available: true, icon: Compass },
   { href: "/profile", label: "Profile", available: true, icon: UserRound },
+];
+
+/** Roadmap modules parked under Coming next until their phase ships. */
+export const UPCOMING_NAV_ITEMS: readonly UpcomingNavItem[] = [
+  { href: "/shopping", label: "Shopping", available: false, icon: ShoppingBag, phase: 9 },
+  { href: "/assistant", label: "Assistant", available: false, icon: MessageSquare, phase: 10 },
+];
+
+export const APP_NAV_ITEMS: readonly NavItem[] = [
+  ...PRIMARY_NAV_ITEMS,
+  ...UPCOMING_NAV_ITEMS,
 ];
 
 /** @deprecated Prefer APP_NAV_ITEMS. Kept for existing tests during migration. */

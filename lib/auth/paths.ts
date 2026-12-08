@@ -14,6 +14,7 @@ export const PROTECTED_APP_PATHS = [
   "/assistant",
   "/analyze",
   "/grooming",
+  "/habits",
   "/shopping",
   "/update-password",
 ] as const;

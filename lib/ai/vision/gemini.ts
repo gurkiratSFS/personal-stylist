@@ -5,6 +5,7 @@ import {
   buildCompareUserPrompt,
   buildFollowUpUserPrompt,
   buildGenerateCombinationsUserPrompt,
+  buildGroomingSuggestUserPrompt,
   buildOutfitUserPrompt,
 } from "@/lib/ai/vision/prompt";
 import type {
@@ -13,6 +14,7 @@ import type {
   CompareVisionInput,
   FollowUpVisionInput,
   GenerateCombinationsVisionInput,
+  GroomingVisionInput,
   OutfitVisionInput,
   VisionAnalyzer,
 } from "@/lib/ai/vision/provider";
@@ -158,6 +160,86 @@ const COLOR_RESPONSE_SCHEMA = {
     clothing_tips: { type: "ARRAY", items: { type: "STRING" } },
   },
   required: ["undertone", "confidence", "summary", "palette", "clothing_tips"],
+} as const;
+
+const GROOMING_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    summary: { type: "STRING" },
+    confidence: { type: "STRING" },
+    barber_card: {
+      type: "OBJECT",
+      properties: {
+        ask_for: { type: "ARRAY", items: { type: "STRING" } },
+        clipper_notes: { type: "STRING", nullable: true },
+        maintenance: { type: "STRING" },
+      },
+      required: ["ask_for", "maintenance"],
+    },
+    suggestions: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          rank: { type: "NUMBER" },
+          kind: { type: "STRING" },
+          title: { type: "STRING" },
+          rationale: { type: "STRING" },
+          is_hero_candidate: { type: "BOOLEAN" },
+          hair: {
+            type: "OBJECT",
+            nullable: true,
+            properties: {
+              length: { type: "STRING" },
+              cut: { type: "STRING" },
+              fringe: { type: "STRING", nullable: true },
+              layering: { type: "STRING", nullable: true },
+              fade_or_taper: { type: "STRING", nullable: true },
+              maintenance: { type: "STRING" },
+            },
+            required: ["length", "cut", "maintenance"],
+          },
+          beard: {
+            type: "OBJECT",
+            nullable: true,
+            properties: {
+              style: { type: "STRING" },
+              shape: { type: "STRING", nullable: true },
+              trim: { type: "STRING", nullable: true },
+              maintenance: { type: "STRING" },
+            },
+            required: ["style", "maintenance"],
+          },
+        },
+        required: ["rank", "kind", "title", "rationale", "is_hero_candidate"],
+      },
+    },
+    routines: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING" },
+          category: { type: "STRING" },
+          disclaimer: { type: "STRING" },
+          items: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                step_order: { type: "NUMBER" },
+                instruction: { type: "STRING" },
+                frequency: { type: "STRING", nullable: true },
+              },
+              required: ["step_order", "instruction"],
+            },
+          },
+        },
+        required: ["title", "category", "disclaimer", "items"],
+      },
+    },
+  },
+  required: ["summary", "confidence", "barber_card", "suggestions", "routines"],
 } as const;
 
 function redactKey(message: string, apiKey: string) {
@@ -364,6 +446,19 @@ export function createGeminiAnalyzer(config: GeminiConfig): VisionAnalyzer & {
         userText: buildColorAnalysisUserPrompt(input),
         images: [image],
         responseSchema: COLOR_RESPONSE_SCHEMA,
+      });
+      lastUsage = result.usage ?? null;
+      return result.payload;
+    },
+    async suggestGrooming(input: GroomingVisionInput) {
+      const image = await imageUrlToInlineData(input.imageUrl, fetchImpl);
+      const result = await callGemini({
+        apiKey: config.apiKey,
+        model: config.model,
+        fetchImpl,
+        userText: buildGroomingSuggestUserPrompt(input),
+        images: [image],
+        responseSchema: GROOMING_RESPONSE_SCHEMA,
       });
       lastUsage = result.usage ?? null;
       return result.payload;

@@ -18,9 +18,9 @@ export default async function AnalyzeUploadsPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <p className="text-xs tracking-[0.18em] text-accent uppercase">Uploads</p>
+        <p className="text-xs tracking-[0.18em] text-accent uppercase">Unfinished</p>
         <h1 className="font-display text-4xl tracking-tight">
-          Drafts and retries
+          Reports still waiting
         </h1>
         <p className="text-muted-foreground">
           Failed or unfinished analyses stay here with the original photo so you can try again

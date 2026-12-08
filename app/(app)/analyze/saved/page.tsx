@@ -23,7 +23,7 @@ export default async function SavedLooksPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <p className="text-xs tracking-[0.18em] text-accent uppercase">Saved</p>
+        <p className="text-xs tracking-[0.18em] text-accent uppercase">Kept looks</p>
         <h1 className="font-display text-4xl tracking-tight">Looks you kept</h1>
       </div>
 

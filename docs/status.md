@@ -8,9 +8,9 @@
 | 3 | Outfit analyzer | Done |
 | 4 | Wardrobe | Done |
 | 5 | Color analysis | Done |
-| 6 | Grooming studio | Waiting |
-| 7 | Habits | Waiting |
-| 8 | Trends | Waiting |
+| 6 | Grooming studio | Done |
+| 7 | Habits | Done |
+| 8 | Trends | Done |
 | 9 | Shopping | Waiting |
 | 10 | Assistant | Waiting |
 
@@ -20,11 +20,17 @@
 - Marketing: landing, features, how it works, about, contact, privacy, terms
 - Auth: split-screen login, signup, forgot password, update password (no site chrome)
 - Soft style onboarding (`/onboarding`) with skip + home resume banner
-- Profile hub: locale, Style DNA, preferences, optional appearance, private photo vault
+- Primary chrome: Home, Analyze, Wardrobe, Color, Grooming, Habits, Discover, Profile
+- Coming next (stage pages until phase ships): Shopping (9), Assistant (10)
+- Home: attention inbox with one primary CTA; live module journeys; Fresh this week strip; Coming next strip
+- Profile hub: section nav (Account, Style DNA, Preferences, Appearance, Photos); completeness next-step link
+- Module subnav: compact text tabs (Analyze / Wardrobe / Color / Grooming)
 - Outfit Analyzer: upload, validated AI reports, save, compare, follow-up, unavailable state without key
 - Digital Wardrobe: item uploads, AI categorize, manual + AI combinations, favorites, calendar
 - Color analysis: vault/upload face photo → undertone + palette, corrections, occasion/garment explore
-- App modules: discover / grooming / shopping / assistant as designed stages
+- Grooming studio: vault/upload face photo → hair/beard suggestions, barber card, routines, hero + on-demand simulation previews
+- Habits: Home Daily Pulse; challenges/reminders/goals; cross-module soft CTAs + auto-credit; SMTP cron; opt-in landing board
+- Discover: YouTube + Pinterest ingest, personalized feed, saves, cron refresh, honest per-provider empty states
 
 Phase 2 doc: [phases/02-style-profile.md](phases/02-style-profile.md)
 
@@ -33,5 +39,11 @@ Phase 3 doc: [phases/03-outfit-analyzer.md](phases/03-outfit-analyzer.md)
 Phase 4 doc: [phases/04-wardrobe.md](phases/04-wardrobe.md)
 
 Phase 5 doc: [phases/05-color-analysis.md](phases/05-color-analysis.md)
+
+Phase 6 doc: [phases/06-grooming-studio.md](phases/06-grooming-studio.md)
+
+Phase 7 doc: [phases/07-habits.md](phases/07-habits.md)
+
+Phase 8 doc: [phases/08-trends.md](phases/08-trends.md)
 
 Phase catalog: [PLANS.md](../../PLANS.md)

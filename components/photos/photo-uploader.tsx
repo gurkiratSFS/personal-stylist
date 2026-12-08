@@ -2,15 +2,14 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ImagePlus } from "lucide-react";
-
+import { useActionState, useEffect, useState, useTransition } from "react";
 import {
   confirmPhotoUpload,
   preparePhotoUpload,
   removePhoto,
   type PhotoActionState,
 } from "@/app/photos/actions";
+import { ImageDropzone } from "@/components/photos/image-dropzone";
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -33,7 +32,6 @@ export function PhotoUploader({
   compact?: boolean;
   existing?: PhotoListItem[];
 }) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [consent, setConsent] = useState(false);
   const [photoType, setPhotoType] = useState("face");
   const [pendingUpload, setPendingUpload] = useState<{
@@ -152,51 +150,25 @@ export function PhotoUploader({
 
       <div className="space-y-2">
         <Label htmlFor="photo_file">Image</Label>
-        <input
-          ref={fileInputRef}
+        <ImageDropzone
           id="photo_file"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={!consent || isPreparing}
-          className="sr-only"
-          onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
+          disabled={!consent}
+          busy={isPreparing}
+          previewUrl={pendingUpload?.previewUrl}
+          previewAlt="Upload preview"
+          onFile={(file) => onFileChange(file)}
+          onPreview={() => {
+            if (!pendingUpload) return;
+            setViewer({
+              src: pendingUpload.previewUrl,
+              alt: "Upload preview",
+            });
+          }}
         />
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 gap-2"
-          disabled={!consent || isPreparing}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <ImagePlus className="size-4" />
-          {isPreparing ? "Uploading…" : "Choose image"}
-        </Button>
-        <p className="text-xs text-muted-foreground">JPEG, PNG, or WebP up to 8 MB.</p>
       </div>
 
       {pendingUpload ? (
-        <div className="space-y-3 rounded-2xl border border-border p-4">
-          <button
-            type="button"
-            className="relative block h-48 w-full overflow-hidden rounded-xl"
-            onClick={() =>
-              setViewer({
-                src: pendingUpload.previewUrl,
-                alt: "Upload preview",
-              })
-            }
-          >
-            <Image
-              src={pendingUpload.previewUrl}
-              alt="Upload preview"
-              fill
-              unoptimized
-              className="object-cover"
-            />
-            <span className="absolute inset-x-0 bottom-0 bg-ink/55 px-3 py-2 text-left text-xs text-white">
-              Click to preview and zoom
-            </span>
-          </button>
+        <div className="space-y-3">
           <Button
             type="button"
             disabled={pending || isSaving}
@@ -249,7 +221,7 @@ export function PhotoUploader({
                 )}
                 {photo.signedUrl ? (
                   <span className="absolute inset-x-0 bottom-0 bg-ink/55 px-3 py-2 text-xs text-white">
-                    Open viewer
+                    Click to preview and zoom
                   </span>
                 ) : null}
               </button>
