@@ -251,6 +251,14 @@ export function AnalysisReport({
               analysis.improvements.map((item) => <li key={item}>• {item}</li>)
             )}
           </ul>
+          {analysis.improvements[0] ? (
+            <a
+              href={`/shopping?q=${encodeURIComponent(analysis.improvements[0].slice(0, 80))}`}
+              className="mt-4 inline-block text-sm underline"
+            >
+              Shop for this improvement
+            </a>
+          ) : null}
         </div>
       </section>
 

@@ -38,12 +38,12 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { href: "/grooming", label: "Grooming", available: true, icon: Scissors },
   { href: "/habits", label: "Habits", available: true, icon: Target },
   { href: "/discover", label: "Discover", available: true, icon: Compass },
+  { href: "/shopping", label: "Shopping", available: true, icon: ShoppingBag },
   { href: "/profile", label: "Profile", available: true, icon: UserRound },
 ];
 
 /** Roadmap modules parked under Coming next until their phase ships. */
 export const UPCOMING_NAV_ITEMS: readonly UpcomingNavItem[] = [
-  { href: "/shopping", label: "Shopping", available: false, icon: ShoppingBag, phase: 9 },
   { href: "/assistant", label: "Assistant", available: false, icon: MessageSquare, phase: 10 },
 ];
 

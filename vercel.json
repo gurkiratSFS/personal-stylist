@@ -1,1 +1,8 @@
-{}
+{
+  "crons": [
+    {
+      "path": "/api/cron/shopping-recs",
+      "schedule": "0 9 * * 1"
+    }
+  ]
+}

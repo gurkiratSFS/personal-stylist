@@ -13,11 +13,11 @@ describe("moduleStatus", () => {
     expect(moduleStatus("/grooming")).toBe("open");
     expect(moduleStatus("/habits")).toBe("open");
     expect(moduleStatus("/discover")).toBe("open");
+    expect(moduleStatus("/shopping")).toBe("open");
     expect(moduleStatus("/profile")).toBe("open");
   });
 
   it("marks unfinished destinations as pending", () => {
-    expect(moduleStatus("/shopping")).toBe("pending");
     expect(moduleStatus("/assistant")).toBe("pending");
   });
 
@@ -27,7 +27,7 @@ describe("moduleStatus", () => {
 });
 
 describe("nav groups", () => {
-  it("keeps shipped modules in primary chrome including Discover", () => {
+  it("keeps shipped modules in primary chrome including Shopping", () => {
     expect(PRIMARY_NAV_ITEMS.map((item) => item.href)).toEqual([
       "/home",
       "/analyze",
@@ -36,6 +36,7 @@ describe("nav groups", () => {
       "/grooming",
       "/habits",
       "/discover",
+      "/shopping",
       "/profile",
     ]);
     expect(PRIMARY_NAV_ITEMS.every((item) => item.available)).toBe(true);
@@ -43,7 +44,6 @@ describe("nav groups", () => {
 
   it("parks remaining roadmap phases under Coming next", () => {
     expect(UPCOMING_NAV_ITEMS.map((item) => [item.href, item.phase])).toEqual([
-      ["/shopping", 9],
       ["/assistant", 10],
     ]);
     expect(UPCOMING_NAV_ITEMS.every((item) => !item.available)).toBe(true);

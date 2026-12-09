@@ -122,6 +122,12 @@ export default async function TrendDetailPage({
               >
                 Relate to color
               </Link>
+              <Link
+                href={`/shopping?q=${encodeURIComponent(trend.title.slice(0, 80))}`}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              >
+                Shop similar
+              </Link>
             </div>
           </div>
 

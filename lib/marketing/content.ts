@@ -58,10 +58,10 @@ export const FEATURES = [
   {
     title: "Smart Shopping",
     description:
-      "Find products that match your style and budget from real marketplaces, with clear affiliate labels.",
+      "Find products that match your style and budget from Amazon, with clear affiliate labels and Flipkart/Myntra lanes ready.",
     href: "/features#shopping",
     image: "/images/lifestyle-mood.jpg",
-    status: "coming" as const,
+    status: "live" as const,
   },
   {
     title: "AI Personal Assistant",
@@ -111,7 +111,7 @@ export const LANDING_PILLARS = [
   },
   {
     title: "Honest roadmap",
-    body: "Shopping and chat stay labeled Coming next until live sources and keys exist. Discover only shows sourced trends.",
+    body: "Chat stays labeled Coming next until it ships. Shopping and Discover only show sourced products and trends.",
   },
 ] as const;
 
@@ -144,6 +144,11 @@ export const LANDING_LIVE_NOW = [
   {
     title: "Trend Discovery",
     body: "YouTube and Pinterest feeds with freshness, saves, and honest empty states when keys are missing.",
+    href: "/signup",
+  },
+  {
+    title: "Smart Shopping",
+    body: "Amazon search with affiliate labels, wishlists, and opt-in email picks — Flipkart/Myntra unavailable until keyed.",
     href: "/signup",
   },
 ] as const;

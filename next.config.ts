@@ -40,6 +40,16 @@ const nextConfig: NextConfig = {
         hostname: "i.pinimg.com",
         pathname: "/**",
       },
+      {
+        protocol: "https" as const,
+        hostname: "m.media-amazon.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https" as const,
+        hostname: "images-na.ssl-images-amazon.com",
+        pathname: "/**",
+      },
     ],
   },
   experimental: {

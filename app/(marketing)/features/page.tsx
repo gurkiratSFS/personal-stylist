@@ -32,7 +32,7 @@ export default function FeaturesPage() {
       <PageHero
         eyebrow="Features"
         title="Live modules today. Honest stages for what’s next."
-        description="Analyzer, wardrobe try-on, color, grooming, daily practice, Discover, and Style DNA share one profile. Shopping and chat stay clearly labeled until they ship."
+        description="Analyzer, wardrobe try-on, color, grooming, daily practice, Discover, Shopping, and Style DNA share one profile. Chat stays clearly labeled until it ships."
       />
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-16 sm:px-6">
         <section className="space-y-4">

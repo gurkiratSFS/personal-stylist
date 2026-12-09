@@ -149,7 +149,7 @@ export default function LandingPage() {
               </h2>
               <p className="mt-3 text-muted-foreground">
                 Analyzer, wardrobe try-on, color, grooming, daily practice, and
-                Discover are live. Shopping and chat stay labeled Coming next —
+                Discover and Shopping are live. Chat stays labeled Coming next —
                 no fake catalogs.
               </p>
             </div>
@@ -225,7 +225,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-3 text-muted-foreground">
               Outfit reports, wardrobe try-on, color, grooming, Discover, daily
-              practice, and profile sit together today. Shopping and chat stay
+              practice, Shopping, and profile sit together today. Chat stays
               clearly labeled Coming next.
             </p>
           </div>
@@ -318,7 +318,7 @@ export default function LandingPage() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>Home answers what to do next with a checklist and daily pulse.</li>
               <li>Try-on previews follow saved looks onto the calendar.</li>
-              <li>Shopping and chat stay labeled Coming next — Discover is live.</li>
+              <li>Chat stays labeled Coming next — Discover and Shopping are live.</li>
             </ul>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

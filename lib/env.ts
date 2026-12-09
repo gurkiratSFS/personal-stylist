@@ -28,6 +28,12 @@ export const serverEnvSchema = publicEnvSchema.extend({
   PINTEREST_ACCESS_TOKEN: z.string().min(1).optional(),
   PINTEREST_APP_ID: z.string().min(1).optional(),
   PINTEREST_APP_SECRET: z.string().min(1).optional(),
+  AMAZON_ACCESS_KEY: z.string().min(1).optional(),
+  AMAZON_SECRET_KEY: z.string().min(1).optional(),
+  AMAZON_PARTNER_TAG: z.string().min(1).optional(),
+  AMAZON_MARKETPLACE: z.string().min(1).optional(),
+  AMAZON_PAAPI_HOST: z.string().min(1).optional(),
+  AMAZON_PAAPI_REGION: z.string().min(1).optional(),
 });
 
 function formatEnvIssues(error: z.ZodError) {
@@ -68,6 +74,12 @@ function liveServerEnv(): Record<string, string | undefined> {
     PINTEREST_ACCESS_TOKEN: process.env.PINTEREST_ACCESS_TOKEN || undefined,
     PINTEREST_APP_ID: process.env.PINTEREST_APP_ID || undefined,
     PINTEREST_APP_SECRET: process.env.PINTEREST_APP_SECRET || undefined,
+    AMAZON_ACCESS_KEY: process.env.AMAZON_ACCESS_KEY || undefined,
+    AMAZON_SECRET_KEY: process.env.AMAZON_SECRET_KEY || undefined,
+    AMAZON_PARTNER_TAG: process.env.AMAZON_PARTNER_TAG || undefined,
+    AMAZON_MARKETPLACE: process.env.AMAZON_MARKETPLACE || undefined,
+    AMAZON_PAAPI_HOST: process.env.AMAZON_PAAPI_HOST || undefined,
+    AMAZON_PAAPI_REGION: process.env.AMAZON_PAAPI_REGION || undefined,
   };
 }
 
@@ -114,6 +126,12 @@ export function readServerEnv(source?: Record<string, string | undefined>) {
         PINTEREST_ACCESS_TOKEN: source.PINTEREST_ACCESS_TOKEN || undefined,
         PINTEREST_APP_ID: source.PINTEREST_APP_ID || undefined,
         PINTEREST_APP_SECRET: source.PINTEREST_APP_SECRET || undefined,
+        AMAZON_ACCESS_KEY: source.AMAZON_ACCESS_KEY || undefined,
+        AMAZON_SECRET_KEY: source.AMAZON_SECRET_KEY || undefined,
+        AMAZON_PARTNER_TAG: source.AMAZON_PARTNER_TAG || undefined,
+        AMAZON_MARKETPLACE: source.AMAZON_MARKETPLACE || undefined,
+        AMAZON_PAAPI_HOST: source.AMAZON_PAAPI_HOST || undefined,
+        AMAZON_PAAPI_REGION: source.AMAZON_PAAPI_REGION || undefined,
       }
     : liveServerEnv();
   const parsed = serverEnvSchema.safeParse(values);
@@ -244,6 +262,18 @@ export function getPinterestAccessToken(
   source: Record<string, string | undefined> = process.env,
 ) {
   return source.PINTEREST_ACCESS_TOKEN?.trim() || null;
+}
+
+export function getAmazonAccessKey(
+  source: Record<string, string | undefined> = process.env,
+) {
+  return source.AMAZON_ACCESS_KEY?.trim() || null;
+}
+
+export function getAmazonPartnerTag(
+  source: Record<string, string | undefined> = process.env,
+) {
+  return source.AMAZON_PARTNER_TAG?.trim() || null;
 }
 
 export function getSmtpConfig(

@@ -65,6 +65,12 @@ describe("readServerEnv", () => {
       PINTEREST_ACCESS_TOKEN: undefined,
       PINTEREST_APP_ID: undefined,
       PINTEREST_APP_SECRET: undefined,
+      AMAZON_ACCESS_KEY: undefined,
+      AMAZON_SECRET_KEY: undefined,
+      AMAZON_PARTNER_TAG: undefined,
+      AMAZON_MARKETPLACE: undefined,
+      AMAZON_PAAPI_HOST: undefined,
+      AMAZON_PAAPI_REGION: undefined,
     });
   });
 

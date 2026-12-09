@@ -29,6 +29,8 @@ import {
   BUDGET_BANDS,
   PREFERRED_STYLES,
 } from "@/lib/style-profile/options";
+import { listRecommendationsForUser } from "@/lib/shopping/service";
+import { formatMoney } from "@/lib/shopping/currency";
 import { listFreshTrendsForHome } from "@/lib/trends/service";
 import { WARDROBE_CATEGORIES } from "@/lib/wardrobe/options";
 import { cn } from "@/lib/utils";
@@ -37,7 +39,7 @@ export const metadata = { title: "Home" };
 export const instant = false;
 
 const comingPreview = HOME_UPCOMING_SHORTCUTS.filter((item) =>
-  ["/shopping", "/assistant"].includes(item.href),
+  ["/assistant"].includes(item.href),
 );
 
 function formatPlanDate(isoDate: string) {
@@ -58,12 +60,14 @@ export default async function HomePage() {
   } catch {
     // Pulse path also retries; never block Home on enroll failure.
   }
-  const [profile, style, insights, freshTrends] = await Promise.all([
-    getProfileForUser(user.id),
-    getStyleProfileForUser(user.id),
-    getHomeInsights(user.id),
-    listFreshTrendsForHome(4),
-  ]);
+  const [profile, style, insights, freshTrends, shoppingRecs] =
+    await Promise.all([
+      getProfileForUser(user.id),
+      getStyleProfileForUser(user.id),
+      getHomeInsights(user.id),
+      listFreshTrendsForHome(4),
+      listRecommendationsForUser(user.id, 4),
+    ]);
   const pulse = await buildDailyPulse({
     userId: user.id,
     plannedThisWeek: insights.counts.plannedThisWeek,
@@ -751,6 +755,89 @@ export default async function HomePage() {
                         {trend.freshness} · {trend.provider}
                       </p>
                     </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {shoppingRecs.length > 0 ? (
+            <section className="space-y-4">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                    Shopping
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl tracking-tight">
+                    Recommended for you
+                  </h2>
+                </div>
+                <Link
+                  href="/shopping"
+                  className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  Open Shopping
+                </Link>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {shoppingRecs.map((rec) => {
+                  const product = rec.product;
+                  if (!product) return null;
+                  const offer = product.offers?.[0];
+                  return (
+                    <Link
+                      key={rec.id}
+                      href={`/shopping/${product.id}`}
+                      className="overflow-hidden rounded-[1.1rem] border border-border bg-card transition-colors hover:border-accent/40"
+                    >
+                      <div className="relative aspect-square bg-mist">
+                        {product.image_url ? (
+                          <Image
+                            src={product.image_url}
+                            alt=""
+                            fill
+                            unoptimized
+                            className="object-cover"
+                          />
+                        ) : null}
+                      </div>
+                      <div className="space-y-1 p-3">
+                        <p className="truncate text-sm font-medium">
+                          {product.title}
+                        </p>
+                        <p className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                          {formatMoney(offer?.price, offer?.currency) ??
+                            "View offer"}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          {comingPreview.length > 0 ? (
+            <section className="space-y-4">
+              <div>
+                <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                  Coming next
+                </p>
+                <h2 className="mt-1 font-display text-2xl tracking-tight">
+                  Later phases stay honest
+                </h2>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {comingPreview.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex items-center justify-between rounded-[1.1rem] border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-accent/40"
+                  >
+                    <span>{item.title}</span>
+                    <span className="text-[10px] tracking-wide text-muted-foreground uppercase">
+                      Phase {item.phase}
+                    </span>
                   </Link>
                 ))}
               </div>
