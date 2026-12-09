@@ -21,11 +21,13 @@ import {
 import { triggerOutfitJob } from "@/lib/outfits/runner";
 import {
   askFollowUp,
+  abandonStuckOutfitAnalysisJob,
   createOutfitUploadTarget,
   deleteOutfit,
   enqueueCompare,
   enqueueOutfitAnalysis,
   fileOutfitLookToWardrobe,
+  getAnalysisDetail,
   getCompareResult,
   getOutfitJobStatus,
   registerOutfit,
@@ -198,6 +200,47 @@ export async function createAndAnalyzeOutfit(
 export async function pollOutfitJob(jobId: string) {
   const user = await requireUser();
   return getOutfitJobStatus(user.id, jobId);
+}
+
+export async function abandonStuckOutfitJob(jobId: string) {
+  const user = await requireUser();
+  try {
+    const result = await abandonStuckOutfitAnalysisJob(user.id, jobId);
+    if (result.abandoned) {
+      revalidatePath("/analyze");
+      revalidatePath("/analyze/uploads");
+    }
+    return { error: null as string | null, abandoned: result.abandoned };
+  } catch (error) {
+    return {
+      error: toUserFacingAnalysisError(
+        error instanceof Error ? error.message : "Could not update analysis.",
+      ),
+      abandoned: false,
+    };
+  }
+}
+
+function asStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
+export async function getOutfitAnalysisPreview(analysisId: string) {
+  const user = await requireUser();
+  const detail = await getAnalysisDetail(user.id, analysisId);
+  if (!detail) {
+    throw new Error("Analysis not found.");
+  }
+
+  return {
+    analysisId: detail.analysis.id,
+    summary: detail.analysis.summary ?? "",
+    overallScore: Number(detail.analysis.overall_score),
+    confidence: detail.analysis.confidence,
+    strengths: asStringList(detail.analysis.strengths).slice(0, 3),
+    improvements: asStringList(detail.analysis.improvements).slice(0, 3),
+  };
 }
 
 export async function retryOutfitAnalysisAction(failedJobId: string) {

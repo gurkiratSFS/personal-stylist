@@ -733,16 +733,31 @@ export async function listOutfitUploadsNeedingAttention(
         .createSignedUrl(outfit.image_path, SIGNED_URL_SECONDS);
 
       const job = latestJobByOutfit.get(outfit.id) ?? null;
-      const facing = job?.error
-        ? toUserFacingAnalysisErrorDetails(job.error)
-        : null;
 
       let state: OutfitUploadAttentionItem["state"] = "draft";
-      if (job?.status === "queued" || job?.status === "running") {
+      let latestJob = job;
+      if (
+        job &&
+        (job.status === "queued" || job.status === "running") &&
+        jobAgeMs(job) > STALE_OUTFIT_ANALYSIS_MS
+      ) {
+        await markJobFailed(job.id, "analysis_timed_out");
+        latestJob = {
+          ...job,
+          status: "failed",
+          error: "analysis_timed_out",
+          completed_at: new Date().toISOString(),
+        };
+        state = "failed";
+      } else if (job?.status === "queued" || job?.status === "running") {
         state = "in_progress";
       } else if (job?.status === "failed") {
         state = "failed";
       }
+
+      const facing = latestJob?.error
+        ? toUserFacingAnalysisErrorDetails(latestJob.error)
+        : null;
 
       return {
         outfitId: outfit.id,
@@ -752,8 +767,8 @@ export async function listOutfitUploadsNeedingAttention(
         consentAi: outfit.consent_ai_processing,
         createdAt: outfit.created_at,
         signedUrl: signed?.signedUrl ?? null,
-        latestJobId: job?.id ?? null,
-        latestJobStatus: job?.status ?? null,
+        latestJobId: latestJob?.id ?? null,
+        latestJobStatus: latestJob?.status ?? null,
         error: facing?.message ?? null,
         errorTitle: facing?.title ?? null,
         retryable:
@@ -929,6 +944,96 @@ export async function getPendingJobForOutfit(viewerId: string, outfitId: string)
 
   if (error) throw new Error(error.message);
   return data;
+}
+
+/** Jobs older than this while still queued/running are treated as dead. */
+const STALE_OUTFIT_ANALYSIS_MS = 2 * 60 * 1000;
+
+function jobAgeMs(job: { created_at: string; started_at: string | null }) {
+  const anchor = job.started_at || job.created_at;
+  return Date.now() - new Date(anchor).getTime();
+}
+
+/** Mark a queued/running outfit analysis as timed out (user-owned). */
+export async function abandonStuckOutfitAnalysisJob(
+  viewerId: string,
+  jobId: string,
+) {
+  const supabase = await createServerSupabaseClient();
+  const { data: job, error } = await supabase
+    .from("ai_jobs")
+    .select(JOB_COLUMNS)
+    .eq("id", jobId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!job) throw new Error("Job not found.");
+  if (!canAccessJob(viewerId, job.user_id)) {
+    throw new Error("You can only update your own jobs.");
+  }
+  if (job.job_type !== "outfit_analysis") {
+    throw new Error("Only outfit analysis jobs can be abandoned.");
+  }
+  if (job.status !== "queued" && job.status !== "running") {
+    return { abandoned: false as const, status: job.status };
+  }
+
+  await markJobFailed(job.id, "analysis_timed_out");
+  return { abandoned: true as const, status: "failed" as const };
+}
+
+/** Latest queued/running outfit analysis job for this user, if any. */
+export async function findActiveOutfitAnalysisJob(viewerId: string) {
+  const supabase = await createServerSupabaseClient();
+  const { data: jobs, error } = await supabase
+    .from("ai_jobs")
+    .select(JOB_COLUMNS)
+    .eq("user_id", viewerId)
+    .eq("job_type", "outfit_analysis")
+    .in("status", ["queued", "running"])
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) throw new Error(error.message);
+  if (!jobs?.length) return null;
+
+  for (const job of jobs) {
+    if (jobAgeMs(job) > STALE_OUTFIT_ANALYSIS_MS) {
+      await markJobFailed(job.id, "analysis_timed_out");
+      continue;
+    }
+
+    const outfitId = (job.input_reference as { outfit_id?: string } | null)
+      ?.outfit_id;
+    if (!outfitId) {
+      await markJobFailed(job.id, "Analysis cancelled: outfit was removed.");
+      continue;
+    }
+
+    const { data: outfit } = await supabase
+      .from("outfits")
+      .select("id, image_path")
+      .eq("id", outfitId)
+      .eq("user_id", viewerId)
+      .maybeSingle();
+
+    if (!outfit) {
+      await markJobFailed(job.id, "Analysis cancelled: outfit was removed.");
+      continue;
+    }
+
+    let imageSrc: string | null = null;
+    if (outfit.image_path) {
+      const { data: signed } = await supabase.storage
+        .from(OUTFIT_IMAGES_BUCKET)
+        .createSignedUrl(outfit.image_path, SIGNED_URL_SECONDS);
+      imageSrc = signed?.signedUrl ?? null;
+    }
+
+    return { job, imageSrc };
+  }
+
+  return null;
 }
 
 export async function saveLook(viewerId: string, input: SaveLook) {
@@ -1133,6 +1238,18 @@ export async function deleteOutfit(viewerId: string, outfitId: string) {
   if (!outfit) throw new Error("Outfit not found.");
   if (!canAccessOutfit(viewerId, outfit.user_id)) {
     throw new Error("You can only delete your own outfits.");
+  }
+
+  const { data: activeJobs } = await supabase
+    .from("ai_jobs")
+    .select("id")
+    .eq("user_id", viewerId)
+    .eq("job_type", "outfit_analysis")
+    .in("status", ["queued", "running"])
+    .contains("input_reference", { outfit_id: outfitId });
+
+  for (const job of activeJobs ?? []) {
+    await markJobFailed(job.id, "Analysis cancelled: outfit was removed.");
   }
 
   await supabase.storage.from(OUTFIT_IMAGES_BUCKET).remove([outfit.image_path]);

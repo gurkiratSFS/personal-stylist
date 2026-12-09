@@ -32,23 +32,34 @@ async function getProfileTimezone(userId: string): Promise<string> {
   return data?.timezone?.trim() || "UTC";
 }
 
+const HABIT_PROFILE_COLUMNS =
+  "user_id, points, level, current_streak, longest_streak, last_activity_on, leaderboard_opt_in, created_at, updated_at";
+
 export async function ensureHabitProfile(userId: string) {
   const supabase = createServiceSupabaseClient();
   const { data: existing } = await supabase
     .from("habit_profiles")
-    .select(
-      "user_id, points, level, current_streak, longest_streak, last_activity_on, leaderboard_opt_in, created_at, updated_at",
-    )
+    .select(HABIT_PROFILE_COLUMNS)
     .eq("user_id", userId)
     .maybeSingle();
   if (existing) return existing;
 
+  // Upsert: Home/Habits can call this concurrently (insights + pulse), and a
+  // plain insert races on habit_profiles_pkey for brand-new users.
+  const { error: upsertError } = await supabase
+    .from("habit_profiles")
+    .upsert(
+      { user_id: userId },
+      { onConflict: "user_id", ignoreDuplicates: true },
+    );
+  if (upsertError) {
+    throw new HabitsError(upsertError.message);
+  }
+
   const { data, error } = await supabase
     .from("habit_profiles")
-    .insert({ user_id: userId })
-    .select(
-      "user_id, points, level, current_streak, longest_streak, last_activity_on, leaderboard_opt_in, created_at, updated_at",
-    )
+    .select(HABIT_PROFILE_COLUMNS)
+    .eq("user_id", userId)
     .single();
   if (error || !data) {
     throw new HabitsError(error?.message || "Could not create habit profile.");

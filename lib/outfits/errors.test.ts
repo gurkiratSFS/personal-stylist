@@ -22,6 +22,21 @@ describe("toUserFacingAnalysisError", () => {
     expect(details.retryable).toBe(true);
   });
 
+  it("maps quota exhaustion to usage-limit copy", () => {
+    const details = toUserFacingAnalysisErrorDetails(
+      "You exceeded your current quota. RESOURCE_EXHAUSTED",
+    );
+    expect(details.title).toBe("Temporarily unavailable");
+    expect(details.message).toMatch(/usage limit/i);
+    expect(details.retryable).toBe(true);
+  });
+
+  it("maps analysis_timed_out to taking-too-long copy", () => {
+    const details = toUserFacingAnalysisErrorDetails("analysis_timed_out");
+    expect(details.title).toBe("Taking too long");
+    expect(details.message).toMatch(/isn’t progressing|unavailable/i);
+  });
+
   it("maps missing_key to unavailable copy", () => {
     expect(toUserFacingAnalysisError("missing_key")).toBe(
       toUserFacingUnavailableMessage(),

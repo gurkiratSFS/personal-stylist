@@ -7,6 +7,7 @@ import {
   credentialsSchema,
   emailOnlySchema,
   newPasswordSchema,
+  signupSchema,
 } from "@/lib/auth/schemas";
 import { postAuthDestination } from "@/lib/style-profile/redirect";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -27,19 +28,38 @@ export async function signUp(
   _prev: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = credentialsSchema.safeParse(formValues(formData));
+  const parsed = signupSchema.safeParse({
+    ...formValues(formData),
+    display_name: String(formData.get("display_name") ?? ""),
+  });
   if (!parsed.success) {
-    return { error: "Enter a valid email and a password of at least 8 characters.", message: null };
+    return {
+      error:
+        "Enter your name, a valid email, and a password of at least 8 characters.",
+      message: null,
+    };
   }
 
   const supabase = await createServerSupabaseClient();
-  const { data, error } = await supabase.auth.signUp(parsed.data);
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      data: { display_name: parsed.data.display_name },
+    },
+  });
 
   if (error) {
     return { error: error.message, message: null };
   }
 
   const userId = data.user?.id;
+  if (userId) {
+    await supabase
+      .from("profiles")
+      .update({ display_name: parsed.data.display_name })
+      .eq("id", userId);
+  }
   redirect(userId ? await postAuthDestination(userId) : "/onboarding");
 }
 

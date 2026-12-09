@@ -2,18 +2,42 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AudienceSection } from "@/components/marketing/audience-section";
+import { CtaBand } from "@/components/marketing/cta-band";
+import { FaqSection } from "@/components/marketing/faq-section";
 import { PracticeShowcase } from "@/components/marketing/practice-showcase";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { PRODUCT_NAME } from "@/lib/brand";
 import {
+  AUDIENCES,
   COMING_FEATURES,
   HOW_IT_WORKS,
   LANDING_LIVE_NOW,
   LANDING_PILLARS,
   LANDING_PROMISES,
   LIVE_FEATURES,
+  MARKETING_FAQS,
+  PAGE_SEO,
 } from "@/lib/marketing/content";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  faqPageJsonLd,
+  organizationJsonLd,
+  softwareApplicationJsonLd,
+} from "@/lib/seo/structured-data";
 import { cn } from "@/lib/utils";
+
+export const metadata = {
+  ...buildPageMetadata({
+    title: PAGE_SEO.home.title,
+    description: PAGE_SEO.home.description,
+    path: "/",
+  }),
+  title: {
+    absolute: `${PRODUCT_NAME} — AI Personal Stylist`,
+  },
+};
 
 function PracticeShowcaseFallback() {
   return (
@@ -33,6 +57,13 @@ function PracticeShowcaseFallback() {
 export default function LandingPage() {
   return (
     <div>
+      <JsonLd
+        data={[
+          organizationJsonLd(),
+          softwareApplicationJsonLd(),
+          faqPageJsonLd(MARKETING_FAQS),
+        ]}
+      />
       <section className="relative min-h-[88vh] overflow-hidden border-b border-border">
         <Image
           src="/images/hero-editorial.jpg"
@@ -313,6 +344,12 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <AudienceSection
+        title="Made for real dressing decisions"
+        description="DAILOOM fits people who want clearer next steps — not another endless fashion feed."
+        items={AUDIENCES}
+      />
+
       <section className="border-b border-border py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-10 max-w-2xl">
@@ -338,6 +375,12 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <FaqSection
+        title="Common questions"
+        description="What DAILOOM is, how scoring works, and what stays Coming next."
+        items={MARKETING_FAQS}
+      />
 
       <section className="relative overflow-hidden border-b border-border">
         <Image
@@ -368,39 +411,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="py-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-[1.75rem] bg-ink px-6 py-12 text-primary-foreground sm:px-10 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-xl space-y-3">
-            <h2 className="font-display text-3xl tracking-tight">
-              Create your personal style profile
-            </h2>
-            <p className="text-white/70">
-              Start with an account. Style essentials and DNA follow as you
-              explore — photos and appearance stay optional.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/signup"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "h-12 bg-white px-6 text-ink hover:bg-white/90",
-              )}
-            >
-              Get started
-            </Link>
-            <Link
-              href="/login"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-12 border-white/30 bg-transparent px-6 text-white hover:bg-white/10",
-              )}
-            >
-              Sign in
-            </Link>
-          </div>
-        </div>
-      </section>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <CtaBand
+          title="Create your personal style profile"
+          description="Start with an account. Style essentials and DNA follow as you explore — photos and appearance stay optional."
+          primaryLabel="Get started"
+          secondaryHref="/login"
+          secondaryLabel="Sign in"
+        />
+      </div>
     </div>
   );
 }

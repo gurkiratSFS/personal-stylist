@@ -2,8 +2,14 @@ import Link from "next/link";
 
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthSplit } from "@/components/auth/auth-split";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Create account" };
+export const metadata = buildPageMetadata({
+  title: "Create account",
+  description:
+    "Create a free DAILOOM account to start your Style DNA — outfit analysis, wardrobe try-on, color, and grooming.",
+  path: "/signup",
+});
 
 export default function SignupPage() {
   return (

@@ -128,9 +128,11 @@ export default async function HomePage() {
               Hello, {name}.
             </h1>
             <p className="text-muted-foreground">
-              {insights.latestInsight?.summary ||
-                style?.summary?.trim() ||
-                "Your next useful step — looks, closet, colors, and plans in one place."}
+              {stylesPreview
+                ? `Your style: ${stylesPreview}.`
+                : insights.latestInsight
+                  ? "Here’s your next useful styling step."
+                  : "Your next useful step — looks, closet, colors, and plans in one place."}
             </p>
           </div>
           <Link href={cta.href} className={cn(buttonVariants({ size: "lg" }), "h-11")}>
@@ -686,8 +688,7 @@ export default async function HomePage() {
                         ]
                           .filter(Boolean)
                           .join(" · ") ||
-                        style?.summary?.trim() ||
-                        "Essentials are in. Add DNA notes when you want sharper guidance."
+                        "Essentials are in. Sharpen DNA anytime for better guidance."
                       : "Add categories, styles, budget, and lifestyle so reports speak your context."}
                   </p>
                   <Link

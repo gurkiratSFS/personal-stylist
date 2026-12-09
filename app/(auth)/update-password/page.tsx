@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
+
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthSplit } from "@/components/auth/auth-split";
 import { requireUser } from "@/lib/auth/session";
 
-export const metadata = { title: "Update password" };
+export const metadata: Metadata = {
+  title: "Update password",
+  robots: { index: false, follow: false },
+};
 export const instant = false;
 
 export default async function UpdatePasswordPage() {

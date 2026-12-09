@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import {
   createAndAnalyzeOutfit,
   prepareOutfitUpload,
@@ -19,7 +25,14 @@ import { MAX_OUTFIT_BYTES } from "@/lib/outfits/schemas";
 
 const initialState: OutfitActionState = { error: null, message: null };
 
-export function OutfitUploader({ visionReady }: { visionReady: boolean }) {
+export function OutfitUploader({
+  visionReady,
+  onJobStarted,
+}: {
+  visionReady: boolean;
+  /** When set, stay in place and hand the job id + preview to the parent instead of navigating. */
+  onJobStarted?: (jobId: string, imageSrc: string | null) => void;
+}) {
   const router = useRouter();
   const [consentStorage, setConsentStorage] = useState(false);
   const [consentAi, setConsentAi] = useState(false);
@@ -41,11 +54,17 @@ export function OutfitUploader({ visionReady }: { visionReady: boolean }) {
   const [isPreparing, startPrepare] = useTransition();
   const [isSaving, startSaving] = useTransition();
 
+  const handoffImageSrcRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (state.jobId && !state.error) {
+      if (onJobStarted) {
+        onJobStarted(state.jobId, handoffImageSrcRef.current);
+        return;
+      }
       router.push(`/analyze/pending/${state.jobId}`);
     }
-  }, [state.jobId, state.error, router]);
+  }, [state.jobId, state.error, router, onJobStarted]);
 
   function onFileChange(file: File | null) {
     setLocalError(null);
@@ -111,6 +130,7 @@ export function OutfitUploader({ visionReady }: { visionReady: boolean }) {
     if (title.trim()) formData.set("title", title.trim());
     if (occasion) formData.set("occasion", occasion);
 
+    handoffImageSrcRef.current = pendingUpload.previewUrl;
     setPendingUpload(null);
     startSaving(() => {
       formAction(formData);

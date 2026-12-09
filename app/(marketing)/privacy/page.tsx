@@ -1,6 +1,12 @@
 import { PageHero } from "@/components/marketing/page-hero";
+import { PAGE_SEO } from "@/lib/marketing/content";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Privacy Policy" };
+export const metadata = buildPageMetadata({
+  title: PAGE_SEO.privacy.title,
+  description: PAGE_SEO.privacy.description,
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

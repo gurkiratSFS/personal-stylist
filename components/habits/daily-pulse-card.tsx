@@ -74,12 +74,7 @@ export function DailyPulseCard({
               unoptimized
             />
           </div>
-        ) : (
-          <div
-            className="hidden min-h-44 bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_55%),linear-gradient(160deg,var(--mist),var(--card))] md:block"
-            aria-hidden
-          />
-        )}
+        ) : null}
       </div>
     </section>
   );

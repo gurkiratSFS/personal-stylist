@@ -36,6 +36,22 @@ export function AuthForm(props: AuthFormProps) {
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
+      {props.mode === "signup" ? (
+        <div className="space-y-2">
+          <Label htmlFor="display_name">Name</Label>
+          <Input
+            id="display_name"
+            name="display_name"
+            type="text"
+            autoComplete="name"
+            required
+            maxLength={80}
+            className="h-12"
+            placeholder="How should we greet you?"
+          />
+        </div>
+      ) : null}
+
       {props.mode !== "update-password" ? (
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>

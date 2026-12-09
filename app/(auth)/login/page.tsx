@@ -2,8 +2,14 @@ import Link from "next/link";
 
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthSplit } from "@/components/auth/auth-split";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Sign in" };
+export const metadata = buildPageMetadata({
+  title: "Sign in",
+  description:
+    "Sign in to DAILOOM to continue your AI personal stylist — outfits, wardrobe, color, and grooming in one place.",
+  path: "/login",
+});
 
 export default function LoginPage() {
   return (

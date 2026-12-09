@@ -11,6 +11,7 @@ import { SetupRequired } from "@/components/outfits/setup-required";
 import { isVisionConfigured } from "@/lib/ai/vision/factory";
 import { requireUser } from "@/lib/auth/session";
 import {
+  findActiveOutfitAnalysisJob,
   listOutfitUploadsNeedingAttention,
   listRecentAnalyses,
   listSavedLooks,
@@ -23,11 +24,24 @@ export default async function AnalyzePage() {
   await connection();
   const user = await requireUser();
   const visionReady = isVisionConfigured();
-  const [analyses, saved, uploads] = await Promise.all([
+  const [analyses, saved, uploads, activeJob] = await Promise.all([
     listRecentAnalyses(user.id, 6),
     listSavedLooks(user.id),
     listOutfitUploadsNeedingAttention(user.id, 12),
+    findActiveOutfitAnalysisJob(user.id),
   ]);
+  const activeJobId = activeJob?.job.id ?? null;
+  const activeJobImageSrc = activeJob?.imageSrc ?? null;
+  const emptyCtaHref = activeJobId
+    ? `/analyze/pending/${activeJobId}`
+    : visionReady
+      ? "/analyze?new=1"
+      : "/analyze/history";
+  const emptyCtaLabel = activeJobId
+    ? "Check analysis progress"
+    : visionReady
+      ? "Analyze an outfit"
+      : "Browse history";
 
   return (
     <div className="space-y-10">
@@ -47,7 +61,11 @@ export default async function AnalyzePage() {
             <div className="h-11 w-full max-w-sm animate-pulse rounded-lg bg-mist" />
           }
         >
-          <AnalyzeToolbar visionReady={visionReady} />
+          <AnalyzeToolbar
+            visionReady={visionReady}
+            activeJobId={activeJobId}
+            activeJobImageSrc={activeJobImageSrc}
+          />
         </Suspense>
         <div className="grid gap-3 sm:grid-cols-2">
           <Link
@@ -106,9 +124,13 @@ export default async function AnalyzePage() {
         {analyses.length === 0 ? (
           <OutfitEmptyState
             title="No analyses yet"
-            body="Upload an outfit photo to get your first validated styling report."
-            ctaHref={visionReady ? "/analyze?new=1" : "/analyze/history"}
-            ctaLabel={visionReady ? "Analyze an outfit" : "Browse history"}
+            body={
+              activeJobId
+                ? "Your first report is already in progress — stay close and we’ll show it when ready."
+                : "Upload an outfit photo to get your first validated styling report."
+            }
+            ctaHref={emptyCtaHref}
+            ctaLabel={emptyCtaLabel}
           />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,15 +1,29 @@
 import Link from "next/link";
 
+import { CtaBand } from "@/components/marketing/cta-band";
+import { FaqSection } from "@/components/marketing/faq-section";
 import { PageHero } from "@/components/marketing/page-hero";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
-import { HOW_IT_WORKS } from "@/lib/marketing/content";
+import {
+  HOW_IT_WORKS_DETAIL,
+  MARKETING_FAQS,
+  PAGE_SEO,
+} from "@/lib/marketing/content";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { faqPageJsonLd } from "@/lib/seo/structured-data";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "How it works" };
+export const metadata = buildPageMetadata({
+  title: PAGE_SEO.howItWorks.title,
+  description: PAGE_SEO.howItWorks.description,
+  path: "/how-it-works",
+});
 
 export default function HowItWorksPage() {
   return (
     <div>
+      <JsonLd data={faqPageJsonLd(MARKETING_FAQS.slice(0, 4))} />
       <PageHero
         eyebrow="How it works"
         title="From first photo to planned looks and grooming"
@@ -17,26 +31,72 @@ export default function HowItWorksPage() {
       />
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <ol className="space-y-6">
-          {HOW_IT_WORKS.map((item) => (
+          {HOW_IT_WORKS_DETAIL.map((item) => (
             <li
               key={item.step}
               className="grid gap-4 rounded-2xl border border-border bg-card p-6 md:grid-cols-[auto_1fr] md:items-start"
             >
-              <span className="font-display text-4xl text-accent">{item.step}</span>
+              <span className="font-display text-4xl text-accent">
+                {item.step}
+              </span>
               <div>
                 <h2 className="font-display text-2xl">{item.title}</h2>
                 <p className="mt-2 max-w-2xl text-muted-foreground">
                   {item.description}
                 </p>
+                <p className="mt-4 max-w-2xl border-l-2 border-accent/40 pl-4 text-sm text-foreground/90">
+                  {item.outcome}
+                </p>
               </div>
             </li>
           ))}
         </ol>
+
+        <section className="mt-16 grid gap-8 rounded-[1.5rem] border border-border bg-mist/60 p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <div className="space-y-3">
+            <p className="text-xs tracking-[0.2em] text-accent uppercase">
+              What you walk away with
+            </p>
+            <h2 className="font-display text-3xl tracking-tight">
+              A connected practice, not a one-off tip
+            </h2>
+            <p className="text-muted-foreground">
+              Reports improve what you wear today. Wardrobe and calendar make
+              those wins repeatable. Color and grooming keep the whole look
+              coherent — while Home nudges the next useful action.
+            </p>
+          </div>
+          <ul className="space-y-3 text-sm text-muted-foreground">
+            <li>Clear outfit fixes you can apply tonight</li>
+            <li>A closet that remembers combinations and try-ons</li>
+            <li>Palette + grooming guidance on the same Style DNA</li>
+            <li>Daily practice that credits real module actions</li>
+          </ul>
+        </section>
+
         <div className="mt-12">
-          <Link href="/signup" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6")}>
+          <Link
+            href="/signup"
+            className={cn(buttonVariants({ size: "lg" }), "h-12 px-6")}
+          >
             Create your profile
           </Link>
         </div>
+      </div>
+
+      <FaqSection
+        title="Before you start"
+        description="Quick answers on privacy, scoring, and what is live today."
+        items={MARKETING_FAQS}
+      />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <CtaBand
+          title="Ready for step one?"
+          description="Create an account, upload a look or face photo, and let Style DNA connect the rest."
+          secondaryHref="/features"
+          secondaryLabel="Browse features"
+        />
       </div>
     </div>
   );

@@ -114,3 +114,24 @@
     linear-gradient(to bottom, rgb(15 23 42 / 0.04) 1px, transparent 1px);
   background-size: 48px 48px;
 }
+
+@keyframes outfit-scan {
+  0% {
+    top: 6%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    top: 78%;
+    opacity: 0;
+  }
+}
+
+@utility animate-outfit-scan {
+  animation: outfit-scan 2.4s ease-in-out infinite;
+}

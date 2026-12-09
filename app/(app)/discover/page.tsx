@@ -48,12 +48,6 @@ export default async function DiscoverPage({
           Live fashion and grooming signals from YouTube and Pinterest —
           personalized from your Style DNA, never invented filler.
         </p>
-        <Link
-          href="/discover/saved"
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-        >
-          Saved inspiration
-        </Link>
       </header>
 
       <ProviderStatusBanner providers={feed.providers} />

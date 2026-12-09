@@ -1,5 +1,7 @@
 # Project status
 
+Full system map for AI/engineers: [SYSTEM-OVERVIEW.md](SYSTEM-OVERVIEW.md)
+
 | Phase | Name | Status |
 | --- | --- | --- |
 | 0 | Foundation | Done |

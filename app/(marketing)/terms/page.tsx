@@ -1,6 +1,12 @@
 import { PageHero } from "@/components/marketing/page-hero";
+import { PAGE_SEO } from "@/lib/marketing/content";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = { title: "Terms of Service" };
+export const metadata = buildPageMetadata({
+  title: PAGE_SEO.terms.title,
+  description: PAGE_SEO.terms.description,
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

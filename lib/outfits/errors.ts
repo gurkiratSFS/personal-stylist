@@ -4,8 +4,14 @@ const FRIENDLY_ANALYSIS_ERROR =
 const FRIENDLY_BUSY =
   "Our styling review service is busy right now. Please try again in a moment.";
 
+const FRIENDLY_QUOTA =
+  "Outfit analysis hit a temporary usage limit. Please try again later.";
+
 const FRIENDLY_UNAVAILABLE =
   "Outfit analysis isn’t available right now. Please try again later.";
+
+const FRIENDLY_TIMEOUT =
+  "This analysis isn’t progressing. The styling service may be unavailable right now. Try again later.";
 
 const FRIENDLY_INVALID =
   "We couldn’t validate the styling report. Please try analyzing again.";
@@ -22,6 +28,7 @@ const INTERNAL_CODES = new Set([
   "analysis_failed",
   "follow_up_failed",
   "compare_failed",
+  "analysis_timed_out",
 ]);
 
 export type UserFacingAnalysisError = {
@@ -55,6 +62,14 @@ export function toUserFacingAnalysisErrorDetails(
     };
   }
 
+  if (normalized === "analysis_timed_out") {
+    return {
+      title: "Taking too long",
+      message: FRIENDLY_TIMEOUT,
+      retryable: true,
+    };
+  }
+
   if (normalized === "consent_denied") {
     return {
       title: "Consent needed",
@@ -73,7 +88,19 @@ export function toUserFacingAnalysisErrorDetails(
   }
 
   if (
-    /high demand|spikes in demand|try again later|overloaded|capacity|rate limit|quota|429|503|temporarily unavailable|busy/i.test(
+    /quota|resource[_ ]?exhausted|exceeded your current quota|rate.?limit|429/i.test(
+      normalized,
+    )
+  ) {
+    return {
+      title: "Temporarily unavailable",
+      message: FRIENDLY_QUOTA,
+      retryable: true,
+    };
+  }
+
+  if (
+    /high demand|spikes in demand|try again later|overloaded|capacity|503|temporarily unavailable|busy/i.test(
       normalized,
     )
   ) {
