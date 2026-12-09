@@ -1,0 +1,632 @@
+"use client";
+
+import {
+  ImagePlus,
+  LoaderCircle,
+  Menu,
+  SendHorizontal,
+  Sparkles,
+  X,
+} from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+
+import {
+  persistUserMessageAction,
+  prepareChatAttachmentAction,
+} from "@/app/assistant/actions";
+import { ChatMarkdown } from "@/components/assistant/chat-markdown";
+import { FeedbackButtons } from "@/components/assistant/feedback-buttons";
+import {
+  ThreadSidebar,
+  type ThreadSummary,
+} from "@/components/assistant/thread-sidebar";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type StoredMessage = {
+  id: string;
+  role: string;
+  content: string;
+  attachments: unknown;
+  tool_calls: unknown;
+  created_at: string;
+};
+
+type FeedbackRow = {
+  message_id: string;
+  rating: string;
+};
+
+type PendingAttachment = {
+  id: string;
+  storage_path: string;
+  mime_type: string;
+  filename: string;
+  previewUrl: string;
+};
+
+function attachmentList(value: unknown) {
+  if (!Array.isArray(value)) return [] as Array<{
+    id: string;
+    storage_path: string;
+    mime_type: string;
+    filename?: string;
+  }>;
+  return value.filter(
+    (entry) =>
+      entry &&
+      typeof entry === "object" &&
+      typeof (entry as { storage_path?: unknown }).storage_path === "string",
+  ) as Array<{
+    id: string;
+    storage_path: string;
+    mime_type: string;
+    filename?: string;
+  }>;
+}
+
+function toolLabels(value: unknown) {
+  if (!Array.isArray(value)) return [] as string[];
+  return value
+    .map((entry) => {
+      if (!entry || typeof entry !== "object") return null;
+      const type = (entry as { type?: string }).type;
+      if (typeof type === "string" && type.startsWith("tool-")) {
+        return type.replace(/^tool-/, "").replace(/-/g, " ");
+      }
+      const name = (entry as { toolName?: string }).toolName;
+      return typeof name === "string" ? name.replace(/_/g, " ") : null;
+    })
+    .filter(Boolean) as string[];
+}
+
+export function AssistantWorkspace({
+  basePath,
+  chatReady,
+  showSidebar = true,
+  conversations,
+  conversation,
+  messages: initialMessages,
+  feedback,
+  className,
+}: {
+  basePath: "/home" | "/assistant";
+  chatReady: boolean;
+  /** When false (Home), hide previous-chat history entirely. */
+  showSidebar?: boolean;
+  conversations: ThreadSummary[];
+  conversation: ThreadSummary;
+  messages: StoredMessage[];
+  feedback: FeedbackRow[];
+  className?: string;
+}) {
+  const router = useRouter();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [pendingFiles, setPendingFiles] = useState<PendingAttachment[]>([]);
+  const [streamingText, setStreamingText] = useState("");
+  const [toolStatus, setToolStatus] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [localMessages, setLocalMessages] =
+    useState<StoredMessage[]>(initialMessages);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    setLocalMessages(initialMessages);
+  }, [initialMessages, conversation.id]);
+
+  useEffect(() => {
+    if (localMessages.length === 0 && !streamingText && !toolStatus.length) {
+      return;
+    }
+    const pane = transcriptRef.current;
+    if (!pane) return;
+    // Scroll only inside the chat pane — never the page (avoids Home jumping down).
+    pane.scrollTo({ top: pane.scrollHeight, behavior: "smooth" });
+  }, [localMessages, streamingText, toolStatus]);
+
+  const feedbackMap = useMemo(() => {
+    const map = new Map<string, "up" | "down">();
+    for (const row of feedback) {
+      if (row.rating === "up" || row.rating === "down") {
+        map.set(row.message_id, row.rating);
+      }
+    }
+    return map;
+  }, [feedback]);
+
+  async function uploadFile(file: File) {
+    const mime =
+      file.type === "image/png" || file.type === "image/webp"
+        ? file.type
+        : "image/jpeg";
+    const target = await prepareChatAttachmentAction({
+      conversation_id: conversation.id,
+      filename: file.name || "photo.jpg",
+      mime_type: mime,
+      bytes: file.size,
+    });
+    const put = await fetch(target.signedUrl, {
+      method: "PUT",
+      headers: { "Content-Type": mime },
+      body: file,
+    });
+    if (!put.ok) throw new Error("Upload failed.");
+    return {
+      id: target.attachmentId,
+      storage_path: target.storagePath,
+      mime_type: mime,
+      filename: target.filename,
+      previewUrl: URL.createObjectURL(file),
+    } satisfies PendingAttachment;
+  }
+
+  async function onSend() {
+    if (busy) return;
+    const text = input.trim();
+    if (!text && !pendingFiles.length) return;
+    if (!chatReady) {
+      setError(
+        "Set GOOGLE_GEMINI_API_KEY or XAI_API_KEY to match VISION_PROVIDER.",
+      );
+      return;
+    }
+
+    const attachments = pendingFiles.map(
+      ({ id, storage_path, mime_type, filename }) => ({
+        id,
+        storage_path,
+        mime_type,
+        filename,
+      }),
+    );
+    const optimisticId = `local-${crypto.randomUUID()}`;
+    const optimisticMessage: StoredMessage = {
+      id: optimisticId,
+      role: "user",
+      content: text,
+      attachments,
+      tool_calls: [],
+      created_at: new Date().toISOString(),
+    };
+
+    // Paint the user bubble first (same tick as busy), then persist.
+    setLocalMessages((prev) => [...prev, optimisticMessage]);
+    setInput("");
+    setPendingFiles([]);
+    setError(null);
+    setStreamingText("");
+    setToolStatus([]);
+    setBusy(true);
+
+    try {
+      const saved = await persistUserMessageAction({
+        conversation_id: conversation.id,
+        content: text,
+        attachments,
+      });
+      setLocalMessages((prev) =>
+        prev.map((message) =>
+          message.id === optimisticId ? (saved as StoredMessage) : message,
+        ),
+      );
+
+      const response = await fetch("/api/assistant/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          conversation_id: conversation.id,
+          message: text,
+          attachment_ids: attachments.map((a) => a.id),
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.error || "Assistant request failed.");
+      }
+
+      if (!response.body) throw new Error("No stream returned.");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let assembled = "";
+      let streamError: string | null = null;
+      const tools = new Set<string>();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const chunks = buffer.split("\n");
+        buffer = chunks.pop() ?? "";
+
+        for (const line of chunks) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const payload = trimmed.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            const event = JSON.parse(payload) as {
+              type?: string;
+              delta?: string;
+              text?: string;
+              errorText?: string;
+              error?: string;
+              toolName?: string;
+              output?: { navigate?: boolean; href?: string };
+            };
+            if (
+              event.type === "error" ||
+              event.type === "message-error" ||
+              typeof event.errorText === "string" ||
+              (event.type === "data-error" && typeof event.error === "string")
+            ) {
+              streamError =
+                event.errorText ||
+                event.error ||
+                "Assistant failed while streaming.";
+              continue;
+            }
+            if (
+              event.type === "text-delta" &&
+              typeof event.delta === "string"
+            ) {
+              assembled += event.delta;
+              setStreamingText(assembled);
+            } else if (
+              event.type === "text" &&
+              typeof event.text === "string"
+            ) {
+              assembled = event.text;
+              setStreamingText(assembled);
+            } else if (
+              typeof event.type === "string" &&
+              event.type.startsWith("tool-")
+            ) {
+              const name =
+                event.toolName ||
+                event.type.replace(/^tool-/, "").replace(/-/g, " ");
+              tools.add(name.replace(/_/g, " "));
+              setToolStatus([...tools]);
+              if (event.output?.navigate && event.output.href) {
+                router.push(event.output.href);
+              }
+            } else if (
+              event.type === "tool-output-available" &&
+              event.output?.navigate &&
+              event.output.href
+            ) {
+              router.push(event.output.href);
+            }
+          } catch {
+            // ignore malformed sse chunks
+          }
+        }
+      }
+
+      if (streamError) {
+        throw new Error(streamError);
+      }
+      if (!assembled.trim() && tools.size === 0) {
+        throw new Error(
+          "No reply came back. Check the API key for your VISION_PROVIDER and try again.",
+        );
+      }
+
+      // Keep the reply on screen while refresh hydrates the saved message.
+      setLocalMessages((prev) => [
+        ...prev,
+        {
+          id: `local-assistant-${crypto.randomUUID()}`,
+          role: "assistant",
+          content: assembled,
+          attachments: [],
+          tool_calls: [...tools].map((name) => ({ toolName: name })),
+          created_at: new Date().toISOString(),
+        },
+      ]);
+      setStreamingText("");
+      setToolStatus([]);
+      setBusy(false);
+
+      startTransition(() => {
+        router.refresh();
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setBusy(false);
+      setStreamingText("");
+      setToolStatus([]);
+    }
+  }
+
+  return (
+    <div
+      className={cn(
+        "relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background",
+        className,
+      )}
+    >
+      {showSidebar && drawerOpen ? (
+        <div className="absolute inset-0 z-30">
+          <button
+            type="button"
+            className="absolute inset-0 bg-transparent"
+            aria-label="Close chats"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div
+            className={cn(
+              "absolute top-3 bottom-3 left-3 z-10 flex w-[min(22rem,calc(100%-1.5rem))] flex-col overflow-hidden",
+              "rounded-2xl border border-border/70 bg-background/95",
+              "shadow-[0_16px_48px_-12px_rgba(0,0,0,0.28),0_6px_16px_-6px_rgba(0,0,0,0.14)]",
+              "ring-1 ring-black/5 backdrop-blur-xl",
+              "animate-in fade-in slide-in-from-left-4 zoom-in-95 duration-300",
+            )}
+          >
+            <ThreadSidebar
+              conversations={conversations}
+              activeId={conversation.id}
+              basePath={basePath}
+              onNavigate={() => setDrawerOpen(false)}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <section className="flex h-[70svh] min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 md:px-4">
+          {showSidebar ? (
+            <button
+              type="button"
+              className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }))}
+              onClick={() => setDrawerOpen((open) => !open)}
+              aria-label={drawerOpen ? "Close chats" : "Open chats"}
+              aria-expanded={drawerOpen}
+            >
+              <Menu />
+            </button>
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-foreground">
+              {showSidebar ? conversation.title : "New chat"}
+            </p>
+          </div>
+          <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
+        </header>
+
+        {!chatReady ? (
+          <div className="shrink-0 border-b border-border bg-mist/50 px-4 py-2 text-xs text-muted-foreground">
+            Chat follows <code className="text-foreground">VISION_PROVIDER</code>
+            . Set{" "}
+            <code className="text-foreground">GOOGLE_GEMINI_API_KEY</code> or{" "}
+            <code className="text-foreground">XAI_API_KEY</code>.
+          </div>
+        ) : null}
+
+        <div
+          ref={transcriptRef}
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
+        >
+          {localMessages.length === 0 && !busy ? (
+            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-3 px-6 text-center">
+              <p className="font-heading text-3xl leading-tight text-ink">
+                What should we style today?
+              </p>
+              <p className="max-w-md text-sm text-muted-foreground">
+                Ask for outfit ideas, share a photo, search products, or open
+                any module.
+              </p>
+            </div>
+          ) : (
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
+            {localMessages.map((message) => {
+              const attachments = attachmentList(message.attachments);
+              const tools = toolLabels(message.tool_calls);
+              const isUser = message.role === "user";
+              return (
+                <article
+                  key={message.id}
+                  className={cn(
+                    "flex w-full",
+                    isUser ? "justify-end" : "justify-start",
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                      isUser
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-mist text-foreground",
+                    )}
+                  >
+                    {message.content ? (
+                      isUser ? (
+                        <p className="whitespace-pre-wrap text-primary-foreground">
+                          {message.content}
+                        </p>
+                      ) : (
+                        <ChatMarkdown>{message.content}</ChatMarkdown>
+                      )
+                    ) : null}
+                    {attachments.length ? (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {attachments.map((attachment) => (
+                          <span
+                            key={attachment.id}
+                            className={cn(
+                              "rounded-md px-2 py-1 text-xs",
+                              isUser
+                                ? "bg-primary-foreground/15 text-primary-foreground"
+                                : "bg-background text-muted-foreground",
+                            )}
+                          >
+                            Image attached
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                    {tools.length ? (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {tools.map((tool) => (
+                          <span
+                            key={tool}
+                            className="rounded-full bg-background/80 px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted-foreground"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                    {!isUser ? (
+                      <FeedbackButtons
+                        messageId={message.id}
+                        initialRating={feedbackMap.get(message.id) ?? null}
+                      />
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
+
+            {busy && !streamingText ? (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <LoaderCircle className="size-3.5 animate-spin" />
+                {toolStatus.length
+                  ? `${toolStatus.join(" · ")}…`
+                  : "Thinking…"}
+              </p>
+            ) : null}
+
+            {busy && streamingText ? (
+              <article className="flex w-full justify-start">
+                <div className="max-w-[85%] rounded-2xl bg-mist px-4 py-3 text-sm text-foreground">
+                  {toolStatus.length ? (
+                    <p className="mb-2 text-xs text-muted-foreground">
+                      {toolStatus.join(" · ")}…
+                    </p>
+                  ) : null}
+                  <ChatMarkdown>{streamingText}</ChatMarkdown>
+                </div>
+              </article>
+            ) : null}
+            <div ref={bottomRef} className="h-px w-full shrink-0" />
+          </div>
+          )}
+        </div>
+
+        <footer className="shrink-0 border-t border-border bg-background/95 px-3 py-3 backdrop-blur md:px-4">
+          <div className="mx-auto w-full max-w-3xl">
+            {pendingFiles.length ? (
+              <div className="mb-2 flex flex-wrap gap-2">
+                {pendingFiles.map((file) => (
+                  <div
+                    key={file.id}
+                    className="relative h-14 w-14 overflow-hidden rounded-lg ring-1 ring-border"
+                  >
+                    <Image
+                      src={file.previewUrl}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      unoptimized
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-0.5 top-0.5 rounded-full bg-ink/80 p-0.5 text-primary-foreground"
+                      onClick={() =>
+                        setPendingFiles((prev) =>
+                          prev.filter((item) => item.id !== file.id),
+                        )
+                      }
+                      aria-label="Remove attachment"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            {error ? (
+              <div
+                role="alert"
+                className="mb-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              >
+                {error}
+              </div>
+            ) : null}
+            <div className="flex items-end gap-2 rounded-2xl border border-border bg-card px-2 py-2 shadow-sm">
+              <label
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "icon" }),
+                  "cursor-pointer",
+                )}
+              >
+                <ImagePlus />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (!file) return;
+                    startTransition(async () => {
+                      try {
+                        const uploaded = await uploadFile(file);
+                        setPendingFiles((prev) =>
+                          [...prev, uploaded].slice(-4),
+                        );
+                      } catch (err) {
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : "Upload failed.",
+                        );
+                      }
+                    });
+                  }}
+                />
+              </label>
+              <textarea
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    void onSend();
+                  }
+                }}
+                rows={1}
+                placeholder="Message Dailoom…"
+                className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                disabled={busy}
+              />
+              <button
+                type="button"
+                disabled={busy || (!input.trim() && !pendingFiles.length)}
+                onClick={() => void onSend()}
+                className={cn(buttonVariants({ size: "icon" }))}
+                aria-label="Send"
+              >
+                {busy ? (
+                  <LoaderCircle className="animate-spin" />
+                ) : (
+                  <SendHorizontal />
+                )}
+              </button>
+            </div>
+          </div>
+        </footer>
+      </section>
+    </div>
+  );
+}

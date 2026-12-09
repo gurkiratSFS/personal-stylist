@@ -148,9 +148,9 @@ export default function LandingPage() {
                 Modules you can use after signup
               </h2>
               <p className="mt-3 text-muted-foreground">
-                Analyzer, wardrobe try-on, color, grooming, daily practice, and
-                Discover and Shopping are live. Chat stays labeled Coming next —
-                no fake catalogs.
+                Analyzer, wardrobe try-on, color, grooming, daily practice,
+                Discover, Shopping, and the AI Assistant are live — with honest
+                empty states when provider keys are missing.
               </p>
             </div>
             <Link
@@ -225,8 +225,8 @@ export default function LandingPage() {
             </h2>
             <p className="mt-3 text-muted-foreground">
               Outfit reports, wardrobe try-on, color, grooming, Discover, daily
-              practice, Shopping, and profile sit together today. Chat stays
-              clearly labeled Coming next.
+              practice, Shopping, Assistant, and profile sit together today —
+              one Style DNA across the product.
             </p>
           </div>
           {LIVE_FEATURES.slice(0, 4).map((feature, index) => (
@@ -316,9 +316,9 @@ export default function LandingPage() {
               barber cards are real product surfaces — not wireframe placeholders.
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Home answers what to do next with a checklist and daily pulse.</li>
+              <li>Home opens into a full-width AI Assistant with saved chats.</li>
               <li>Try-on previews follow saved looks onto the calendar.</li>
-              <li>Chat stays labeled Coming next — Discover and Shopping are live.</li>
+              <li>Discover and Shopping stay honest when keys are missing.</li>
             </ul>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -378,7 +378,7 @@ export default function LandingPage() {
 
       <FaqSection
         title="Common questions"
-        description="What DAILOOM is, how scoring works, and what stays Coming next."
+        description="What DAILOOM is, how scoring works, and how live modules stay honest."
         items={MARKETING_FAQS}
       />
 

@@ -63,7 +63,7 @@ export function SidebarNav({
         );
       })}
 
-      {!horizontal ? (
+      {!horizontal && UPCOMING_NAV_ITEMS.length > 0 ? (
         <div className={cn("mt-3 pt-3", !collapsed && "border-t border-border")}>
           {!collapsed ? (
             <p className="mb-2 px-3 text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">

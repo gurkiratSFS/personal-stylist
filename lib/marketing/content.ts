@@ -66,10 +66,10 @@ export const FEATURES = [
   {
     title: "AI Personal Assistant",
     description:
-      "Ask questions and take actions — analyze an outfit, update preferences, or open the right module.",
+      "Ask questions and take actions — analyze an outfit, update preferences, search products, or open the right module.",
     href: "/features#assistant",
     image: "/images/preview-outfit-ui.jpg",
-    status: "coming" as const,
+    status: "live" as const,
   },
 ] as const;
 
@@ -110,8 +110,8 @@ export const LANDING_PILLARS = [
     body: "Analyze, wardrobe, color, grooming, and daily practice share Style DNA so advice stays coherent across looks, pieces, and plans.",
   },
   {
-    title: "Honest roadmap",
-    body: "Chat stays labeled Coming next until it ships. Shopping and Discover only show sourced products and trends.",
+    title: "Honest sources",
+    body: "Discover and Shopping only show sourced trends and products. The Assistant uses allowlisted tools — never invented catalogs.",
   },
 ] as const;
 
@@ -151,6 +151,11 @@ export const LANDING_LIVE_NOW = [
     body: "Amazon search with affiliate labels, wishlists, and opt-in email picks — Flipkart/Myntra unavailable until keyed.",
     href: "/signup",
   },
+  {
+    title: "AI Assistant",
+    body: "Full-width chat on Home — saved threads, image share, streaming answers, and real app actions through allowlisted tools.",
+    href: "/signup",
+  },
 ] as const;
 
 export const PRACTICE_BOARD_EXAMPLES = [
@@ -175,7 +180,9 @@ export const LANDING_PROMISES = [
 ] as const;
 
 export const LIVE_FEATURES = FEATURES.filter((f) => f.status === "live");
-export const COMING_FEATURES = FEATURES.filter((f) => f.status === "coming");
+export const COMING_FEATURES = FEATURES.filter(
+  (f) => (f.status as "live" | "coming") === "coming",
+);
 
 export const AUDIENCES = [
   {
@@ -220,7 +227,7 @@ export const MARKETING_FAQS = [
   {
     question: "What’s live vs coming next?",
     answer:
-      "Analyzer, wardrobe try-on, color, grooming, daily practice, Discover, and Style DNA are live. Smart shopping and the chat assistant stay labeled Coming next until real sources and keys are ready — no fake catalogs.",
+      "Analyzer, wardrobe try-on, color, grooming, daily practice, Discover, Shopping, Style DNA, and the AI Assistant are live. Shopping and Discover stay honest when provider keys are missing — no fake catalogs.",
   },
   {
     question: "Do I need a full wardrobe to begin?",
@@ -264,6 +271,16 @@ export const FEATURE_BENEFITS: Record<string, readonly string[]> = {
     "YouTube and Pinterest sources — never invented filler",
     "Freshness and saves when keys are configured",
     "Honest empty states when a provider is offline",
+  ],
+  "Smart Shopping": [
+    "Amazon search with clear affiliate labels",
+    "Wishlists and opt-in email recommendations",
+    "Flipkart/Myntra lanes stay unavailable until keyed",
+  ],
+  "AI Personal Assistant": [
+    "Full-width chat on Home with saved threads",
+    "Share images and stream tool-backed answers",
+    "Allowlisted app actions — never raw SQL",
   ],
 };
 
@@ -313,7 +330,7 @@ export const ABOUT_PRINCIPLES = [
   },
   {
     title: "Honesty over fake inventory",
-    body: "Trends come from live sources. Shopping and chat stay Coming next until real catalogs and keys exist.",
+    body: "Trends and products come from live sources. Missing keys show empty states — never invented inventory.",
   },
   {
     title: "Privacy by default",
@@ -330,7 +347,7 @@ export const PAGE_SEO = {
   features: {
     title: "Features",
     description:
-      "Explore DAILOOM live modules: AI outfit analyzer, wardrobe try-on, color analysis, grooming studio, daily practice, trend discovery, and Style DNA — plus an honest Coming next roadmap.",
+      "Explore DAILOOM live modules: AI outfit analyzer, wardrobe try-on, color analysis, grooming studio, daily practice, trend discovery, shopping, Style DNA, and the AI Assistant.",
   },
   howItWorks: {
     title: "How it works",

@@ -14,11 +14,8 @@ describe("moduleStatus", () => {
     expect(moduleStatus("/habits")).toBe("open");
     expect(moduleStatus("/discover")).toBe("open");
     expect(moduleStatus("/shopping")).toBe("open");
+    expect(moduleStatus("/assistant")).toBe("open");
     expect(moduleStatus("/profile")).toBe("open");
-  });
-
-  it("marks unfinished destinations as pending", () => {
-    expect(moduleStatus("/assistant")).toBe("pending");
   });
 
   it("marks an unknown path as unknown", () => {
@@ -27,7 +24,7 @@ describe("moduleStatus", () => {
 });
 
 describe("nav groups", () => {
-  it("keeps shipped modules in primary chrome including Shopping", () => {
+  it("keeps shipped modules in primary chrome including Assistant", () => {
     expect(PRIMARY_NAV_ITEMS.map((item) => item.href)).toEqual([
       "/home",
       "/analyze",
@@ -37,15 +34,13 @@ describe("nav groups", () => {
       "/habits",
       "/discover",
       "/shopping",
+      "/assistant",
       "/profile",
     ]);
     expect(PRIMARY_NAV_ITEMS.every((item) => item.available)).toBe(true);
   });
 
-  it("parks remaining roadmap phases under Coming next", () => {
-    expect(UPCOMING_NAV_ITEMS.map((item) => [item.href, item.phase])).toEqual([
-      ["/assistant", 10],
-    ]);
-    expect(UPCOMING_NAV_ITEMS.every((item) => !item.available)).toBe(true);
+  it("has an empty Coming next list after Phase 10", () => {
+    expect(UPCOMING_NAV_ITEMS).toEqual([]);
   });
 });

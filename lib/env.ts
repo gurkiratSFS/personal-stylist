@@ -12,9 +12,11 @@ export const serverEnvSchema = publicEnvSchema.extend({
   VISION_PROVIDER: visionProviderSchema.optional(),
   XAI_API_KEY: z.string().min(1).optional(),
   XAI_MODEL: z.string().min(1).optional(),
+  XAI_CHAT_MODEL: z.string().min(1).optional(),
   XAI_IMAGE_MODEL: z.string().min(1).optional(),
   GOOGLE_GEMINI_API_KEY: z.string().min(1).optional(),
   GEMINI_MODEL: z.string().min(1).optional(),
+  GEMINI_CHAT_MODEL: z.string().min(1).optional(),
   GEMINI_IMAGE_MODEL: z.string().min(1).optional(),
   INTERNAL_RUNNER_TOKEN: z.string().min(16).optional(),
   APP_URL: z.string().url().optional(),
@@ -58,9 +60,11 @@ function liveServerEnv(): Record<string, string | undefined> {
     VISION_PROVIDER: process.env.VISION_PROVIDER || undefined,
     XAI_API_KEY: process.env.XAI_API_KEY || undefined,
     XAI_MODEL: process.env.XAI_MODEL || undefined,
+    XAI_CHAT_MODEL: process.env.XAI_CHAT_MODEL || undefined,
     XAI_IMAGE_MODEL: process.env.XAI_IMAGE_MODEL || undefined,
     GOOGLE_GEMINI_API_KEY: process.env.GOOGLE_GEMINI_API_KEY || undefined,
     GEMINI_MODEL: process.env.GEMINI_MODEL || undefined,
+    GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL || undefined,
     GEMINI_IMAGE_MODEL: process.env.GEMINI_IMAGE_MODEL || undefined,
     INTERNAL_RUNNER_TOKEN: process.env.INTERNAL_RUNNER_TOKEN || undefined,
     APP_URL: process.env.APP_URL || undefined,
@@ -110,9 +114,11 @@ export function readServerEnv(source?: Record<string, string | undefined>) {
         VISION_PROVIDER: source.VISION_PROVIDER || undefined,
         XAI_API_KEY: source.XAI_API_KEY || undefined,
         XAI_MODEL: source.XAI_MODEL || undefined,
+        XAI_CHAT_MODEL: source.XAI_CHAT_MODEL || undefined,
         XAI_IMAGE_MODEL: source.XAI_IMAGE_MODEL || undefined,
         GOOGLE_GEMINI_API_KEY: source.GOOGLE_GEMINI_API_KEY || undefined,
         GEMINI_MODEL: source.GEMINI_MODEL || undefined,
+        GEMINI_CHAT_MODEL: source.GEMINI_CHAT_MODEL || undefined,
         GEMINI_IMAGE_MODEL: source.GEMINI_IMAGE_MODEL || undefined,
         INTERNAL_RUNNER_TOKEN: source.INTERNAL_RUNNER_TOKEN || undefined,
         APP_URL: source.APP_URL || undefined,
@@ -172,6 +178,19 @@ export function getXaiImageModel(
   return source.XAI_IMAGE_MODEL?.trim() || "grok-imagine-image-2.0";
 }
 
+export function getXaiChatModel(
+  source: Record<string, string | undefined> = process.env,
+) {
+  return source.XAI_CHAT_MODEL?.trim() || "grok-4-1-fast-reasoning";
+}
+
+/** Chat follows the same provider switch as vision (`VISION_PROVIDER`). */
+export function getChatProvider(
+  source: Record<string, string | undefined> = process.env,
+): VisionProvider {
+  return getVisionProvider(source);
+}
+
 export function getGeminiApiKey(
   source: Record<string, string | undefined> = process.env,
 ) {
@@ -183,6 +202,24 @@ export function getGeminiModel(
   source: Record<string, string | undefined> = process.env,
 ) {
   return source.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
+}
+
+export function getGeminiChatModel(
+  source: Record<string, string | undefined> = process.env,
+) {
+  return (
+    source.GEMINI_CHAT_MODEL?.trim() ||
+    source.GEMINI_MODEL?.trim() ||
+    "gemini-3.5-flash"
+  );
+}
+
+export function isChatConfigured(
+  source: Record<string, string | undefined> = process.env,
+) {
+  return getChatProvider(source) === "gemini"
+    ? Boolean(getGeminiApiKey(source))
+    : Boolean(getXaiApiKey(source));
 }
 
 export function getGeminiImageModel(

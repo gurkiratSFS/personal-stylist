@@ -88,16 +88,16 @@ Cron HTTP (Supabase → app):
 
 | Route | Module | Status |
 | --- | --- | --- |
-| `/home` | Home hub + Daily Pulse + first-week ladder | Live |
+| `/home` | Assistant (max-height) + Pulse/ladder/strips below | Live |
 | `/analyze` | Outfit analyzer | Live |
 | `/wardrobe` | Digital wardrobe | Live |
 | `/color` | Color analysis | Live |
 | `/grooming` | Grooming studio | Live |
-| `/habits` | Daily practice | Live |
+| `/habits` | Daily practice (+ Daily Pulse) | Live |
 | `/discover` | Trends | Live |
+| `/shopping` | Amazon shopping + wishlist | Live |
+| `/assistant` | Same Assistant workspace as Home | Live |
 | `/profile` | Account, Style DNA, appearance, photos | Live |
-| `/shopping` | Stage page | Waiting (phase 9) |
-| `/assistant` | Stage page | Waiting (phase 10) |
 
 ---
 
@@ -273,21 +273,20 @@ Typical storage buckets: `outfit-images`, `wardrobe-images`, user photo vault (s
 
 ## 10. Product rules (do not violate)
 
-1. **Honesty:** No fake analyses, trends, or product catalogs. Missing keys → setup/empty states. Shopping/Assistant stay stage pages until real.  
+1. **Honesty:** No fake analyses, trends, or product catalogs. Missing keys → setup/empty states.  
 2. **Styling scores ≠ worth scores:** Never judge attractiveness, identity, or medical conditions.  
-3. **Phase discipline:** Prefer finishing connections over starting Shopping/Assistant early.  
-4. **Privacy:** Consent before AI; private storage; deletable photos.  
+3. **Phase discipline:** Prefer finishing connections before inventing new surfaces.  
+4. **Privacy:** Consent before AI on photo modules; private storage; deletable photos.  
 5. **Validate AI output** with Zod before show/store.  
-6. **Assistant (future):** allowlisted tools only — no raw SQL.
+6. **Assistant:** allowlisted tools only — no raw SQL.
 
 ---
 
 ## 11. Not built yet
 
-- Phase 9 Shopping (marketplaces, wishlist, affiliates).  
-- Phase 10 AI Assistant (tool-calling control plane).  
 - Full garment-split from outfit photo into multiple wardrobe items (current handoff = one look image → one wardrobe item + categorize).  
-- Deep Discover “AI recreate look” (query banner only).
+- Deep Discover “AI recreate look” (query banner only).  
+- Image consent UI on Assistant attachments (deferred by product decision).
 
 ---
 

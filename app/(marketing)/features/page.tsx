@@ -29,11 +29,6 @@ export default function FeaturesPage() {
   return (
     <div>
       <JsonLd data={faqPageJsonLd(MARKETING_FAQS)} />
-      <PageHero
-        eyebrow="Features"
-        title="Live modules today. Honest stages for what’s next."
-        description="Analyzer, wardrobe try-on, color, grooming, daily practice, Discover, Shopping, and Style DNA share one profile. Chat stays clearly labeled until it ships."
-      />
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-16 sm:px-6">
         <section className="space-y-4">
           <p className="text-xs tracking-[0.2em] text-accent uppercase">
@@ -91,36 +86,38 @@ export default function FeaturesPage() {
           );
         })}
 
-        <section className="space-y-6 border-t border-border pt-12">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
-              Coming next
-            </p>
-            <h2 className="font-display text-3xl tracking-tight">
-              Labeled until the sources are real
-            </h2>
-            <p className="text-muted-foreground">
-              These stay staged so the live product never pretends to have feeds
-              or catalogs that do not exist yet.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {COMING_FEATURES.map((feature) => (
-              <div
-                key={feature.title}
-                id={feature.href.split("#")[1]}
-                className="rounded-2xl border border-dashed border-border bg-card/70 p-5"
-              >
-                <h3 className="font-display text-xl tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {COMING_FEATURES.length > 0 ? (
+          <section className="space-y-6 border-t border-border pt-12">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
+                Coming next
+              </p>
+              <h2 className="font-display text-3xl tracking-tight">
+                Labeled until the sources are real
+              </h2>
+              <p className="text-muted-foreground">
+                These stay staged so the live product never pretends to have
+                feeds or catalogs that do not exist yet.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {COMING_FEATURES.map((feature) => (
+                <div
+                  key={feature.title}
+                  id={feature.href.split("#")[1]}
+                  className="rounded-2xl border border-dashed border-border bg-card/70 p-5"
+                >
+                  <h3 className="font-display text-xl tracking-tight">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {feature.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
 
       <AudienceSection
@@ -131,7 +128,7 @@ export default function FeaturesPage() {
 
       <FaqSection
         title="Feature questions, answered plainly"
-        description="What ships today, how scoring works, and what stays labeled Coming next."
+        description="What ships today, how scoring works, and how honesty rules keep catalogs real."
         items={MARKETING_FAQS}
       />
 

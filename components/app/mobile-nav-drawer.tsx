@@ -163,6 +163,7 @@ export function MobileNavDrawer({
                   })}
                 </ul>
 
+                {UPCOMING_NAV_ITEMS.length > 0 ? (
                 <div className="mt-5 border-t border-border pt-4">
                   <p className="mb-2 px-3 text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
                     Coming next
@@ -196,6 +197,7 @@ export function MobileNavDrawer({
                     })}
                   </ul>
                 </div>
+                ) : null}
               </nav>
 
               <div className="space-y-3 border-t border-border p-4">
