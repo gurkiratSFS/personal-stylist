@@ -2,16 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AssistantShowcase } from "@/components/marketing/assistant-showcase";
 import { AudienceSection } from "@/components/marketing/audience-section";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqSection } from "@/components/marketing/faq-section";
+import {
+  FeatureIllustration,
+  type IllustrationKind,
+} from "@/components/marketing/illustrations";
+import { LandingHero } from "@/components/marketing/landing-hero";
 import { PracticeShowcase } from "@/components/marketing/practice-showcase";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { PRODUCT_NAME } from "@/lib/brand";
 import {
   AUDIENCES,
-  COMING_FEATURES,
   HOW_IT_WORKS,
   LANDING_LIVE_NOW,
   LANDING_PILLARS,
@@ -39,6 +44,13 @@ export const metadata = {
   },
 };
 
+const STEP_ART: IllustrationKind[] = [
+  "assistant",
+  "analyzer",
+  "wardrobe",
+  "color",
+];
+
 function PracticeShowcaseFallback() {
   return (
     <section className="border-b border-border bg-mist/50 py-20">
@@ -64,47 +76,8 @@ export default function LandingPage() {
           faqPageJsonLd(MARKETING_FAQS),
         ]}
       />
-      <section className="relative min-h-[88vh] overflow-hidden border-b border-border">
-        <Image
-          src="/images/hero-editorial.jpg"
-          alt="Editorial fashion portrait representing personal style confidence"
-          fill
-          priority
-          className="object-cover object-[center_20%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/75 to-background/25" />
-        <div className="relative mx-auto flex min-h-[88vh] max-w-6xl flex-col justify-end px-4 py-16 sm:px-6 lg:justify-center lg:py-24">
-          <div className="max-w-xl space-y-7">
-            <p className="text-xs tracking-[0.22em] text-accent uppercase">
-              AI style & lifestyle companion
-            </p>
-            <h1 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              {PRODUCT_NAME}
-            </h1>
-            <p className="text-lg text-muted-foreground sm:text-xl">
-              Understand a look, wear what you own better, and lock colors that
-              suit you — one private Style DNA across analyze, closet, and practice.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/signup"
-                className={cn(buttonVariants({ size: "lg" }), "h-12 px-6")}
-              >
-                Start free
-              </Link>
-              <Link
-                href="/how-it-works"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-12 px-6",
-                )}
-              >
-                See how it works
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+
+      <LandingHero />
 
       <section className="border-b border-border bg-mist/60 py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -113,19 +86,19 @@ export default function LandingPage() {
               Why it feels different
             </p>
             <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-              Built for decisions, not vibes alone
+              Chat when you need speed. Modules when you need depth.
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Fashion apps often pile on feeds. {PRODUCT_NAME} leads with the
-              next useful action — what to wear better, what you already own, and
-              which colors actually suit you.
+              Fashion apps pile on feeds. {PRODUCT_NAME} leads with a stylist you
+              can message — then analyzer, wardrobe, and color when you want the
+              full workspace.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {LANDING_PILLARS.map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-border bg-card p-6"
+                className="rounded-2xl border border-border bg-card/80 p-6"
               >
                 <h3 className="font-display text-xl">{item.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -137,6 +110,8 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <AssistantShowcase />
+
       <section className="border-b border-border py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
@@ -145,12 +120,12 @@ export default function LandingPage() {
                 Live today
               </p>
               <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-                Modules you can use after signup
+                Everything after signup
               </h2>
               <p className="mt-3 text-muted-foreground">
-                Analyzer, wardrobe try-on, color, grooming, daily practice,
-                Discover, Shopping, and the AI Assistant are live — with honest
-                empty states when provider keys are missing.
+                Assistant-first Home, plus analyzer, wardrobe, color, grooming,
+                practice, Discover, and Shopping — honest empty states when keys
+                are missing.
               </p>
             </div>
             <Link
@@ -160,7 +135,7 @@ export default function LandingPage() {
               Full feature list
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {LANDING_LIVE_NOW.map((item) => (
               <Link
                 key={item.title}
@@ -179,38 +154,40 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <Suspense fallback={<PracticeShowcaseFallback />}>
-        <PracticeShowcase />
-      </Suspense>
-
-      <section className="border-b border-border py-20">
+      <section className="border-b border-border bg-stone/50 py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-12 max-w-2xl">
             <p className="text-xs tracking-[0.2em] text-accent uppercase">
               How it works
             </p>
             <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-              A product map, not a feature dump
+              Four moves to a clearer wardrobe
             </h2>
-            <p className="mt-3 text-muted-foreground">
-              Four connected moves: report a look, dress from your closet, lock
-              colors, then open grooming when you want the full picture.
-            </p>
           </div>
           <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {HOW_IT_WORKS.map((item) => (
-              <li
-                key={item.step}
-                className="rounded-2xl border border-border bg-card p-6 transition-transform duration-300 hover:-translate-y-1"
-              >
-                <p className="font-display text-3xl text-accent/80">{item.step}</p>
-                <h3 className="mt-4 font-display text-xl">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
+            {HOW_IT_WORKS.map((item, index) => (
+              <li key={item.step} className="space-y-4">
+                <FeatureIllustration kind={STEP_ART[index] ?? "assistant"} />
+                <div>
+                  <p className="font-display text-2xl text-accent/80">
+                    {item.step}
+                  </p>
+                  <h3 className="mt-2 font-display text-xl">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
+          <div className="mt-10">
+            <Link
+              href="/how-it-works"
+              className={cn(buttonVariants({ variant: "outline" }))}
+            >
+              See the full flow
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -218,15 +195,14 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl space-y-16 px-4 sm:px-6">
           <div className="max-w-2xl">
             <p className="text-xs tracking-[0.2em] text-accent uppercase">
-              Features
+              Features in motion
             </p>
             <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
               Live modules that share one Style DNA
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Outfit reports, wardrobe try-on, color, grooming, Discover, daily
-              practice, Shopping, Assistant, and profile sit together today —
-              one Style DNA across the product.
+              Illustrated below — chat, reports, closet, and color working as one
+              product instead of a pile of disconnected tools.
             </p>
           </div>
           {LIVE_FEATURES.slice(0, 4).map((feature, index) => (
@@ -252,101 +228,45 @@ export default function LandingPage() {
                   Learn more
                 </Link>
               </div>
-              <div className="surface-panel overflow-hidden rounded-[1.4rem]">
-                <Image
-                  src={feature.image}
-                  alt={`${feature.title} visual`}
-                  width={960}
-                  height={720}
-                  className="h-72 w-full object-cover sm:h-80"
-                />
-              </div>
+              <FeatureIllustration
+                title={feature.title}
+                image={feature.image}
+              />
             </div>
           ))}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {LIVE_FEATURES.slice(4).map((feature) => (
               <Link
                 key={feature.title}
                 href={feature.href}
-                className="group rounded-2xl border border-border bg-card p-5 transition-colors hover:border-accent/40"
+                className="group space-y-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-accent/40"
               >
-                <p className="text-[10px] tracking-[0.14em] text-accent uppercase">
-                  Live
-                </p>
-                <h3 className="mt-2 font-display text-lg group-hover:text-accent">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {feature.description}
-                </p>
-              </Link>
-            ))}
-            {COMING_FEATURES.map((feature) => (
-              <Link
-                key={feature.title}
-                href={feature.href}
-                className="group rounded-2xl border border-dashed border-border bg-card/70 p-5 transition-colors hover:border-accent/40"
-              >
-                <p className="text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-                  Coming next
-                </p>
-                <h3 className="mt-2 font-display text-lg group-hover:text-accent">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {feature.description}
-                </p>
+                <FeatureIllustration
+                  title={feature.title}
+                  image={feature.image}
+                  className="min-h-[16rem]"
+                />
+                <div className="px-1 pb-1">
+                  <h3 className="font-display text-lg group-hover:text-accent">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {feature.description}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="border-b border-border bg-stone/70 py-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
-          <div className="space-y-4">
-            <p className="text-xs tracking-[0.2em] text-accent uppercase">
-              Product preview
-            </p>
-            <h2 className="font-display text-3xl tracking-tight sm:text-4xl">
-              Designed like a fashion platform. Built like a personal tool.
-            </h2>
-            <p className="text-muted-foreground">
-              Outfit reports, wardrobe try-on, color corrections, and grooming
-              barber cards are real product surfaces — not wireframe placeholders.
-            </p>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Home opens into a full-width AI Assistant with saved chats.</li>
-              <li>Try-on previews follow saved looks onto the calendar.</li>
-              <li>Discover and Shopping stay honest when keys are missing.</li>
-            </ul>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="surface-panel overflow-hidden rounded-2xl">
-              <Image
-                src="/images/preview-outfit-ui.jpg"
-                alt="Preview of the outfit analysis interface"
-                width={800}
-                height={600}
-                className="h-56 w-full object-cover"
-              />
-            </div>
-            <div className="surface-panel overflow-hidden rounded-2xl">
-              <Image
-                src="/images/preview-wardrobe-ui.jpg"
-                alt="Preview of the digital wardrobe interface"
-                width={800}
-                height={600}
-                className="h-56 w-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <Suspense fallback={<PracticeShowcaseFallback />}>
+        <PracticeShowcase />
+      </Suspense>
 
       <AudienceSection
         title="Made for real dressing decisions"
-        description="DAILOOM fits people who want clearer next steps — not another endless fashion feed."
+        description="DAILOOM fits people who want clearer next steps — starting with a message, not another endless fashion feed."
         items={AUDIENCES}
       />
 
@@ -378,7 +298,7 @@ export default function LandingPage() {
 
       <FaqSection
         title="Common questions"
-        description="What DAILOOM is, how scoring works, and how live modules stay honest."
+        description="What DAILOOM is, what the AI chatbot can do, and how live modules stay honest."
         items={MARKETING_FAQS}
       />
 
@@ -395,9 +315,9 @@ export default function LandingPage() {
             Style is a practice. {PRODUCT_NAME} keeps you consistent.
           </h2>
           <p className="mt-4 max-w-lg text-white/75">
-            Analyze what you wore, file the pieces into your wardrobe, lock your
-            colors, and keep a daily practice pulse — shopping and chat join when
-            their sources are ready.
+            Ask your AI stylist, analyze what you wore, file pieces into your
+            wardrobe, lock your colors, and keep a daily practice pulse —
+            shopping joins when sources are ready.
           </p>
           <Link
             href="/signup"
@@ -413,11 +333,11 @@ export default function LandingPage() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <CtaBand
-          title="Create your personal style profile"
-          description="Start with an account. Style essentials and DNA follow as you explore — photos and appearance stay optional."
+          title="Message your stylist today"
+          description="Create a free account — Home opens into chat, with the rest of your Style DNA one ask away."
           primaryLabel="Get started"
-          secondaryHref="/login"
-          secondaryLabel="Sign in"
+          secondaryHref="/ai-stylist"
+          secondaryLabel="Explore AI stylist"
         />
       </div>
     </div>

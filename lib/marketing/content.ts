@@ -1,5 +1,13 @@
 export const FEATURES = [
   {
+    title: "AI Personal Assistant",
+    description:
+      "Your stylist in chat on Home — ask what to wear, share a photo, stream answers, keep saved threads, and trigger real app actions through allowlisted tools.",
+    href: "/ai-stylist",
+    image: "/images/preview-outfit-ui.jpg",
+    status: "live" as const,
+  },
+  {
     title: "AI Outfit Analyzer",
     description:
       "Upload a look and receive structured feedback on color, fit, footwear, and accessories — with clear next steps and scores that describe styling, never attractiveness. Compare two looks when you want a sharper call.",
@@ -63,98 +71,90 @@ export const FEATURES = [
     image: "/images/lifestyle-mood.jpg",
     status: "live" as const,
   },
-  {
-    title: "AI Personal Assistant",
-    description:
-      "Ask questions and take actions — analyze an outfit, update preferences, search products, or open the right module.",
-    href: "/features#assistant",
-    image: "/images/preview-outfit-ui.jpg",
-    status: "live" as const,
-  },
 ] as const;
 
 export const HOW_IT_WORKS = [
   {
     step: "01",
+    title: "Ask your AI stylist",
+    description:
+      "Open Home and chat — what to wear, share a photo, or jump straight into a module with one message.",
+  },
+  {
+    step: "02",
     title: "Upload a look",
     description:
       "Get a validated styling report — strengths, improvements, and scores that name real outfit dimensions.",
   },
   {
-    step: "02",
-    title: "Save pieces, build & plan",
-    description:
-      "Catalog your closet, combine pieces, try looks on a mannequin matched to you, and schedule the week.",
-  },
-  {
     step: "03",
-    title: "Lock your colors",
+    title: "Build from your closet",
     description:
-      "A face photo unlocks undertone and a wearable palette that improves outfit and wardrobe advice.",
+      "Catalog pieces, try combinations on a mannequin matched to you, and plan the week.",
   },
   {
     step: "04",
-    title: "Grooming + daily practice",
+    title: "Lock color & practice",
     description:
-      "Barber-ready suggestions and care routines, then one Home focus that credits real wardrobe, color, and grooming actions.",
+      "Undertone and palette improve every recommendation — then daily practice credits real actions.",
   },
 ] as const;
 
 export const LANDING_PILLARS = [
   {
+    title: "Chat-first styling",
+    body: "Home opens into an AI assistant that knows your closet — ask freely, share photos, and get streaming answers that can act in the app.",
+  },
+  {
     title: "Actionable feedback",
     body: "Every score names a styling dimension — color, fit, occasion, footwear, balance — with concrete alternatives you can try today.",
   },
   {
-    title: "One connected closet",
-    body: "Analyze, wardrobe, color, grooming, and daily practice share Style DNA so advice stays coherent across looks, pieces, and plans.",
-  },
-  {
-    title: "Honest sources",
-    body: "Discover and Shopping only show sourced trends and products. The Assistant uses allowlisted tools — never invented catalogs.",
+    title: "One connected Style DNA",
+    body: "Chat, analyzer, wardrobe, color, grooming, and practice share the same profile so advice stays coherent — never a pile of disconnected tools.",
   },
 ] as const;
 
 export const LANDING_LIVE_NOW = [
   {
+    title: "AI Assistant",
+    body: "Full-width chat on Home — saved threads, image share, streaming answers, and real app actions.",
+    href: "/ai-stylist",
+  },
+  {
     title: "Outfit Analyzer",
     body: "Validated AI reports plus side-by-side compare for two looks or uploads.",
-    href: "/signup",
+    href: "/features#outfit-analyzer",
   },
   {
     title: "Wardrobe + try-on",
     body: "Pieces, combinations, mannequin try-on in your tone, and a week calendar.",
-    href: "/signup",
+    href: "/features#wardrobe",
   },
   {
     title: "Color Analysis",
     body: "Undertone, palette, occasion ideas, and corrections you control.",
-    href: "/signup",
+    href: "/features#color",
   },
   {
     title: "Grooming Studio",
     body: "Barber cards, simulation previews, and care routines — live today.",
-    href: "/signup",
+    href: "/features#grooming",
   },
   {
     title: "Daily Practice",
-    body: "One Home focus that ties challenges to real module actions — opt-in rhythm, not busywork.",
-    href: "/signup",
+    body: "One Home focus that ties challenges to real module actions.",
+    href: "/features#habits",
   },
   {
     title: "Trend Discovery",
-    body: "YouTube and Pinterest feeds with freshness, saves, and honest empty states when keys are missing.",
-    href: "/signup",
+    body: "YouTube and Pinterest feeds with honest empty states when keys are missing.",
+    href: "/features#trends",
   },
   {
     title: "Smart Shopping",
-    body: "Amazon search with affiliate labels, wishlists, and opt-in email picks — Flipkart/Myntra unavailable until keyed.",
-    href: "/signup",
-  },
-  {
-    title: "AI Assistant",
-    body: "Full-width chat on Home — saved threads, image share, streaming answers, and real app actions through allowlisted tools.",
-    href: "/signup",
+    body: "Amazon search with affiliate labels — other lanes stay unavailable until keyed.",
+    href: "/features#shopping",
   },
 ] as const;
 
@@ -207,12 +207,17 @@ export const MARKETING_FAQS = [
   {
     question: "What is DAILOOM?",
     answer:
-      "DAILOOM is an AI personal style companion for outfits, digital wardrobe with try-on, color analysis, grooming studio, trend discovery, and a daily practice pulse — all sharing one private Style DNA.",
+      "DAILOOM is an AI personal style companion with a chat-first Home assistant, outfit analyzer, digital wardrobe with try-on, color analysis, grooming studio, trend discovery, shopping, and daily practice — all sharing one private Style DNA.",
   },
   {
     question: "Is it free to start?",
     answer:
-      "Yes. Create an account, complete the essentials that matter to you, and use the live modules. Photos and optional appearance fields stay under your control.",
+      "Yes. Create an account and open chat on Home immediately. Photos and optional appearance fields stay under your control.",
+  },
+  {
+    question: "What can the AI chatbot do?",
+    answer:
+      "Ask styling questions, share outfit photos, get streaming answers, keep saved threads, search products when shopping is configured, and open modules through allowlisted tools — never invented catalogs.",
   },
   {
     question: "How do outfit scores work?",
@@ -225,14 +230,9 @@ export const MARKETING_FAQS = [
       "Uploads live in a private bucket with signed URLs. We ask for consent before AI processing, and deleting an item removes the associated file.",
   },
   {
-    question: "What’s live vs coming next?",
+    question: "What’s live today?",
     answer:
-      "Analyzer, wardrobe try-on, color, grooming, daily practice, Discover, Shopping, Style DNA, and the AI Assistant are live. Shopping and Discover stay honest when provider keys are missing — no fake catalogs.",
-  },
-  {
-    question: "Do I need a full wardrobe to begin?",
-    answer:
-      "No. Start with one outfit upload or a face photo for color. Add pieces over time; recommendations improve as your closet and DNA fill in.",
+      "AI Assistant, analyzer, wardrobe try-on, color, grooming, daily practice, Discover, Shopping, and Style DNA are live. Shopping and Discover stay honest when provider keys are missing.",
   },
 ] as const;
 
@@ -280,13 +280,21 @@ export const FEATURE_BENEFITS: Record<string, readonly string[]> = {
   "AI Personal Assistant": [
     "Full-width chat on Home with saved threads",
     "Share images and stream tool-backed answers",
-    "Allowlisted app actions — never raw SQL",
+    "Allowlisted app actions wired to your Style DNA",
   ],
 };
 
 export const HOW_IT_WORKS_DETAIL = [
   {
     step: "01",
+    title: "Ask your AI stylist",
+    description:
+      "Home opens into chat. Ask what to wear, share a photo, or request a module — streaming answers with real tools behind them.",
+    outcome:
+      "A conversation that can act: open analyzer, pull wardrobe pieces, or search products when sources are live.",
+  },
+  {
+    step: "02",
     title: "Upload a look",
     description:
       "Get a validated styling report — strengths, improvements, and scores that name real outfit dimensions.",
@@ -294,7 +302,7 @@ export const HOW_IT_WORKS_DETAIL = [
       "Leave with a clear “wear this / change that” list, not a vague vibe check.",
   },
   {
-    step: "02",
+    step: "03",
     title: "Save pieces, build & plan",
     description:
       "Catalog your closet, combine pieces, try looks on a mannequin matched to you, and schedule the week.",
@@ -302,20 +310,12 @@ export const HOW_IT_WORKS_DETAIL = [
       "Stop guessing from memory — see combinations before they leave the hanger.",
   },
   {
-    step: "03",
-    title: "Lock your colors",
-    description:
-      "A face photo unlocks undertone and a wearable palette that improves outfit and wardrobe advice.",
-    outcome:
-      "Palette corrections stick, so later recommendations stay coherent.",
-  },
-  {
     step: "04",
-    title: "Grooming + daily practice",
+    title: "Lock color, groom & practice",
     description:
-      "Barber-ready suggestions and care routines, then one Home focus that credits real wardrobe, color, and grooming actions.",
+      "Undertone and palette improve every recommendation; grooming and daily practice keep the loop going.",
     outcome:
-      "Style becomes a habit loop: analyze → wear → refine → repeat.",
+      "Style becomes a habit: ask → refine → wear → repeat — with one Style DNA underneath.",
   },
 ] as const;
 
@@ -342,22 +342,27 @@ export const PAGE_SEO = {
   home: {
     title: "AI Personal Stylist",
     description:
-      "DAILOOM helps you analyze outfits, build a digital wardrobe with try-on, lock your colors, and practice style daily — one private Style DNA across live modules.",
+      "DAILOOM is a chat-first AI stylist — ask what to wear, analyze outfits, build a wardrobe with try-on, lock your colors, and practice daily on one Style DNA.",
   },
   features: {
     title: "Features",
     description:
-      "Explore DAILOOM live modules: AI outfit analyzer, wardrobe try-on, color analysis, grooming studio, daily practice, trend discovery, shopping, Style DNA, and the AI Assistant.",
+      "Explore DAILOOM: AI personal assistant, outfit analyzer, wardrobe try-on, color analysis, grooming, daily practice, trends, shopping, and Style DNA.",
   },
   howItWorks: {
     title: "How it works",
     description:
-      "See how DAILOOM takes you from a first photo to planned looks and grooming — upload, wardrobe, color, then daily practice on one Style DNA.",
+      "See how DAILOOM takes you from a chat with your AI stylist to planned looks and grooming — ask, upload, wardrobe, then color and practice on one Style DNA.",
+  },
+  aiStylist: {
+    title: "AI Stylist Chat",
+    description:
+      "Meet DAILOOM’s AI personal assistant — chat-first styling on Home with streaming answers, photo share, saved threads, and allowlisted app actions.",
   },
   about: {
     title: "About",
     description:
-      "Learn why DAILOOM exists: actionable style advice, respectful scores, private photos, and finished product phases instead of half-built placeholders.",
+      "Learn why DAILOOM exists: chat-first styling, actionable advice, respectful scores, private photos, and finished product phases.",
   },
   contact: {
     title: "Contact",

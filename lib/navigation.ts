@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 export const MARKETING_LINKS = [
+  { href: "/ai-stylist", label: "AI Stylist" },
   { href: "/features", label: "Features" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/about", label: "About" },

@@ -11,6 +11,11 @@ import {
   toggleFavoriteCombinationAction,
   type WardrobeActionState,
 } from "@/app/wardrobe/actions";
+import {
+  AppModalBody,
+  AppModalHeader,
+  AppModalShell,
+} from "@/components/ui/app-modal";
 import { Button } from "@/components/ui/button";
 import { labelFor, WARDROBE_OCCASIONS } from "@/lib/wardrobe/options";
 import { cn } from "@/lib/utils";
@@ -244,21 +249,16 @@ export function CombinationList({
         })}
       </ul>
 
-      {selected ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-          <button
-            type="button"
-            className="absolute inset-0 bg-ink/50"
-            aria-label="Close look details"
-            onClick={() => setSelectedId(null)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[1.5rem] border border-border bg-background shadow-xl sm:rounded-[1.5rem]"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+      <AppModalShell
+        open={Boolean(selected)}
+        onClose={() => setSelectedId(null)}
+        labelledBy={titleId}
+        size="md"
+        closeLabel="Close look details"
+      >
+        {selected ? (
+          <>
+            <AppModalHeader>
               <div className="min-w-0">
                 <p className="text-xs tracking-[0.18em] text-accent uppercase">
                   Saved look
@@ -289,9 +289,9 @@ export function CombinationList({
               >
                 <X className="size-4" />
               </Button>
-            </div>
+            </AppModalHeader>
 
-            <div className="space-y-5 overflow-y-auto px-5 py-5">
+            <AppModalBody className="space-y-5">
               {previewFor(selected) ? (
                 <div className="relative mx-auto aspect-[3/4] max-w-xs overflow-hidden rounded-2xl border border-border bg-mist">
                   <Image
@@ -375,10 +375,10 @@ export function CombinationList({
                   Discard
                 </Button>
               </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </AppModalBody>
+          </>
+        ) : null}
+      </AppModalShell>
     </>
   );
 }

@@ -10,6 +10,11 @@ import {
   removeCalendarAction,
   type WardrobeActionState,
 } from "@/app/wardrobe/actions";
+import {
+  AppModalBody,
+  AppModalHeader,
+  AppModalShell,
+} from "@/components/ui/app-modal";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -255,20 +260,15 @@ export function CalendarPanel({
         </div>
       </div>
 
-      {selectedDate ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-          <button
-            type="button"
-            className="absolute inset-0 bg-ink/50"
-            aria-label="Close day details"
-            onClick={() => setSelectedDate(null)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[1.5rem] border border-border bg-background shadow-xl sm:rounded-[1.5rem]"
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+      <AppModalShell
+        open={Boolean(selectedDate)}
+        onClose={() => setSelectedDate(null)}
+        size="md"
+        closeLabel="Close day details"
+      >
+        {selectedDate ? (
+          <>
+            <AppModalHeader>
               <div>
                 <p className="text-xs tracking-[0.18em] text-accent uppercase">
                   Planned looks
@@ -287,9 +287,9 @@ export function CalendarPanel({
               >
                 <X className="size-4" />
               </Button>
-            </div>
+            </AppModalHeader>
 
-            <div className="space-y-5 overflow-y-auto px-5 py-5">
+            <AppModalBody className="space-y-5">
               {selectedEntries.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   Nothing planned for this day yet.
@@ -402,10 +402,10 @@ export function CalendarPanel({
                   {error}
                 </p>
               ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </AppModalBody>
+          </>
+        ) : null}
+      </AppModalShell>
     </div>
   );
 }

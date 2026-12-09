@@ -19,20 +19,21 @@ export default function AboutPage() {
     <div>
       <PageHero
         eyebrow="About"
-        title="Fashion entry. Personalization forever."
-        description={`${PRODUCT_NAME} began as a response to fragmented tools — chatbots that forget you, rating apps that shame, and shopping feeds that ignore your wardrobe.`}
+        title="A stylist you can message — and a closet that remembers."
+        description={`${PRODUCT_NAME} began as a response to fragmented tools — generic chatbots that forget you, rating apps that shame, and shopping feeds that ignore your wardrobe.`}
       />
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-16 text-lg leading-relaxed text-muted-foreground sm:px-6">
         <p>
-          We believe style advice should be actionable, respectful, and grounded
-          in what you already own. Scores describe coordination — never personal
-          worth. Trends come from live sources. Products come from real
-          retailers when that layer ships.
+          We believe style advice should be conversational when you need speed,
+          and deep when you need a report, try-on, or palette. Scores describe
+          coordination — never personal worth. Trends and products come from
+          live sources, or we show an honest empty state.
         </p>
         <p>
-          The long-term vision is a companion that remembers your preferences,
-          helps you practice better habits, and meets you whether you prefer a
-          visual dashboard or conversation.
+          Home opens into an AI assistant wired to your Style DNA. Analyzer,
+          wardrobe, color, grooming, and daily practice sit behind the same
+          profile — so a chat answer and a full module never contradict each
+          other for no reason.
         </p>
         <p>
           We ship in finished phases so every screen you open is intentional —

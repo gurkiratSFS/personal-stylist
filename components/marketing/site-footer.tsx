@@ -16,8 +16,8 @@ export function SiteFooter() {
         <div className="space-y-4">
           <BrandLogo href="/" variant="wordmark" className="text-white" inverse />
           <p className="max-w-sm text-sm text-white/70">
-            An AI companion for outfits, grooming, wardrobe, and the habits that
-            make style feel natural every day.
+            A chat-first AI stylist for outfits, wardrobe, color, grooming, and
+            the habits that make style feel natural every day.
           </p>
         </div>
         <div>

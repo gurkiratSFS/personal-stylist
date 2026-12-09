@@ -112,12 +112,13 @@ export function MobileNavDrawer({
               aria-modal="true"
               aria-labelledby={titleId}
               className={cn(
-                "absolute inset-y-0 right-0 flex h-svh w-[min(20rem,88vw)] flex-col border-l border-border bg-background shadow-xl transition-transform ease-out will-change-transform",
+                "absolute inset-y-0 right-0 flex h-dvh max-h-dvh w-[min(20rem,88vw)] flex-col border-l border-border bg-background shadow-xl transition-transform ease-out will-change-transform",
+                "pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",
                 entered ? "translate-x-0" : "translate-x-full",
               )}
               style={{ transitionDuration: `${CLOSE_MS}ms` }}
             >
-              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
                 <div className="min-w-0">
                   <p id={titleId} className="font-display text-lg tracking-tight">
                     Menu
@@ -138,7 +139,10 @@ export function MobileNavDrawer({
                 </Button>
               </div>
 
-              <nav className="flex-1 overflow-y-auto p-3" aria-label="Application">
+              <nav
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3"
+                aria-label="Application"
+              >
                 <ul className="space-y-1">
                   {PRIMARY_NAV_ITEMS.map((item) => {
                     const active = isActivePath(pathname, item.href);

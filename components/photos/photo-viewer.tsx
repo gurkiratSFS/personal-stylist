@@ -34,12 +34,12 @@ function ViewerCanvas({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-ink/90 text-white"
+      className="fixed inset-0 z-[110] flex flex-col bg-ink/90 text-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
       role="dialog"
       aria-modal="true"
       aria-label={alt}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
         <p className="truncate text-sm">{alt}</p>
         <div className="flex items-center gap-2">
           <Button
@@ -100,7 +100,7 @@ function ViewerCanvas({
           </Button>
         </div>
       </div>
-      <div className="relative flex flex-1 items-center justify-center overflow-auto p-6">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
         <div
           className="relative transition-transform duration-200"
           style={{
@@ -113,7 +113,7 @@ function ViewerCanvas({
             width={1200}
             height={1600}
             unoptimized
-            className="max-h-[75vh] w-auto max-w-[90vw] object-contain"
+            className="max-h-[min(75dvh,100%)] w-auto max-w-[90vw] object-contain"
           />
         </div>
       </div>

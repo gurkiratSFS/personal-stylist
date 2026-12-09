@@ -2,11 +2,16 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { X } from "lucide-react";
 
 import { WardrobeItemEditForm } from "@/components/wardrobe/item-edit-form";
 import { PhotoViewer } from "@/components/photos/photo-viewer";
+import {
+  AppModalBody,
+  AppModalHeader,
+  AppModalShell,
+} from "@/components/ui/app-modal";
 import { Button } from "@/components/ui/button";
 
 type EditableItem = {
@@ -41,39 +46,23 @@ export function WardrobeItemEditDialog({
     router.replace(href, { scroll: false });
   }, [router, categoryFilter]);
 
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") close();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [close]);
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <button
-        type="button"
-        className="absolute inset-0 bg-ink/50"
-        aria-label="Close edit dialog"
-        onClick={close}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[1.5rem] border border-border bg-background shadow-xl sm:rounded-[1.5rem]"
+    <>
+      <AppModalShell
+        open
+        onClose={close}
+        labelledBy={titleId}
+        closeLabel="Close edit dialog"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+        <AppModalHeader>
           <div>
             <p className="text-xs tracking-[0.18em] text-accent uppercase">
               Closet
             </p>
-            <h2 id={titleId} className="mt-1 font-display text-2xl tracking-tight">
+            <h2
+              id={titleId}
+              className="mt-1 font-display text-2xl tracking-tight"
+            >
               {item.name || "Edit piece"}
             </h2>
           </div>
@@ -87,8 +76,8 @@ export function WardrobeItemEditDialog({
           >
             <X className="size-4" />
           </Button>
-        </div>
-        <div className="space-y-5 overflow-y-auto px-5 py-5">
+        </AppModalHeader>
+        <AppModalBody className="space-y-5">
           {item.signedUrl ? (
             <button
               type="button"
@@ -124,8 +113,8 @@ export function WardrobeItemEditDialog({
             visionReady={visionReady}
             onSaved={close}
           />
-        </div>
-      </div>
+        </AppModalBody>
+      </AppModalShell>
       {viewerOpen && item.signedUrl ? (
         <PhotoViewer
           src={item.signedUrl}
@@ -134,6 +123,6 @@ export function WardrobeItemEditDialog({
           onClose={() => setViewerOpen(false)}
         />
       ) : null}
-    </div>
+    </>
   );
 }
