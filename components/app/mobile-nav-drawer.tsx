@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { LogOut, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
-import { signOut } from "@/app/auth/actions";
+import { SignOutButton } from "@/components/app/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { PRIMARY_NAV_ITEMS, UPCOMING_NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -208,12 +208,7 @@ export function MobileNavDrawer({
                 {email ? (
                   <p className="truncate text-xs text-muted-foreground">{email}</p>
                 ) : null}
-                <form action={signOut}>
-                  <Button type="submit" variant="outline" className="w-full gap-2">
-                    <LogOut className="size-4" />
-                    Sign out
-                  </Button>
-                </form>
+                <SignOutButton fullWidth />
               </div>
             </aside>
           </div>,

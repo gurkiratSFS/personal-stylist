@@ -16,6 +16,7 @@ import {
   AppModalShell,
 } from "@/components/ui/app-modal";
 import { Button } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
@@ -316,15 +317,11 @@ export function CalendarPanel({
                               </p>
                             ) : null}
                           </div>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={isPending}
+                          <DeleteIconButton
+                            label="Remove planned look"
+                            pending={isPending}
                             onClick={() => removeEntry(entry.id)}
-                          >
-                            Remove
-                          </Button>
+                          />
                         </div>
                         {combo?.previewUrl ? (
                           <div className="relative mt-3 aspect-[3/4] overflow-hidden rounded-xl bg-mist">

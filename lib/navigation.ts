@@ -14,8 +14,8 @@ import {
 
 export const MARKETING_LINKS = [
   { href: "/ai-stylist", label: "AI Stylist" },
-  { href: "/features", label: "Features" },
   { href: "/how-it-works", label: "How it works" },
+  { href: "/features", label: "Features" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;

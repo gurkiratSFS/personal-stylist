@@ -31,6 +31,14 @@ describe("toUserFacingAnalysisError", () => {
     expect(details.retryable).toBe(true);
   });
 
+  it("maps Gemini free-tier Failed-after retries to friendly copy", () => {
+    const details = toUserFacingAnalysisErrorDetails(
+      "Failed after 3 attempts. Last error: AI_APICallError: You exceeded your current quota, please check your plan and billing details. free_tier_requests model: gemini-3.6-flash",
+    );
+    expect(details.message).toMatch(/usage limit/i);
+    expect(details.message).not.toMatch(/gemini|AI_APICallError|free_tier/i);
+  });
+
   it("maps analysis_timed_out to taking-too-long copy", () => {
     const details = toUserFacingAnalysisErrorDetails("analysis_timed_out");
     expect(details.title).toBe("Taking too long");

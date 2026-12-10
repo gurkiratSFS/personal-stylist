@@ -30,8 +30,7 @@ export default function RootLayout({
     >
       <body className="min-h-full font-body" suppressHydrationWarning>
         {children}
-        <script src="https://ai-chat-widget-api-dpok.onrender.com/widget.js" data-site-id="plHZop-nl1eQ8eDt" async></script>
-      </body>
+        <script src="https://ai-chat-widget-api-dpok.onrender.com/widget.js" data-site-id="XmxUlSNoFOtToQxL" async></script>      </body>
     </html>
   );
 }

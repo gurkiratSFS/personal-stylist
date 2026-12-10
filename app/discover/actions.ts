@@ -8,6 +8,8 @@ import {
   unsaveInspirationSchema,
 } from "@/lib/trends/schemas";
 import {
+  DISCOVER_PAGE_SIZE,
+  listDiscoverFeed,
   saveInspiration,
   unsaveInspiration,
 } from "@/lib/trends/service";
@@ -50,6 +52,46 @@ export async function saveInspirationAction(
     console.error("[discover/save]", error);
     return { error: "Save failed. Try again.", message: null };
   }
+}
+
+export async function loadDiscoverPageAction(input: {
+  category?: string;
+  region?: "for_you" | "global" | "country";
+  q?: string;
+  offset: number;
+}) {
+  const user = await requireUser();
+  const feed = await listDiscoverFeed(user.id, {
+    category: input.category,
+    region: input.region ?? "for_you",
+    q: input.q,
+    offset: input.offset,
+    limit: DISCOVER_PAGE_SIZE,
+  });
+  return {
+    items: feed.items.map((item) => ({
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      provider: item.provider,
+      region: item.region,
+      source_url: item.source_url,
+      published_at: item.published_at,
+      freshness: item.freshness,
+      saved: item.saved,
+      media: item.media.map((m) => ({
+        media_url: m.media_url,
+        media_type: m.media_type,
+      })),
+      videos: item.videos.map((v) => ({
+        platform: v.platform,
+        thumbnail_url: v.thumbnail_url,
+        embed_url: v.embed_url,
+      })),
+    })),
+    hasMore: feed.hasMore,
+    nextOffset: feed.offset + feed.items.length,
+  };
 }
 
 export async function unsaveInspirationAction(

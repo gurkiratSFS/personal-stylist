@@ -206,7 +206,7 @@ export function CompareView({
         <div className="grid gap-4 sm:grid-cols-2">
           <button
             type="button"
-            className="relative h-56 overflow-hidden rounded-[1.3rem] border border-border bg-mist text-left"
+            className="relative aspect-[3/4] overflow-hidden rounded-[1.3rem] border border-border bg-mist text-left"
             disabled={!lookA?.signedUrl}
             onClick={() => {
               if (!lookA?.signedUrl) return;
@@ -214,7 +214,7 @@ export function CompareView({
             }}
           >
             {lookA?.signedUrl ? (
-              <Image src={lookA.signedUrl} alt={lookA.title} fill unoptimized className="object-cover" />
+              <Image src={lookA.signedUrl} alt={lookA.title} fill unoptimized className="object-contain" />
             ) : null}
             {lookA?.signedUrl ? (
               <span className="absolute inset-x-0 bottom-0 bg-ink/55 px-3 py-2 text-xs text-white">
@@ -224,7 +224,7 @@ export function CompareView({
           </button>
           <button
             type="button"
-            className="relative h-56 overflow-hidden rounded-[1.3rem] border border-border bg-mist text-left"
+            className="relative aspect-[3/4] overflow-hidden rounded-[1.3rem] border border-border bg-mist text-left"
             disabled={!lookB?.signedUrl}
             onClick={() => {
               if (!lookB?.signedUrl) return;
@@ -232,7 +232,7 @@ export function CompareView({
             }}
           >
             {lookB?.signedUrl ? (
-              <Image src={lookB.signedUrl} alt={lookB.title} fill unoptimized className="object-cover" />
+              <Image src={lookB.signedUrl} alt={lookB.title} fill unoptimized className="object-contain" />
             ) : null}
             {lookB?.signedUrl ? (
               <span className="absolute inset-x-0 bottom-0 bg-ink/55 px-3 py-2 text-xs text-white">

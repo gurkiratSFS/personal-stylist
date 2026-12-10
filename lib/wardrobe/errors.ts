@@ -77,7 +77,20 @@ export function toUserFacingWardrobeErrorDetails(
   }
 
   if (
-    /high demand|spikes in demand|try again later|overloaded|capacity|rate limit|quota|429|503|temporarily unavailable|busy/i.test(
+    /quota|resource[_ ]?exhausted|exceeded your current quota|rate.?limit|429|free[_ ]?tier|Failed after \d+ attempts|AI_APICallError|billing details/i.test(
+      normalized,
+    )
+  ) {
+    return {
+      title: "Temporarily unavailable",
+      message:
+        "We've hit a temporary usage limit. Please try again in a little while.",
+      retryable: true,
+    };
+  }
+
+  if (
+    /high demand|spikes in demand|try again later|overloaded|capacity|503|temporarily unavailable|busy/i.test(
       normalized,
     )
   ) {

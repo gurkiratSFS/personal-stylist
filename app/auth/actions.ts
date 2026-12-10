@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import {
+  changePasswordSchema,
   credentialsSchema,
   emailOnlySchema,
   newPasswordSchema,
@@ -144,4 +145,49 @@ export async function updatePassword(
     data: { user },
   } = await supabase.auth.getUser();
   redirect(user?.id ? await postAuthDestination(user.id) : "/home");
+}
+
+/** Signed-in account: verify current password, then set a new one. */
+export async function changePasswordAction(
+  _prev: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = changePasswordSchema.safeParse({
+    current_password: String(formData.get("current_password") ?? ""),
+    password: String(formData.get("password") ?? ""),
+    confirm_password: String(formData.get("confirm_password") ?? ""),
+  });
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]?.message;
+    return {
+      error: issue || "Check your current and new passwords.",
+      message: null,
+    };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user?.email) {
+    return { error: "You need to be signed in to change your password.", message: null };
+  }
+
+  const { error: verifyError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: parsed.data.current_password,
+  });
+  if (verifyError) {
+    return { error: "Current password is incorrect.", message: null };
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+  if (error) {
+    return { error: error.message, message: null };
+  }
+
+  return { error: null, message: "Password updated." };
 }

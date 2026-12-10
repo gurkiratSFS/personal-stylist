@@ -9,6 +9,7 @@ import {
   signChatAttachment,
   type ChatAttachment,
 } from "@/lib/assistant/service";
+import { toUserFacingAiError } from "@/lib/ai/user-facing-errors";
 import { getOptionalUser } from "@/lib/auth/session";
 import { isChatConfigured } from "@/lib/env";
 
@@ -34,15 +35,12 @@ function extractText(message: UIMessage) {
 }
 
 function friendlyAiError(error: unknown) {
-  const message =
-    error instanceof Error ? error.message : "Assistant request failed.";
-  if (/incorrect api key|invalid.*api key|unauthorized|API_KEY_INVALID/i.test(message)) {
-    return "The AI provider rejected the API key. Check GOOGLE_GEMINI_API_KEY or XAI_API_KEY for your VISION_PROVIDER.";
+  if (error instanceof Error) {
+    console.error("[assistant/chat]", error.message);
+  } else {
+    console.error("[assistant/chat]", error);
   }
-  if (/not configured/i.test(message)) {
-    return "Chat is not configured. Set the API key for your VISION_PROVIDER (Gemini or Grok).";
-  }
-  return message;
+  return toUserFacingAiError(error);
 }
 
 export async function POST(request: Request) {

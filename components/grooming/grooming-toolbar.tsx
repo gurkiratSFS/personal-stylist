@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
 import { useId } from "react";
 import { X } from "lucide-react";
 
@@ -14,6 +13,7 @@ import {
   AppModalShell,
 } from "@/components/ui/app-modal";
 import { Button } from "@/components/ui/button";
+import { useQueryModal } from "@/hooks/use-query-modal";
 
 export function GroomingToolbar({
   visionReady,
@@ -24,18 +24,8 @@ export function GroomingToolbar({
   photos: GroomingFacePhoto[];
   hasSession: boolean;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const open = searchParams.get("new") === "1";
+  const { open, openModal, closeModal } = useQueryModal();
   const titleId = useId();
-
-  function openModal() {
-    router.replace("/grooming?new=1", { scroll: false });
-  }
-
-  function closeModal() {
-    router.replace("/grooming", { scroll: false });
-  }
 
   return (
     <>

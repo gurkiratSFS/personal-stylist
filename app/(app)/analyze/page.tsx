@@ -16,6 +16,8 @@ import {
   listRecentAnalyses,
   listSavedLooks,
 } from "@/lib/outfits/service";
+import { MIN_ITEMS_FOR_GENERATE } from "@/lib/wardrobe/options";
+import { listWardrobeItems } from "@/lib/wardrobe/service";
 
 export const metadata = { title: "Outfit Analyzer" };
 export const instant = false;
@@ -24,12 +26,17 @@ export default async function AnalyzePage() {
   await connection();
   const user = await requireUser();
   const visionReady = isVisionConfigured();
-  const [analyses, saved, uploads, activeJob] = await Promise.all([
+  const [analyses, saved, uploads, activeJob, wardrobeItems] = await Promise.all([
     listRecentAnalyses(user.id, 6),
     listSavedLooks(user.id),
     listOutfitUploadsNeedingAttention(user.id, 12),
     findActiveOutfitAnalysisJob(user.id),
+    listWardrobeItems(user.id),
   ]);
+  const readyWardrobeCount = wardrobeItems.filter(
+    (item) => item.status === "ready",
+  ).length;
+  const generateReady = readyWardrobeCount >= MIN_ITEMS_FOR_GENERATE;
   const activeJobId = activeJob?.job.id ?? null;
   const activeJobImageSrc = activeJob?.imageSrc ?? null;
   const emptyCtaHref = activeJobId
@@ -67,7 +74,23 @@ export default async function AnalyzePage() {
             activeJobImageSrc={activeJobImageSrc}
           />
         </Suspense>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Link
+            href="/wardrobe/combinations#generate"
+            className="rounded-[1.2rem] border border-accent/35 bg-mist/50 px-4 py-4 transition-colors hover:border-accent/60"
+          >
+            <p className="text-xs tracking-[0.14em] text-accent uppercase">
+              From your closet
+            </p>
+            <p className="mt-2 font-display text-xl tracking-tight">
+              Generate outfits
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {generateReady
+                ? `AI looks from ${readyWardrobeCount} ready pieces — open Build looks to start.`
+                : `Need ${MIN_ITEMS_FOR_GENERATE} ready pieces (you have ${readyWardrobeCount}). Add more in Wardrobe first.`}
+            </p>
+          </Link>
           <Link
             href="/analyze/compare"
             className="rounded-[1.2rem] border border-border bg-card px-4 py-4 transition-colors hover:border-accent/40"
@@ -140,14 +163,14 @@ export default async function AnalyzePage() {
                 href={`/analyze/${item.id}`}
                 className="flex gap-3 rounded-[1.2rem] border border-border bg-card p-3 transition-colors hover:border-accent/40"
               >
-                <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-mist">
+                <div className="relative aspect-[3/4] h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-xl bg-mist">
                   {item.signedUrl ? (
                     <Image
                       src={item.signedUrl}
                       alt=""
                       fill
                       unoptimized
-                      className="object-cover"
+                      className="object-contain"
                     />
                   ) : null}
                 </div>

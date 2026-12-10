@@ -1,12 +1,10 @@
-import { LogOut } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { signOut } from "@/app/auth/actions";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { MobileNavDrawer } from "@/components/app/mobile-nav-drawer";
+import { SignOutButton } from "@/components/app/sign-out-button";
 import { BrandLogo } from "@/components/brand/brand-logo";
-import { Button } from "@/components/ui/button";
 import { getOptionalUser } from "@/lib/auth/session";
 import { getProfileForUser } from "@/lib/profile/service";
 
@@ -20,18 +18,7 @@ async function AppUserMenu({ collapsed }: { collapsed?: boolean }) {
   if (collapsed) {
     return (
       <div className="border-t border-border p-2">
-        <form action={signOut}>
-          <Button
-            type="submit"
-            variant="outline"
-            size="sm"
-            className="w-full px-0"
-            title="Sign out"
-            aria-label="Sign out"
-          >
-            <LogOut className="size-4" />
-          </Button>
-        </form>
+        <SignOutButton collapsed />
       </div>
     );
   }
@@ -42,11 +29,7 @@ async function AppUserMenu({ collapsed }: { collapsed?: boolean }) {
         <p className="truncate text-sm font-medium">{label}</p>
         <p className="truncate text-xs text-muted-foreground">{user.email}</p>
       </div>
-      <form action={signOut}>
-        <Button type="submit" variant="outline" size="sm">
-          Sign out
-        </Button>
-      </form>
+      <SignOutButton />
     </div>
   );
 }

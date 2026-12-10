@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 
@@ -14,6 +14,7 @@ import {
   AppModalShell,
 } from "@/components/ui/app-modal";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useQueryModal } from "@/hooks/use-query-modal";
 import { cn } from "@/lib/utils";
 
 type Phase =
@@ -40,15 +41,16 @@ export function AnalyzeToolbar({
   activeJobImageSrc?: string | null;
 }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const [open, setOpen] = useState(false);
+  const { open, openModal: openQueryModal, closeModal: closeQueryModal } =
+    useQueryModal();
   const [phase, setPhase] = useState<Phase>({ kind: "form" });
   const pollingImageRef = useRef<string | null>(null);
   const titleId = useId();
+  const bootstrappedRef = useRef(false);
 
   useEffect(() => {
-    if (searchParams.get("new") !== "1" || !visionReady) return;
-
+    if (!open || !visionReady || bootstrappedRef.current) return;
+    bootstrappedRef.current = true;
     if (activeJobId) {
       pollingImageRef.current = activeJobImageSrc;
       setPhase({
@@ -56,22 +58,16 @@ export function AnalyzeToolbar({
         jobId: activeJobId,
         imageSrc: activeJobImageSrc,
       });
-      setOpen(true);
-      router.replace("/analyze");
-      return;
+    } else {
+      setPhase({ kind: "form" });
     }
-
-    setPhase({ kind: "form" });
-    setOpen(true);
-  }, [searchParams, visionReady, activeJobId, activeJobImageSrc, router]);
+  }, [open, visionReady, activeJobId, activeJobImageSrc]);
 
   function closeModal() {
-    setOpen(false);
+    bootstrappedRef.current = false;
     setPhase({ kind: "form" });
     pollingImageRef.current = null;
-    if (searchParams.get("new") === "1") {
-      router.replace("/analyze");
-    }
+    closeQueryModal();
     router.refresh();
   }
 
@@ -87,7 +83,8 @@ export function AnalyzeToolbar({
     } else {
       setPhase({ kind: "form" });
     }
-    setOpen(true);
+    bootstrappedRef.current = true;
+    openQueryModal();
   }
 
   function handleJobStarted(jobId: string, imageSrc: string | null) {

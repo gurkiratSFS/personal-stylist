@@ -13,16 +13,22 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import {
+  createConversationAction,
   persistUserMessageAction,
   prepareChatAttachmentAction,
 } from "@/app/assistant/actions";
 import { ChatMarkdown } from "@/components/assistant/chat-markdown";
 import { FeedbackButtons } from "@/components/assistant/feedback-buttons";
 import {
+  TypewriterText,
+  TypingPrompt,
+} from "@/components/assistant/typing-prompt";
+import {
   ThreadSidebar,
   type ThreadSummary,
 } from "@/components/assistant/thread-sidebar";
 import { buttonVariants } from "@/components/ui/button";
+import { DRAFT_CONVERSATION_ID } from "@/lib/assistant/constants";
 import { cn } from "@/lib/utils";
 
 type StoredMessage = {
@@ -91,6 +97,9 @@ export function AssistantWorkspace({
   messages: initialMessages,
   feedback,
   className,
+  hasMoreConversations = false,
+  initialDraft = "",
+  isDraft = false,
 }: {
   basePath: "/home" | "/assistant";
   chatReady: boolean;
@@ -101,10 +110,17 @@ export function AssistantWorkspace({
   messages: StoredMessage[];
   feedback: FeedbackRow[];
   className?: string;
+  hasMoreConversations?: boolean;
+  initialDraft?: string;
+  isDraft?: boolean;
 }) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialDraft);
+  const [activeConversation, setActiveConversation] = useState(conversation);
+  const [draftMode, setDraftMode] = useState(
+    isDraft || conversation.id === DRAFT_CONVERSATION_ID,
+  );
   const [pendingFiles, setPendingFiles] = useState<PendingAttachment[]>([]);
   const [streamingText, setStreamingText] = useState("");
   const [toolStatus, setToolStatus] = useState<string[]>([]);
@@ -117,8 +133,28 @@ export function AssistantWorkspace({
   const [, startTransition] = useTransition();
 
   useEffect(() => {
+    setActiveConversation(conversation);
+    setDraftMode(isDraft || conversation.id === DRAFT_CONVERSATION_ID);
     setLocalMessages(initialMessages);
-  }, [initialMessages, conversation.id]);
+    if (initialDraft) setInput(initialDraft);
+  }, [initialMessages, conversation, isDraft, initialDraft]);
+
+  async function ensureConversationId() {
+    if (!draftMode && activeConversation.id !== DRAFT_CONVERSATION_ID) {
+      return activeConversation.id;
+    }
+    const created = await createConversationAction();
+    const next = {
+      id: created.id,
+      title: created.title,
+      pinned_at: created.pinned_at,
+      last_message_at: created.last_message_at,
+    };
+    setActiveConversation(next);
+    setDraftMode(false);
+    router.replace(`${basePath}?c=${created.id}`);
+    return created.id;
+  }
 
   useEffect(() => {
     if (localMessages.length === 0 && !streamingText && !toolStatus.length) {
@@ -145,8 +181,9 @@ export function AssistantWorkspace({
       file.type === "image/png" || file.type === "image/webp"
         ? file.type
         : "image/jpeg";
+    const conversationId = await ensureConversationId();
     const target = await prepareChatAttachmentAction({
-      conversation_id: conversation.id,
+      conversation_id: conversationId,
       filename: file.name || "photo.jpg",
       mime_type: mime,
       bytes: file.size,
@@ -205,8 +242,9 @@ export function AssistantWorkspace({
     setBusy(true);
 
     try {
+      const conversationId = await ensureConversationId();
       const saved = await persistUserMessageAction({
-        conversation_id: conversation.id,
+        conversation_id: conversationId,
         content: text,
         attachments,
       });
@@ -220,7 +258,7 @@ export function AssistantWorkspace({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          conversation_id: conversation.id,
+          conversation_id: conversationId,
           message: text,
           attachment_ids: attachments.map((a) => a.id),
         }),
@@ -373,9 +411,23 @@ export function AssistantWorkspace({
           >
             <ThreadSidebar
               conversations={conversations}
-              activeId={conversation.id}
+              activeId={activeConversation.id}
               basePath={basePath}
+              hasMore={hasMoreConversations}
               onNavigate={() => setDrawerOpen(false)}
+              onNewDraft={() => {
+                setDraftMode(true);
+                setActiveConversation({
+                  id: DRAFT_CONVERSATION_ID,
+                  title: "New chat",
+                  pinned_at: null,
+                  last_message_at: new Date(0).toISOString(),
+                });
+                setLocalMessages([]);
+                setInput("");
+                setPendingFiles([]);
+                setError(null);
+              }}
             />
           </div>
         </div>
@@ -396,7 +448,11 @@ export function AssistantWorkspace({
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-foreground">
-              {showSidebar ? conversation.title : "New chat"}
+              {draftMode || activeConversation.title === "New chat" ? (
+                "New chat"
+              ) : (
+                <TypewriterText text={activeConversation.title} />
+              )}
             </p>
           </div>
           <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
@@ -416,13 +472,14 @@ export function AssistantWorkspace({
           className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
         >
           {localMessages.length === 0 && !busy ? (
-            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-3 px-6 text-center">
-              <p className="font-heading text-3xl leading-tight text-ink">
-                What should we style today?
+            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-4 px-6 text-center">
+              <p className="text-xs tracking-[0.18em] text-accent uppercase">
+                Try asking
               </p>
+              <TypingPrompt onSelect={(prompt) => setInput(prompt)} />
               <p className="max-w-md text-sm text-muted-foreground">
-                Ask for outfit ideas, share a photo, search products, or open
-                any module.
+                Tap a prompt to fill the composer, or type your own. Nothing is
+                saved until you send the first message.
               </p>
             </div>
           ) : (

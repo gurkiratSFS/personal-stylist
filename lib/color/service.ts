@@ -92,8 +92,19 @@ export async function getColorProfileForUser(viewerId: string) {
   if (!canAccessColorProfile(viewerId, data.user_id)) {
     throw new Error("You can only view your own color profile.");
   }
+
+  let sourcePhotoUrl: string | null = null;
+  if (data.source_photo_path) {
+    try {
+      sourcePhotoUrl = await signPhoto(data.source_photo_path);
+    } catch {
+      sourcePhotoUrl = null;
+    }
+  }
+
   return {
     ...data,
+    sourcePhotoUrl,
     effective: getEffectiveColorProfile(data),
   };
 }

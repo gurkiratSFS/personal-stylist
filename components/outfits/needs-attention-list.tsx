@@ -10,6 +10,7 @@ import {
   deleteOutfitAction,
 } from "@/app/outfits/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 import type { OutfitUploadAttentionItem } from "@/lib/outfits/service";
 import { labelFor, OUTFIT_OCCASIONS } from "@/lib/outfits/options";
 import { cn } from "@/lib/utils";
@@ -161,15 +162,11 @@ export function NeedsAttentionList({
                 </p>
               ) : null}
 
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={isPending && pendingKey !== null}
+              <DeleteIconButton
+                label="Remove upload"
+                pending={pendingKey === `remove:${item.outfitId}`}
                 onClick={() => remove(item.outfitId)}
-              >
-                {pendingKey === `remove:${item.outfitId}` ? "Removing…" : "Remove"}
-              </Button>
+              />
             </div>
           </article>
         ))}

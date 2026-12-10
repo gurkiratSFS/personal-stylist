@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { PhotoUploader } from "@/components/photos/photo-uploader";
+import { ChangePasswordForm } from "@/components/profile/change-password-form";
 import { ProfileSectionNav } from "@/components/profile/profile-section-nav";
 import { ProfileForm } from "@/components/profile-form";
 import { AppearanceForm } from "@/components/style-profile/appearance-form";
@@ -100,6 +101,7 @@ export default async function ProfilePage() {
             timezone: profile?.timezone ?? "Asia/Kolkata",
           }}
         />
+        <ChangePasswordForm />
       </section>
 
       <section id="style-dna" className="scroll-mt-24 space-y-6">

@@ -14,6 +14,7 @@ import { CategoryScoreBar } from "@/components/outfits/category-score-bar";
 import { FollowUpThread, type FollowUpItem } from "@/components/outfits/follow-up-thread";
 import { ScoreRing } from "@/components/outfits/score-ring";
 import { Button } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 import { labelFor, OUTFIT_OCCASIONS } from "@/lib/outfits/options";
 
 type CategoryScore = {
@@ -97,15 +98,15 @@ export function AnalysisReport({
 
   return (
     <div className="space-y-10">
-      <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="relative min-h-80 overflow-hidden rounded-[1.6rem] border border-border bg-mist">
+      <section className="grid gap-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
+        <div className="relative mx-auto aspect-[3/4] w-full max-w-sm overflow-hidden rounded-[1.6rem] border border-border bg-mist lg:mx-0">
           {signedUrl ? (
             <Image
               src={signedUrl}
               alt={outfit?.title || "Analyzed outfit"}
               fill
               unoptimized
-              className="object-cover"
+              className="object-contain"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -136,7 +137,7 @@ export function AnalysisReport({
             <p className="max-w-md text-lg text-muted-foreground">{analysis.summary}</p>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {filedItemId ? (
               <Button
                 type="button"
@@ -179,10 +180,9 @@ export function AnalysisReport({
             <Button type="button" variant="outline" onClick={copySummary}>
               Copy summary
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!outfit || pending}
+            <DeleteIconButton
+              label="Delete report"
+              pending={pending}
               onClick={() => {
                 if (!outfit) return;
                 const title = outfit.title?.trim() || "this report";
@@ -197,9 +197,7 @@ export function AnalysisReport({
                   router.push("/analyze/history");
                 });
               }}
-            >
-              Delete report
-            </Button>
+            />
           </div>
           {wardrobeError ? (
             <p className="text-sm text-destructive" role="alert">
@@ -262,6 +260,12 @@ export function AnalysisReport({
         </div>
       </section>
 
+      <FollowUpThread
+        analysisId={analysis.id}
+        items={followUps}
+        visionReady={visionReady}
+      />
+
       <section className="rounded-[1.5rem] border border-border bg-card px-5 py-2 sm:px-6">
         <div className="border-b border-border py-5">
           <h2 className="font-display text-2xl tracking-tight">Category scores</h2>
@@ -289,12 +293,6 @@ export function AnalysisReport({
           </ul>
         </section>
       ) : null}
-
-      <FollowUpThread
-        analysisId={analysis.id}
-        items={followUps}
-        visionReady={visionReady}
-      />
 
       <p className="text-xs text-muted-foreground">
         This is a styling assessment, not a measure of attractiveness or personal worth.

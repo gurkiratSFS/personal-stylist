@@ -6,6 +6,10 @@ import {
   isOwnedChatAttachmentPath,
 } from "@/lib/assistant/access";
 import {
+  CONVERSATIONS_PAGE_SIZE,
+  DRAFT_CONVERSATION_ID,
+} from "@/lib/assistant/constants";
+import {
   appendMessageSchema,
   chatAttachmentUploadSchema,
   createConversationSchema,
@@ -16,10 +20,12 @@ import {
   type ChatAttachment,
   type FeedbackInput,
 } from "@/lib/assistant/schemas";
-
-export type { ChatAttachment };
+import { deriveConversationTitle } from "@/lib/assistant/title";
 import type { Json } from "@/lib/database.types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+
+export type { ChatAttachment };
+export { CONVERSATIONS_PAGE_SIZE, DRAFT_CONVERSATION_ID };
 
 export const CHAT_ATTACHMENTS_BUCKET = "chat-attachments";
 const SIGNED_URL_SECONDS = 5 * 60;
@@ -45,17 +51,33 @@ export function buildChatAttachmentPath(
   return `${userId}/${conversationId}/${attachmentId}-${safe || "image.jpg"}`;
 }
 
-export async function listConversations(userId: string) {
+export async function listConversations(
+  userId: string,
+  options?: { limit?: number; offset?: number },
+) {
   const supabase = await createServerSupabaseClient();
+  const limit = options?.limit ?? CONVERSATIONS_PAGE_SIZE;
+  const offset = Math.max(0, options?.offset ?? 0);
   const { data, error } = await supabase
     .from("chat_conversations")
     .select(CONVERSATION_COLUMNS)
     .eq("user_id", userId)
     .order("pinned_at", { ascending: false, nullsFirst: false })
-    .order("last_message_at", { ascending: false });
+    .order("last_message_at", { ascending: false })
+    .range(offset, offset + limit - 1);
 
   if (error) throw new Error(error.message);
   return data ?? [];
+}
+
+export async function countConversations(userId: string) {
+  const supabase = await createServerSupabaseClient();
+  const { count, error } = await supabase
+    .from("chat_conversations")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
 }
 
 export async function getConversation(userId: string, conversationId: string) {
@@ -209,7 +231,7 @@ export async function appendMessage(userId: string, input: AppendMessageInput) {
     conversation.title === "New chat" &&
     values.role === "user" &&
     values.content.trim()
-      ? values.content.trim().slice(0, 60)
+      ? deriveConversationTitle(values.content)
       : null;
 
   await supabase
@@ -360,21 +382,33 @@ export async function resolveAttachmentUrls(
 }
 
 export async function loadWorkspace(userId: string, conversationId?: string) {
-  const conversations = await listConversations(userId);
-  let active =
-    (conversationId
-      ? conversations.find((c) => c.id === conversationId)
-      : null) ??
-    conversations[0] ??
-    null;
+  const [conversations, total] = await Promise.all([
+    listConversations(userId, { limit: CONVERSATIONS_PAGE_SIZE, offset: 0 }),
+    countConversations(userId),
+  ]);
 
-  if (!active) {
-    active = await createConversation(userId);
+  // Opening /assistant with no ?c= always starts a local draft — no DB row yet.
+  if (!conversationId || conversationId === DRAFT_CONVERSATION_ID) {
     return {
-      conversations: [active],
-      conversation: active,
+      conversations,
+      conversation: null as Awaited<ReturnType<typeof getConversation>>,
       messages: [] as Awaited<ReturnType<typeof listMessages>>,
       feedback: [] as Awaited<ReturnType<typeof listFeedbackForConversation>>,
+      hasMoreConversations: total > conversations.length,
+    };
+  }
+
+  let active =
+    conversations.find((c) => c.id === conversationId) ??
+    (await getConversation(userId, conversationId));
+
+  if (!active) {
+    return {
+      conversations,
+      conversation: null as Awaited<ReturnType<typeof getConversation>>,
+      messages: [] as Awaited<ReturnType<typeof listMessages>>,
+      feedback: [] as Awaited<ReturnType<typeof listFeedbackForConversation>>,
+      hasMoreConversations: total > conversations.length,
     };
   }
 
@@ -391,30 +425,6 @@ export async function loadWorkspace(userId: string, conversationId?: string) {
     conversation: active,
     messages,
     feedback,
-  };
-}
-
-/** Home always starts a blank composer — reuse an empty thread or create one. */
-export async function loadFreshWorkspace(userId: string) {
-  const conversations = await listConversations(userId);
-
-  for (const candidate of conversations.slice(0, 8)) {
-    const messages = await listMessages(userId, candidate.id);
-    if (messages.length === 0) {
-      return {
-        conversations,
-        conversation: candidate,
-        messages: [] as Awaited<ReturnType<typeof listMessages>>,
-        feedback: [] as Awaited<ReturnType<typeof listFeedbackForConversation>>,
-      };
-    }
-  }
-
-  const conversation = await createConversation(userId);
-  return {
-    conversations: [conversation, ...conversations],
-    conversation,
-    messages: [] as Awaited<ReturnType<typeof listMessages>>,
-    feedback: [] as Awaited<ReturnType<typeof listFeedbackForConversation>>,
+    hasMoreConversations: total > conversations.length,
   };
 }

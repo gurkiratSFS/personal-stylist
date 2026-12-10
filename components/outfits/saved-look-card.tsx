@@ -20,14 +20,14 @@ export function SavedLookCard({
 }) {
   return (
     <article className="overflow-hidden rounded-[1.3rem] border border-border bg-card">
-      <Link href={href} className="relative block h-48 bg-mist">
+      <Link href={href} className="relative block aspect-[3/4] bg-mist">
         {signedUrl ? (
           <Image
             src={signedUrl}
             alt={title}
             fill
             unoptimized
-            className="object-cover"
+            className="object-contain"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">

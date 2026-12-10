@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { IllustrationMotion } from "@/components/marketing/illustration-motion";
 import { cn } from "@/lib/utils";
 
 export type IllustrationKind =
@@ -482,11 +483,13 @@ export function FeatureIllustration({
   title,
   image,
   className,
+  motionDelayMs = 0,
 }: {
   kind?: IllustrationKind;
   title?: string;
   image?: string;
   className?: string;
+  motionDelayMs?: number;
 }) {
   const resolved = kind ?? (title ? illustrationKindForTitle(title) : "assistant");
   const Art = ART[resolved];
@@ -494,25 +497,27 @@ export function FeatureIllustration({
   const photo =
     resolved === "assistant" ? undefined : (image ?? IMAGE_BY_KIND[resolved]);
   return (
-    <Frame
-      className={className}
-      image={photo}
-      imageAlt={title ? `${title} atmosphere` : "Feature atmosphere"}
-      overlay="light"
-    >
-      <Art />
-    </Frame>
+    <IllustrationMotion delayMs={motionDelayMs}>
+      <Frame
+        className={className}
+        image={photo}
+        imageAlt={title ? `${title} atmosphere` : "Feature atmosphere"}
+        overlay="light"
+      >
+        <Art />
+      </Frame>
+    </IllustrationMotion>
   );
 }
 
 /** Larger hero-facing chat composition for the landing page. */
 export function HeroChatIllustration({ className }: { className?: string }) {
   return (
-    <div className={cn("relative mx-auto w-full max-w-md", className)}>
+    <IllustrationMotion className={cn("relative mx-auto w-full max-w-md", className)}>
       <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-accent/10 blur-xl" />
       <Frame className="min-h-[24rem] border-border/80 shadow-[0_28px_60px_-24px_rgba(15,23,42,0.55)] sm:min-h-[26rem]">
         <AssistantArt />
       </Frame>
-    </div>
+    </IllustrationMotion>
   );
 }

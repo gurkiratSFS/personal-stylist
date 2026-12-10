@@ -90,7 +90,11 @@ export function toUserFacingTryOnError(error: string | null | undefined) {
   ) {
     return "The image model for try-on isn’t available on this key yet.";
   }
-  if (/quota|rate limit|resource exhausted|429|high demand|overloaded|503/i.test(message)) {
+  if (
+    /quota|rate limit|resource exhausted|429|free[_ ]?tier|Failed after \d+ attempts|AI_APICallError|billing details|high demand|overloaded|503/i.test(
+      message,
+    )
+  ) {
     return "The image service is at capacity. Please try again in a minute.";
   }
   if (/safety|blocked|finishreason/i.test(message)) {

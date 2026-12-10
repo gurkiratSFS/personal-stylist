@@ -1,21 +1,12 @@
-import Link from "next/link";
-
-import { AudienceSection } from "@/components/marketing/audience-section";
 import { CtaBand } from "@/components/marketing/cta-band";
-import { FaqSection } from "@/components/marketing/faq-section";
 import { FeatureIllustration } from "@/components/marketing/illustrations";
 import { PageHero } from "@/components/marketing/page-hero";
-import { JsonLd } from "@/components/seo/json-ld";
-import { buttonVariants } from "@/components/ui/button";
 import {
-  AUDIENCES,
   FEATURE_BENEFITS,
   LIVE_FEATURES,
-  MARKETING_FAQS,
   PAGE_SEO,
 } from "@/lib/marketing/content";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { faqPageJsonLd } from "@/lib/seo/structured-data";
 import { cn } from "@/lib/utils";
 
 export const metadata = buildPageMetadata({
@@ -27,7 +18,6 @@ export const metadata = buildPageMetadata({
 export default function FeaturesPage() {
   return (
     <div>
-      <JsonLd data={faqPageJsonLd(MARKETING_FAQS)} />
       <PageHero
         eyebrow="Features"
         title="Chat, closet, color — one Style DNA"
@@ -43,8 +33,8 @@ export default function FeaturesPage() {
             What you can use after signup
           </h2>
           <p className="max-w-2xl text-muted-foreground">
-            Each module answers a real styling decision. Live illustrations show
-            the product motion — not stock photography filler.
+            Each module answers a real styling decision. Illustrations show the
+            product in motion — not stock photography filler.
           </p>
         </section>
 
@@ -77,39 +67,16 @@ export default function FeaturesPage() {
                     ))}
                   </ul>
                 ) : null}
-                <Link
-                  href={
-                    feature.title === "AI Personal Assistant"
-                      ? "/ai-stylist"
-                      : "/signup"
-                  }
-                  className={cn(buttonVariants())}
-                >
-                  {feature.title === "AI Personal Assistant"
-                    ? "Meet the AI stylist"
-                    : "Start with an account"}
-                </Link>
               </div>
               <FeatureIllustration
                 title={feature.title}
                 image={feature.image}
+                motionDelayMs={index * 40}
               />
             </section>
           );
         })}
       </div>
-
-      <AudienceSection
-        title="Built for people who want decisions, not more noise"
-        description="Whether you’re optimizing weekdays or rebuilding a closet, DAILOOM meets you at the next useful action — often with a message."
-        items={AUDIENCES}
-      />
-
-      <FaqSection
-        title="Feature questions, answered plainly"
-        description="What ships today, what the chatbot can do, and how honesty rules keep catalogs real."
-        items={MARKETING_FAQS}
-      />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <CtaBand

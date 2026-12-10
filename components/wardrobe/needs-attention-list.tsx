@@ -11,6 +11,7 @@ import {
   type WardrobeActionState,
 } from "@/app/wardrobe/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 import { cn } from "@/lib/utils";
 
 type AttentionItem = {
@@ -123,21 +124,15 @@ export function WardrobeNeedsAttentionList({
                     : "Try again"}
                 </Button>
               ) : null}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isPending && pendingKey === `remove:${item.id}`}
+              <DeleteIconButton
+                label="Remove item"
+                pending={isPending && pendingKey === `remove:${item.id}`}
                 onClick={() => {
                   const formData = new FormData();
                   formData.set("item_id", item.id);
                   run(`remove:${item.id}`, deleteWardrobeItemAction, formData);
                 }}
-              >
-                {isPending && pendingKey === `remove:${item.id}`
-                  ? "Removing…"
-                  : "Remove"}
-              </Button>
+              />
             </div>
           </li>
         ))}

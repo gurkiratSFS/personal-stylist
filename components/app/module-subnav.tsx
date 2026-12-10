@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,14 @@ export function ModuleSubnav({
   const pathname = usePathname();
   const router = useRouter();
   const rootHref = links[0]?.href ?? "/";
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
 
-  const selectValue =
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  const activeHref =
+    pendingHref ??
     links.find((item) => isSectionActive(pathname, item.href, rootHref))?.href ??
     rootHref;
 
@@ -42,8 +49,12 @@ export function ModuleSubnav({
         <select
           id={selectId}
           className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
-          value={selectValue}
-          onChange={(event) => router.push(event.target.value)}
+          value={activeHref}
+          onChange={(event) => {
+            const href = event.target.value;
+            setPendingHref(href);
+            router.push(href);
+          }}
         >
           {links.map((item) => (
             <option key={item.href} value={item.href}>
@@ -59,13 +70,14 @@ export function ModuleSubnav({
         aria-label={label}
       >
         {links.map((item) => {
-          const active = isSectionActive(pathname, item.href, rootHref);
+          const active = item.href === activeHref;
           return (
             <Link
               key={item.href}
               href={item.href}
               role="tab"
               aria-selected={active}
+              onClick={() => setPendingHref(item.href)}
               className={cn(
                 "relative px-3 py-2 text-sm transition-colors",
                 active

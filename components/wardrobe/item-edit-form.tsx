@@ -10,6 +10,7 @@ import {
   type WardrobeActionState,
 } from "@/app/wardrobe/actions";
 import { Button } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 import { Label } from "@/components/ui/label";
 import { WARDROBE_CATEGORIES } from "@/lib/wardrobe/options";
 
@@ -141,18 +142,17 @@ export function WardrobeItemEditForm({
             </Button>
           </form>
         ) : null}
-        <form
-          action={(formData) => {
+        <DeleteIconButton
+          label="Remove item"
+          pending={delPending}
+          onClick={() => {
+            const formData = new FormData();
+            formData.set("item_id", item.id);
             startTransition(() => {
               delAction(formData);
             });
           }}
-        >
-          <input type="hidden" name="item_id" value={item.id} />
-          <Button type="submit" variant="outline" disabled={delPending}>
-            {delPending ? "Removing…" : "Remove item"}
-          </Button>
-        </form>
+        />
       </div>
       {catState.error ? (
         <p className="text-sm text-destructive">{catState.error}</p>

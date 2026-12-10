@@ -62,14 +62,20 @@ function scoreTrend(input: {
   return score;
 }
 
+export const DISCOVER_PAGE_SIZE = 12;
+
 export async function listDiscoverFeed(userId: string, options?: {
   category?: string;
   region?: "for_you" | "global" | "country";
+  q?: string;
   limit?: number;
+  offset?: number;
 }) {
   const supabase = await createServerSupabaseClient();
   const hints = await loadStyleHints(userId);
-  const limit = options?.limit ?? 48;
+  const limit = options?.limit ?? DISCOVER_PAGE_SIZE;
+  const offset = Math.max(0, options?.offset ?? 0);
+  const queryText = options?.q?.trim().toLowerCase() ?? "";
 
   let query = supabase
     .from("trends")
@@ -78,7 +84,7 @@ export async function listDiscoverFeed(userId: string, options?: {
     )
     .eq("is_active", true)
     .order("published_at", { ascending: false })
-    .limit(120);
+    .limit(200);
 
   if (options?.category) {
     query = query.eq("category", options.category);
@@ -121,16 +127,31 @@ export async function listDiscoverFeed(userId: string, options?: {
     filtered = [...rows].sort((a, b) => b.score - a.score);
   }
 
+  if (queryText) {
+    filtered = filtered.filter((row) => {
+      const haystack =
+        `${row.title} ${row.description ?? ""} ${row.category}`.toLowerCase();
+      return haystack.includes(queryText);
+    });
+  }
+
   const { data: saved } = await supabase
     .from("saved_inspirations")
     .select("trend_id")
     .eq("user_id", userId);
   const savedIds = new Set((saved ?? []).map((s) => s.trend_id));
 
+  const page = filtered.slice(offset, offset + limit);
+  const hasMore = offset + limit < filtered.length;
+
   return {
     country: hints.country,
     providers: getTrendProviderStatus(),
-    items: filtered.slice(0, limit).map((item) => ({
+    hasMore,
+    offset,
+    limit,
+    total: filtered.length,
+    items: page.map((item) => ({
       ...item,
       saved: savedIds.has(item.id),
     })),

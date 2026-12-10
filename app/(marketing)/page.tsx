@@ -6,10 +6,6 @@ import { AssistantShowcase } from "@/components/marketing/assistant-showcase";
 import { AudienceSection } from "@/components/marketing/audience-section";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqSection } from "@/components/marketing/faq-section";
-import {
-  FeatureIllustration,
-  type IllustrationKind,
-} from "@/components/marketing/illustrations";
 import { LandingHero } from "@/components/marketing/landing-hero";
 import { PracticeShowcase } from "@/components/marketing/practice-showcase";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -21,7 +17,6 @@ import {
   LANDING_LIVE_NOW,
   LANDING_PILLARS,
   LANDING_PROMISES,
-  LIVE_FEATURES,
   MARKETING_FAQS,
   PAGE_SEO,
 } from "@/lib/marketing/content";
@@ -43,13 +38,6 @@ export const metadata = {
     absolute: `${PRODUCT_NAME} — AI Personal Stylist`,
   },
 };
-
-const STEP_ART: IllustrationKind[] = [
-  "assistant",
-  "analyzer",
-  "wardrobe",
-  "color",
-];
 
 function PracticeShowcaseFallback() {
   return (
@@ -96,12 +84,9 @@ export default function LandingPage() {
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {LANDING_PILLARS.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-border bg-card/80 p-6"
-              >
+              <div key={item.title} className="space-y-3">
                 <h3 className="font-display text-xl">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {item.body}
                 </p>
               </div>
@@ -140,7 +125,7 @@ export default function LandingPage() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="group rounded-[1.3rem] border border-border bg-card p-5 transition-colors hover:border-accent/40"
+                className="group border-b border-border pb-4 transition-colors hover:border-accent/50"
               >
                 <h3 className="font-display text-xl group-hover:text-accent">
                   {item.title}
@@ -163,20 +148,21 @@ export default function LandingPage() {
             <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
               Four moves to a clearer wardrobe
             </h2>
+            <p className="mt-3 text-muted-foreground">
+              A short path from first message to daily practice — details and
+              motion live on the full flow page.
+            </p>
           </div>
-          <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {HOW_IT_WORKS.map((item, index) => (
-              <li key={item.step} className="space-y-4">
-                <FeatureIllustration kind={STEP_ART[index] ?? "assistant"} />
-                <div>
-                  <p className="font-display text-2xl text-accent/80">
-                    {item.step}
-                  </p>
-                  <h3 className="mt-2 font-display text-xl">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
+          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {HOW_IT_WORKS.map((item) => (
+              <li key={item.step} className="space-y-2">
+                <p className="font-display text-2xl text-accent/80">
+                  {item.step}
+                </p>
+                <h3 className="font-display text-xl">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
               </li>
             ))}
           </ol>
@@ -187,75 +173,6 @@ export default function LandingPage() {
             >
               See the full flow
             </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-b border-border py-20">
-        <div className="mx-auto max-w-6xl space-y-16 px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs tracking-[0.2em] text-accent uppercase">
-              Features in motion
-            </p>
-            <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-              Live modules that share one Style DNA
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              Illustrated below — chat, reports, closet, and color working as one
-              product instead of a pile of disconnected tools.
-            </p>
-          </div>
-          {LIVE_FEATURES.slice(0, 4).map((feature, index) => (
-            <div
-              key={feature.title}
-              className={cn(
-                "grid items-center gap-8 lg:grid-cols-2",
-                index % 2 === 1 && "lg:[&>*:first-child]:order-2",
-              )}
-            >
-              <div className="space-y-4">
-                <p className="text-xs tracking-[0.16em] text-accent uppercase">
-                  Live now
-                </p>
-                <h3 className="font-display text-3xl tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="text-muted-foreground">{feature.description}</p>
-                <Link
-                  href={feature.href}
-                  className={cn(buttonVariants({ variant: "outline" }))}
-                >
-                  Learn more
-                </Link>
-              </div>
-              <FeatureIllustration
-                title={feature.title}
-                image={feature.image}
-              />
-            </div>
-          ))}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {LIVE_FEATURES.slice(4).map((feature) => (
-              <Link
-                key={feature.title}
-                href={feature.href}
-                className="group space-y-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-accent/40"
-              >
-                <FeatureIllustration
-                  title={feature.title}
-                  image={feature.image}
-                  className="min-h-[16rem]"
-                />
-                <div className="px-1 pb-1">
-                  <h3 className="font-display text-lg group-hover:text-accent">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {feature.description}
-                  </p>
-                </div>
-              </Link>
-            ))}
           </div>
         </div>
       </section>
@@ -282,12 +199,9 @@ export default function LandingPage() {
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {LANDING_PROMISES.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-border bg-card p-6"
-              >
+              <div key={item.title} className="space-y-3">
                 <h3 className="font-display text-xl">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {item.body}
                 </p>
               </div>

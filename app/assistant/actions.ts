@@ -16,18 +16,37 @@ import {
   createChatAttachmentUploadTarget,
   createConversation,
   deleteConversation,
+  listConversations,
   pinConversation,
   renameConversation,
   upsertFeedback,
 } from "@/lib/assistant/service";
+import { CONVERSATIONS_PAGE_SIZE } from "@/lib/assistant/constants";
 
 function revalidateAssistant(conversationId?: string) {
   revalidatePath("/home");
   revalidatePath("/assistant");
   if (conversationId) {
-    revalidatePath(`/home?c=${conversationId}`);
     revalidatePath(`/assistant?c=${conversationId}`);
   }
+}
+
+export async function loadConversationsPageAction(offset: number) {
+  const user = await requireUser();
+  const items = await listConversations(user.id, {
+    limit: CONVERSATIONS_PAGE_SIZE,
+    offset,
+  });
+  return {
+    items: items.map((row) => ({
+      id: row.id,
+      title: row.title,
+      pinned_at: row.pinned_at,
+      last_message_at: row.last_message_at,
+    })),
+    nextOffset: offset + items.length,
+    hasMore: items.length === CONVERSATIONS_PAGE_SIZE,
+  };
 }
 
 export async function createConversationAction(title?: string) {

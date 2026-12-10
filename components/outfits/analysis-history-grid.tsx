@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { deleteOutfitAction } from "@/app/outfits/actions";
-import { Button } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 
 export function AnalysisHistoryGrid({
   items,
@@ -39,14 +39,14 @@ export function AnalysisHistoryGrid({
             className="overflow-hidden rounded-[1.3rem] border border-border bg-card"
           >
             <Link href={`/analyze/${item.id}`} className="block">
-              <div className="relative h-48 bg-mist">
+              <div className="relative aspect-[3/4] bg-mist">
                 {item.signedUrl ? (
                   <Image
                     src={item.signedUrl}
                     alt={item.title}
                     fill
                     unoptimized
-                    className="object-cover"
+                    className="object-contain"
                   />
                 ) : null}
               </div>
@@ -57,14 +57,13 @@ export function AnalysisHistoryGrid({
                 </p>
               </div>
             </Link>
-            <div className="px-4 pb-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={pendingId === item.outfitId}
+            <div className="flex justify-end px-4 pb-4">
+              <DeleteIconButton
+                label={`Delete ${item.title}`}
+                pending={pendingId === item.outfitId}
                 onClick={() => {
-                  if (!window.confirm(`Delete “${item.title}” and its report?`)) return;
+                  if (!window.confirm(`Delete “${item.title}” and its report?`))
+                    return;
                   setError(null);
                   setPendingId(item.outfitId);
                   startTransition(async () => {
@@ -77,9 +76,7 @@ export function AnalysisHistoryGrid({
                     router.refresh();
                   });
                 }}
-              >
-                {pendingId === item.outfitId ? "Deleting…" : "Delete report"}
-              </Button>
+              />
             </div>
           </article>
         ))}

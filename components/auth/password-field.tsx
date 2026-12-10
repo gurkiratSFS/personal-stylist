@@ -10,10 +10,12 @@ import { cn } from "@/lib/utils";
 
 export function PasswordField({
   id = "password",
+  name = "password",
   label,
   autoComplete,
 }: {
   id?: string;
+  name?: string;
   label: string;
   autoComplete: string;
 }) {
@@ -25,7 +27,7 @@ export function PasswordField({
       <div className="relative">
         <Input
           id={id}
-          name="password"
+          name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
           required

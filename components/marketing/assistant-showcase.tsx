@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { FeatureIllustration } from "@/components/marketing/illustrations";
 import { buttonVariants } from "@/components/ui/button";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -20,22 +19,19 @@ const CAPABILITIES = [
   },
 ] as const;
 
+/** Home-only copy band — chat art lives once in the landing hero. */
 export function AssistantShowcase() {
   return (
     <section className="border-b border-border bg-ink py-20 text-primary-foreground">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.95fr_1.05fr]">
-        <FeatureIllustration
-          kind="assistant"
-          className="border-white/15 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65)]"
-        />
-        <div className="space-y-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-3xl space-y-6">
           <p className="text-xs tracking-[0.2em] text-accent uppercase">
             AI Personal Assistant
           </p>
           <h2 className="font-display text-3xl tracking-tight sm:text-4xl">
             Chat that actually styles you
           </h2>
-          <p className="max-w-xl text-white/75">
+          <p className="text-white/75">
             {PRODUCT_NAME} puts a full assistant on Home — streaming replies,
             saved threads, and tools wired to your wardrobe, color, shopping,
             and more.

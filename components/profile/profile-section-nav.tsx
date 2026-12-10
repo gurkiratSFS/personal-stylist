@@ -42,9 +42,9 @@ export function ProfileSectionNav() {
   return (
     <nav
       aria-label="Profile sections"
-      className="sticky top-0 z-20 -mx-1 border-b border-border bg-background/95 px-1 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80"
+      className="sticky top-0 z-20 -mx-1 border-b border-border bg-background/95 px-1 pb-0 pt-3 backdrop-blur supports-[backdrop-filter]:bg-background/80"
     >
-      <div className="flex gap-1 overflow-x-auto">
+      <div className="flex gap-1 overflow-x-auto overflow-y-hidden pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {PROFILE_SECTIONS.map((section) => {
           const active = activeId === section.id;
           return (
@@ -61,7 +61,7 @@ export function ProfileSectionNav() {
               {section.label}
               <span
                 className={cn(
-                  "absolute inset-x-2 -bottom-[0.8rem] h-0.5 rounded-full",
+                  "absolute inset-x-2 bottom-0 h-0.5 rounded-full",
                   active ? "bg-primary" : "bg-transparent",
                 )}
                 aria-hidden

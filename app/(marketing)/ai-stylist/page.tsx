@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { AssistantShowcase } from "@/components/marketing/assistant-showcase";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqSection } from "@/components/marketing/faq-section";
 import {
@@ -37,6 +36,21 @@ const SCENARIOS = [
     title: "Shop the gap",
     prompt: "Find a belt under my budget that matches my palette.",
     kind: "shopping" as const,
+  },
+] as const;
+
+const CAPABILITIES = [
+  {
+    title: "Knows your Style DNA",
+    body: "Answers pull from wardrobe, color, and preferences — not a generic fashion feed.",
+  },
+  {
+    title: "Acts in the product",
+    body: "Allowlisted tools can open modules, update notes, and search products when sources are keyed.",
+  },
+  {
+    title: "Stays honest",
+    body: "Missing shopping or trend keys surface as clear empty states — never invented catalogs.",
   },
 ] as const;
 
@@ -77,9 +91,13 @@ export default function AiStylistPage() {
               or trend source isn’t configured.
             </p>
             <ul className="space-y-3 text-sm text-muted-foreground">
-              <li>Full-width chat on Home with previous threads when you want them</li>
+              <li>
+                Full-width chat on Home with previous threads when you want them
+              </li>
               <li>Streaming replies with clear tool status while it works</li>
-              <li>Allowlisted actions only — no invented products or fake scores</li>
+              <li>
+                Allowlisted actions only — no invented products or fake scores
+              </li>
             </ul>
             <Link
               href="/signup"
@@ -103,9 +121,13 @@ export default function AiStylistPage() {
             </h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            {SCENARIOS.map((item) => (
+            {SCENARIOS.map((item, index) => (
               <div key={item.title} className="space-y-4">
-                <FeatureIllustration kind={item.kind} className="min-h-0 p-4" />
+                <FeatureIllustration
+                  kind={item.kind}
+                  className="min-h-0 p-4"
+                  motionDelayMs={index * 80}
+                />
                 <div>
                   <h3 className="font-display text-xl">{item.title}</h3>
                   <p className="mt-2 text-sm italic text-muted-foreground">
@@ -118,7 +140,28 @@ export default function AiStylistPage() {
         </div>
       </section>
 
-      <AssistantShowcase />
+      <section className="border-b border-border py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-10 max-w-2xl">
+            <p className="text-xs tracking-[0.2em] text-accent uppercase">
+              Why chat first
+            </p>
+            <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
+              Built to decide with you — not browse at you
+            </h2>
+          </div>
+          <div className="grid gap-8 md:grid-cols-3">
+            {CAPABILITIES.map((item) => (
+              <div key={item.title} className="space-y-3">
+                <h3 className="font-display text-xl">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <FaqSection
         title="AI stylist questions"

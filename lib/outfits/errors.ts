@@ -5,7 +5,7 @@ const FRIENDLY_BUSY =
   "Our styling review service is busy right now. Please try again in a moment.";
 
 const FRIENDLY_QUOTA =
-  "Outfit analysis hit a temporary usage limit. Please try again later.";
+  "We've hit a temporary usage limit. Please try again in a little while.";
 
 const FRIENDLY_UNAVAILABLE =
   "Outfit analysis isn’t available right now. Please try again later.";
@@ -88,7 +88,7 @@ export function toUserFacingAnalysisErrorDetails(
   }
 
   if (
-    /quota|resource[_ ]?exhausted|exceeded your current quota|rate.?limit|429/i.test(
+    /quota|resource[_ ]?exhausted|exceeded your current quota|rate.?limit|429|free[_ ]?tier|generate_content_free_tier|billing details|Failed after \d+ attempts|AI_APICallError/i.test(
       normalized,
     )
   ) {

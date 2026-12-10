@@ -17,6 +17,7 @@ import {
   AppModalShell,
 } from "@/components/ui/app-modal";
 import { Button } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 import { labelFor, WARDROBE_OCCASIONS } from "@/lib/wardrobe/options";
 import { cn } from "@/lib/utils";
 
@@ -366,14 +367,11 @@ export function CombinationList({
                 >
                   {selected.is_favorite ? "Unfavorite" : "Favorite"}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isPending}
+                <DeleteIconButton
+                  label="Discard look"
+                  pending={isPending}
                   onClick={() => discard(selected)}
-                >
-                  Discard
-                </Button>
+                />
               </div>
             </AppModalBody>
           </>

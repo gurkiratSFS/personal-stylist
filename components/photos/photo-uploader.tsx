@@ -12,6 +12,7 @@ import {
 import { ImageDropzone } from "@/components/photos/image-dropzone";
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DeleteIconButton } from "@/components/ui/delete-icon-button";
 import { Label } from "@/components/ui/label";
 import { MAX_PHOTO_BYTES } from "@/lib/photos/schemas";
 import { PHOTO_TYPES } from "@/lib/style-profile/options";
@@ -242,11 +243,9 @@ export function PhotoUploader({
                       View
                     </button>
                   ) : null}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={deletingId === photo.id}
+                  <DeleteIconButton
+                    label="Delete photo"
+                    pending={deletingId === photo.id}
                     onClick={async () => {
                       setDeletingId(photo.id);
                       const result = await removePhoto(photo.id);
@@ -254,9 +253,7 @@ export function PhotoUploader({
                       if (!result.error) router.refresh();
                       else setLocalError(result.error);
                     }}
-                  >
-                    {deletingId === photo.id ? "Deleting…" : "Delete"}
-                  </Button>
+                  />
                 </div>
               </div>
             </div>

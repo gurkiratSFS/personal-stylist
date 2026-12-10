@@ -83,16 +83,16 @@ export default async function WardrobeCombinationsPage({
 
       {!visionReady ? <WardrobeSetupRequired /> : null}
 
+      <GenerateCombinationsForm
+        readyCount={readyItems.length}
+        visionReady={visionReady}
+      />
+
       <PracticeNudge
         title="Log wardrobe practice"
         body="Saving a new combination can complete an active wardrobe challenge automatically."
         href="/habits"
         ctaLabel="See today’s focus"
-      />
-
-      <GenerateCombinationsForm
-        readyCount={readyItems.length}
-        visionReady={visionReady}
       />
 
       <CombinationBuilder items={readyItems} visionReady={visionReady} />

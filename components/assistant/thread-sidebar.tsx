@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
-  createConversationAction,
   deleteConversationAction,
+  loadConversationsPageAction,
   pinConversationAction,
   renameConversationAction,
 } from "@/app/assistant/actions";
@@ -22,21 +22,36 @@ export type ThreadSummary = {
 };
 
 export function ThreadSidebar({
-  conversations,
+  conversations: initialConversations,
   activeId,
   basePath,
+  hasMore: initialHasMore = false,
   onNavigate,
+  onNewDraft,
 }: {
   conversations: ThreadSummary[];
   activeId: string;
   basePath: "/home" | "/assistant";
+  hasMore?: boolean;
   onNavigate?: () => void;
+  onNewDraft?: () => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [conversations, setConversations] = useState(initialConversations);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [offset, setOffset] = useState(initialConversations.length);
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const loadingMoreRef = useRef(false);
+
+  useEffect(() => {
+    setConversations(initialConversations);
+    setHasMore(initialHasMore);
+    setOffset(initialConversations.length);
+  }, [initialConversations, initialHasMore]);
 
   useEffect(() => {
     if (editingId) renameInputRef.current?.focus();
@@ -48,12 +63,9 @@ export function ThreadSidebar({
   }
 
   function onNew() {
-    startTransition(async () => {
-      const created = await createConversationAction();
-      onNavigate?.();
-      router.push(`${basePath}?c=${created.id}`);
-      router.refresh();
-    });
+    onNavigate?.();
+    onNewDraft?.();
+    router.push(basePath);
   }
 
   function startRename(thread: ThreadSummary) {
@@ -70,7 +82,33 @@ export function ThreadSidebar({
     startTransition(async () => {
       await renameConversationAction(threadId, next);
       setEditingId(null);
+      setConversations((current) =>
+        current.map((thread) =>
+          thread.id === threadId ? { ...thread, title: next } : thread,
+        ),
+      );
       router.refresh();
+    });
+  }
+
+  function loadMore() {
+    if (!hasMore || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    startTransition(async () => {
+      try {
+        const page = await loadConversationsPageAction(offset);
+        setConversations((current) => {
+          const seen = new Set(current.map((item) => item.id));
+          return [
+            ...current,
+            ...page.items.filter((item) => !seen.has(item.id)),
+          ];
+        });
+        setOffset(page.nextOffset);
+        setHasMore(page.hasMore);
+      } finally {
+        loadingMoreRef.current = false;
+      }
     });
   }
 
@@ -88,7 +126,19 @@ export function ThreadSidebar({
           New
         </button>
       </div>
-      <ul className="min-h-0 min-w-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto p-2">
+      <ul
+        ref={listRef}
+        className="min-h-0 min-w-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto p-2"
+        onScroll={(event) => {
+          const target = event.currentTarget;
+          if (
+            target.scrollTop + target.clientHeight >=
+            target.scrollHeight - 48
+          ) {
+            loadMore();
+          }
+        }}
+      >
         {conversations.map((thread) => {
           const active = thread.id === activeId;
           return (
@@ -223,6 +273,11 @@ export function ThreadSidebar({
             </li>
           );
         })}
+        {hasMore ? (
+          <li className="px-2 py-2 text-center text-xs text-muted-foreground">
+            {pending ? "Loading…" : "Scroll for older chats"}
+          </li>
+        ) : null}
       </ul>
     </aside>
   );

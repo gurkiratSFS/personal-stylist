@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { ColorCorrectionForm } from "@/components/color/color-correction-form";
+import { ColorSourcePhoto } from "@/components/color/color-source-photo";
 import { PaletteSwatches } from "@/components/color/palette-swatches";
 import { PracticeNudge } from "@/components/habits/practice-nudge";
 import { buttonVariants } from "@/components/ui/button";
@@ -40,6 +41,8 @@ export default async function ColorResultsPage() {
   }
 
   const { effective } = profile;
+  const undertoneLabel =
+    labelFor(COLOR_UNDERTONES, effective.undertone) ?? "your";
   const tips = Array.isArray(
     (profile.user_corrections as { clothing_tips?: unknown })?.clothing_tips,
   )
@@ -54,23 +57,29 @@ export default async function ColorResultsPage() {
         href="/habits/challenges"
         ctaLabel="Browse color practice"
       />
-      <div className="space-y-3">
-        <p className="text-xs tracking-[0.18em] text-accent uppercase">Adjust colors</p>
-        <h1 className="font-display text-4xl tracking-tight">
-          {labelFor(COLOR_UNDERTONES, effective.undertone)} coloring
-        </h1>
-        <p className="max-w-2xl text-muted-foreground">
-          {undertoneDescription(effective.undertone)}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {effective.undertoneSource === "override"
-            ? "Using the coloring you confirmed."
-            : "Using the estimate from your photo."}
-          {effective.confidence ? ` Confidence: ${effective.confidence}.` : ""}
-        </p>
-        {effective.summary ? (
-          <p className="max-w-2xl text-muted-foreground">{effective.summary}</p>
-        ) : null}
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <ColorSourcePhoto
+          src={profile.sourcePhotoUrl}
+          undertoneLabel={undertoneLabel}
+        />
+        <div className="space-y-3">
+          <p className="text-xs tracking-[0.18em] text-accent uppercase">Adjust colors</p>
+          <h1 className="font-display text-4xl tracking-tight">
+            {undertoneLabel} coloring
+          </h1>
+          <p className="max-w-2xl text-muted-foreground">
+            {undertoneDescription(effective.undertone)}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {effective.undertoneSource === "override"
+              ? "Using the coloring you confirmed."
+              : "Using the estimate from your photo."}
+            {effective.confidence ? ` Confidence: ${effective.confidence}.` : ""}
+          </p>
+          {effective.summary ? (
+            <p className="max-w-2xl text-muted-foreground">{effective.summary}</p>
+          ) : null}
+        </div>
       </div>
 
       <section className="space-y-4">

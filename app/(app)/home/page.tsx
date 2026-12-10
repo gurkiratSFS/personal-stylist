@@ -2,14 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 
-import { AssistantWorkspace } from "@/components/assistant/assistant-workspace";
-import { ChatViewport } from "@/components/assistant/chat-viewport";
+import { AssistantEntryBar } from "@/components/home/assistant-entry-bar";
 import { DailyPulseCard } from "@/components/habits/daily-pulse-card";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
-import { loadFreshWorkspace } from "@/lib/assistant/service";
 import { COLOR_UNDERTONES } from "@/lib/color/options";
-import { isChatConfigured } from "@/lib/env";
 import {
   buildDailyPulse,
   ensureStarterChallengeEnrollment,
@@ -62,14 +59,13 @@ export default async function HomePage() {
   } catch {
     // Pulse path also retries; never block Home on enroll failure.
   }
-  const [profile, style, insights, freshTrends, shoppingRecs, workspace] =
+  const [profile, style, insights, freshTrends, shoppingRecs] =
     await Promise.all([
       getProfileForUser(user.id),
       getStyleProfileForUser(user.id),
       getHomeInsights(user.id),
       listFreshTrendsForHome(4),
       listRecommendationsForUser(user.id, 4),
-      loadFreshWorkspace(user.id),
     ]);
   const pulse = await buildDailyPulse({
     userId: user.id,
@@ -110,19 +106,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <ChatViewport size="home">
-        <AssistantWorkspace
-          basePath="/home"
-          chatReady={isChatConfigured()}
-          showSidebar={false}
-          conversations={workspace.conversations}
-          conversation={workspace.conversation}
-          messages={workspace.messages}
-          feedback={workspace.feedback}
-        />
-      </ChatViewport>
-
       <div className="mx-auto max-w-6xl space-y-10">
+      <AssistantEntryBar />
       {!essentialsComplete ? (
         <section className="flex flex-col gap-4 rounded-[1.4rem] border border-accent/30 bg-mist px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="space-y-1">
