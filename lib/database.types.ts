@@ -663,6 +663,7 @@ export type Database = {
         Row: {
           created_at: string
           current_streak: number
+          growth_feature_opt_in: boolean
           last_activity_on: string | null
           leaderboard_opt_in: boolean
           level: number
@@ -675,6 +676,7 @@ export type Database = {
         Insert: {
           created_at?: string
           current_streak?: number
+          growth_feature_opt_in?: boolean
           last_activity_on?: string | null
           leaderboard_opt_in?: boolean
           level?: number
@@ -686,12 +688,123 @@ export type Database = {
         Update: {
           created_at?: string
           current_streak?: number
+          growth_feature_opt_in?: boolean
           last_activity_on?: string | null
           leaderboard_opt_in?: boolean
           level?: number
           longest_streak?: number
           points?: number
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      featured_growth_stories: {
+        Row: {
+          approved_at: string | null
+          blurb: string
+          created_at: string
+          display_name: string
+          id: string
+          is_active: boolean
+          share_card_id: string | null
+          stats: Json
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          blurb: string
+          created_at?: string
+          display_name: string
+          id?: string
+          is_active?: boolean
+          share_card_id?: string | null
+          stats?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          approved_at?: string | null
+          blurb?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          is_active?: boolean
+          share_card_id?: string | null
+          stats?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "featured_growth_stories_share_card_id_fkey"
+            columns: ["share_card_id"]
+            isOneToOne: false
+            referencedRelation: "share_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monthly_recaps: {
+        Row: {
+          created_at: string
+          highlights: string[]
+          id: string
+          period_key: string
+          stats: Json
+          user_id: string
+          viewed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          highlights?: string[]
+          id?: string
+          period_key: string
+          stats?: Json
+          user_id: string
+          viewed_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          highlights?: string[]
+          id?: string
+          period_key?: string
+          stats?: Json
+          user_id?: string
+          viewed_at?: string | null
+        }
+        Relationships: []
+      }
+      share_cards: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: string
+          payload: Json
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind: string
+          payload?: Json
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          payload?: Json
+          token?: string
           user_id?: string
         }
         Relationships: []
@@ -1792,6 +1905,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_milestones: {
+        Row: {
+          code: string
+          earned_at: string
+          id: string
+          meta: Json
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          earned_at?: string
+          id?: string
+          meta?: Json
+          user_id: string
+        }
+        Update: {
+          code?: string
+          earned_at?: string
+          id?: string
+          meta?: Json
+          user_id?: string
+        }
+        Relationships: []
       }
       user_feedback: {
         Row: {

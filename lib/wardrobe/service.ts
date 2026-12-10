@@ -126,6 +126,19 @@ export async function registerWardrobeItem(
     .single();
 
   if (error) throw new Error(error.message);
+
+  try {
+    const { syncWardrobeMilestones } = await import("@/lib/growth/award");
+    await syncWardrobeMilestones(viewerId);
+  } catch (milestoneError) {
+    console.warn(
+      "[growth-milestone] wardrobe",
+      milestoneError instanceof Error
+        ? milestoneError.message
+        : milestoneError,
+    );
+  }
+
   return data;
 }
 

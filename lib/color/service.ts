@@ -376,6 +376,18 @@ export async function processColorAnalysisJob(jobId: string) {
       );
     }
 
+    try {
+      const { awardColorLocked } = await import("@/lib/growth/award");
+      await awardColorLocked(job.user_id);
+    } catch (milestoneError) {
+      console.warn(
+        "[growth-milestone] color_locked",
+        milestoneError instanceof Error
+          ? milestoneError.message
+          : milestoneError,
+      );
+    }
+
     return { ok: true as const, colorProfileId: profileId };
   } catch (error) {
     const message =

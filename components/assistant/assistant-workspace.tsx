@@ -11,6 +11,7 @@ import {
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 
 import {
   createConversationAction,
@@ -128,9 +129,14 @@ export function AssistantWorkspace({
   const [busy, setBusy] = useState(false);
   const [localMessages, setLocalMessages] =
     useState<StoredMessage[]>(initialMessages);
+  const [portalReady, setPortalReady] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
 
   useEffect(() => {
     setActiveConversation(conversation);
@@ -165,6 +171,40 @@ export function AssistantWorkspace({
     // Scroll only inside the chat pane — never the page (avoids Home jumping down).
     pane.scrollTo({ top: pane.scrollHeight, behavior: "smooth" });
   }, [localMessages, streamingText, toolStatus]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setDrawerOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [drawerOpen]);
+
+  const sidebarProps = {
+    conversations,
+    activeId: activeConversation.id,
+    basePath,
+    hasMore: hasMoreConversations,
+    onNewDraft: () => {
+      setDraftMode(true);
+      setActiveConversation({
+        id: DRAFT_CONVERSATION_ID,
+        title: "New chat",
+        pinned_at: null,
+        last_message_at: new Date(0).toISOString(),
+      });
+      setLocalMessages([]);
+      setInput("");
+      setPendingFiles([]);
+      setError(null);
+    },
+  } as const;
 
   const feedbackMap = useMemo(() => {
     const map = new Map<string, "up" | "down">();
@@ -392,8 +432,41 @@ export function AssistantWorkspace({
         className,
       )}
     >
+      {showSidebar &&
+      drawerOpen &&
+      portalReady &&
+      typeof document !== "undefined"
+        ? createPortal(
+            <div className="fixed inset-0 z-[100] md:hidden">
+              <button
+                type="button"
+                className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
+                aria-label="Close chats"
+                onClick={() => setDrawerOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Chat history"
+                className={cn(
+                  "absolute inset-y-0 left-0 z-10 flex w-[min(20rem,88vw)] flex-col overflow-hidden",
+                  "border-r border-border bg-background shadow-[0_24px_64px_-16px_rgba(0,0,0,0.4)]",
+                  "animate-in fade-in slide-in-from-left-6 duration-200",
+                )}
+              >
+                <ThreadSidebar
+                  {...sidebarProps}
+                  onNavigate={() => setDrawerOpen(false)}
+                  onClose={() => setDrawerOpen(false)}
+                />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+
       {showSidebar && drawerOpen ? (
-        <div className="absolute inset-0 z-30">
+        <div className="absolute inset-0 z-30 hidden md:block">
           <button
             type="button"
             className="absolute inset-0 bg-transparent"
@@ -410,41 +483,43 @@ export function AssistantWorkspace({
             )}
           >
             <ThreadSidebar
-              conversations={conversations}
-              activeId={activeConversation.id}
-              basePath={basePath}
-              hasMore={hasMoreConversations}
+              {...sidebarProps}
               onNavigate={() => setDrawerOpen(false)}
-              onNewDraft={() => {
-                setDraftMode(true);
-                setActiveConversation({
-                  id: DRAFT_CONVERSATION_ID,
-                  title: "New chat",
-                  pinned_at: null,
-                  last_message_at: new Date(0).toISOString(),
-                });
-                setLocalMessages([]);
-                setInput("");
-                setPendingFiles([]);
-                setError(null);
-              }}
             />
           </div>
         </div>
       ) : null}
 
-      <section className="flex h-[70svh] min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3 md:px-4">
           {showSidebar ? (
-            <button
-              type="button"
-              className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }))}
-              onClick={() => setDrawerOpen((open) => !open)}
-              aria-label={drawerOpen ? "Close chats" : "Open chats"}
-              aria-expanded={drawerOpen}
-            >
-              <Menu />
-            </button>
+            <>
+              <button
+                type="button"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "gap-1.5 md:hidden",
+                )}
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open chats"
+                aria-expanded={drawerOpen}
+              >
+                <Menu className="size-4" />
+                Chats
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                  "hidden md:inline-flex",
+                )}
+                onClick={() => setDrawerOpen((open) => !open)}
+                aria-label={drawerOpen ? "Close chats" : "Open chats"}
+                aria-expanded={drawerOpen}
+              >
+                <Menu />
+              </button>
+            </>
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-foreground">
@@ -619,7 +694,7 @@ export function AssistantWorkspace({
                 {error}
               </div>
             ) : null}
-            <div className="flex items-end gap-2 rounded-2xl border border-border bg-card px-2 py-2 shadow-sm">
+            <div className="flex items-end gap-2 rounded-2xl border border-border bg-card px-2 pb-2 shadow-sm">
               <label
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "icon" }),
@@ -664,7 +739,7 @@ export function AssistantWorkspace({
                 }}
                 rows={1}
                 placeholder="Message Dailoom…"
-                className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                className="pt-4! max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground"
                 disabled={busy}
               />
               <button

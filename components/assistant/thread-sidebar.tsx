@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { MoreHorizontal, Pencil, Pin, Plus, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Pin, Plus, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
@@ -28,6 +28,7 @@ export function ThreadSidebar({
   hasMore: initialHasMore = false,
   onNavigate,
   onNewDraft,
+  onClose,
 }: {
   conversations: ThreadSummary[];
   activeId: string;
@@ -35,6 +36,8 @@ export function ThreadSidebar({
   hasMore?: boolean;
   onNavigate?: () => void;
   onNewDraft?: () => void;
+  /** Mobile drawer close control in the sidebar header. */
+  onClose?: () => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -116,15 +119,27 @@ export function ThreadSidebar({
     <aside className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-transparent">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/50 px-3 py-3">
         <p className="font-heading text-sm tracking-wide text-ink">Chats</p>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={onNew}
-          className={cn(buttonVariants({ size: "sm" }), "gap-1")}
-        >
-          <Plus className="size-3.5" />
-          New
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onNew}
+            className={cn(buttonVariants({ size: "sm" }), "gap-1")}
+          >
+            <Plus className="size-3.5" />
+            New
+          </button>
+          {onClose ? (
+            <button
+              type="button"
+              className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }))}
+              onClick={onClose}
+              aria-label="Close chats"
+            >
+              <X className="size-4" />
+            </button>
+          ) : null}
+        </div>
       </div>
       <ul
         ref={listRef}
@@ -139,6 +154,11 @@ export function ThreadSidebar({
           }
         }}
       >
+        {conversations.length === 0 ? (
+          <li className="px-2 py-6 text-center text-sm text-muted-foreground">
+            No saved chats yet. Send a message to start one.
+          </li>
+        ) : null}
         {conversations.map((thread) => {
           const active = thread.id === activeId;
           return (

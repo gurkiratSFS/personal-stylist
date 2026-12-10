@@ -456,6 +456,18 @@ export async function processOutfitAnalysisJob(jobId: string) {
       );
     }
 
+    try {
+      const { awardFirstAnalysis } = await import("@/lib/growth/award");
+      await awardFirstAnalysis(job.user_id);
+    } catch (milestoneError) {
+      console.warn(
+        "[growth-milestone] first_analysis",
+        milestoneError instanceof Error
+          ? milestoneError.message
+          : milestoneError,
+      );
+    }
+
     return { ok: true as const, analysisId: analysis.id };
   } catch (error) {
     const message =

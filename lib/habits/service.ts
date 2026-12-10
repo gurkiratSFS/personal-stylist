@@ -33,7 +33,7 @@ async function getProfileTimezone(userId: string): Promise<string> {
 }
 
 const HABIT_PROFILE_COLUMNS =
-  "user_id, points, level, current_streak, longest_streak, last_activity_on, leaderboard_opt_in, created_at, updated_at";
+  "user_id, points, level, current_streak, longest_streak, last_activity_on, leaderboard_opt_in, growth_feature_opt_in, created_at, updated_at";
 
 export async function ensureHabitProfile(userId: string) {
   const supabase = createServiceSupabaseClient();
@@ -199,23 +199,48 @@ async function recordActivityAndAwards(
     }
   }
 
+  const finalPoints = points + bonus;
+  const finalLevel = computeLevel(finalPoints);
+
   if (bonus > 0) {
-    const nextPoints = points + bonus;
     await supabase
       .from("habit_profiles")
       .update({
-        points: nextPoints,
-        level: computeLevel(nextPoints),
+        points: finalPoints,
+        level: finalLevel,
       })
       .eq("user_id", userId);
   }
 
+  let newMilestones: Array<{
+    code: string;
+    title: string;
+    celebration: string;
+  }> = [];
+  try {
+    const { syncPracticeMilestones } = await import("@/lib/growth/award");
+    newMilestones = await syncPracticeMilestones(userId, {
+      level: finalLevel,
+      current_streak: streak.current_streak,
+      challenges_completed:
+        (challengesCompleted ?? 0) + (countersExtra?.challenges_completed ?? 0),
+    });
+  } catch (milestoneError) {
+    console.warn(
+      "[growth-milestone] practice",
+      milestoneError instanceof Error
+        ? milestoneError.message
+        : milestoneError,
+    );
+  }
+
   return {
-    points: points + bonus,
-    level: computeLevel(points + bonus),
+    points: finalPoints,
+    level: finalLevel,
     current_streak: streak.current_streak,
     longest_streak: streak.longest_streak,
     new_achievements: newly.map((a) => a.code),
+    new_milestones: newMilestones,
   };
 }
 
@@ -671,6 +696,24 @@ export async function setLeaderboardOptIn(userId: string, optIn: boolean) {
     .update({ leaderboard_opt_in: optIn })
     .eq("user_id", userId);
   if (error) throw new HabitsError(error.message);
+}
+
+export async function setGrowthFeatureOptIn(userId: string, optIn: boolean) {
+  await ensureHabitProfile(userId);
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase
+    .from("habit_profiles")
+    .update({ growth_feature_opt_in: optIn })
+    .eq("user_id", userId);
+  if (error) throw new HabitsError(error.message);
+
+  if (!optIn) {
+    const admin = createServiceSupabaseClient();
+    await admin
+      .from("featured_growth_stories")
+      .update({ is_active: false })
+      .eq("user_id", userId);
+  }
 }
 
 export async function getLeaderboard(limit = 20) {

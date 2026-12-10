@@ -40,6 +40,11 @@ type Combo = {
   items: Array<ComboItem | null>;
 };
 
+type PendingAction = {
+  comboId: string;
+  kind: "tryOn" | "favorite" | "discard";
+};
+
 export function CombinationList({
   combinations,
   visionReady,
@@ -54,10 +59,16 @@ export function CombinationList({
     {},
   );
   const [previewError, setPreviewError] = useState<Record<string, string>>({});
-  const [pendingId, setPendingId] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [, startTransition] = useTransition();
 
   const selected = combinations.find((combo) => combo.id === selectedId) ?? null;
+
+  function isBusy(comboId: string, kind: PendingAction["kind"]) {
+    return (
+      pendingAction?.comboId === comboId && pendingAction.kind === kind
+    );
+  }
 
   useEffect(() => {
     if (!selected) return;
@@ -91,21 +102,27 @@ export function CombinationList({
       delete next[comboId];
       return next;
     });
-    setPendingId(comboId);
+    setPendingAction({ comboId, kind: "tryOn" });
     startTransition(async () => {
-      const result = await generateLookPreviewAction(comboId);
-      setPendingId(null);
-      if (result.error) {
-        setPreviewError((current) => ({ ...current, [comboId]: result.error! }));
-        return;
+      try {
+        const result = await generateLookPreviewAction(comboId);
+        if (result.error) {
+          setPreviewError((current) => ({
+            ...current,
+            [comboId]: result.error!,
+          }));
+          return;
+        }
+        if (result.previewUrl) {
+          setPreviewOverride((current) => ({
+            ...current,
+            [comboId]: result.previewUrl!,
+          }));
+        }
+        router.refresh();
+      } finally {
+        setPendingAction(null);
       }
-      if (result.previewUrl) {
-        setPreviewOverride((current) => ({
-          ...current,
-          [comboId]: result.previewUrl!,
-        }));
-      }
-      router.refresh();
     });
   }
 
@@ -113,19 +130,29 @@ export function CombinationList({
     const formData = new FormData();
     formData.set("combination_id", combo.id);
     formData.set("is_favorite", combo.is_favorite ? "false" : "true");
+    setPendingAction({ comboId: combo.id, kind: "favorite" });
     startTransition(async () => {
-      await toggleFavoriteCombinationAction(initial, formData);
-      router.refresh();
+      try {
+        await toggleFavoriteCombinationAction(initial, formData);
+        router.refresh();
+      } finally {
+        setPendingAction(null);
+      }
     });
   }
 
   function discard(combo: Combo) {
     const formData = new FormData();
     formData.set("combination_id", combo.id);
+    setPendingAction({ comboId: combo.id, kind: "discard" });
     startTransition(async () => {
-      await deleteCombinationAction(initial, formData);
-      setSelectedId(null);
-      router.refresh();
+      try {
+        await deleteCombinationAction(initial, formData);
+        setSelectedId(null);
+        router.refresh();
+      } finally {
+        setPendingAction(null);
+      }
     });
   }
 
@@ -135,7 +162,7 @@ export function CombinationList({
         {combinations.map((combo) => {
           const thumbs = combo.items.filter(Boolean).slice(0, 3) as ComboItem[];
           const tryOnUrl = previewFor(combo);
-          const cardBusy = isPending && pendingId === combo.id;
+          const cardBusy = isBusy(combo.id, "tryOn");
           return (
             <li key={combo.id}>
               <div className="overflow-hidden rounded-[1.1rem] border border-border bg-card transition-colors hover:border-accent/40">
@@ -231,7 +258,7 @@ export function CombinationList({
                       variant="outline"
                       size="sm"
                       className="h-8 w-full gap-1.5 text-xs"
-                      disabled={cardBusy || isPending}
+                      disabled={cardBusy}
                       onClick={() => createTryOn(combo.id)}
                     >
                       <Sparkles className="size-3.5" />
@@ -349,10 +376,10 @@ export function CombinationList({
                 {visionReady ? (
                   <Button
                     type="button"
-                    disabled={isPending}
+                    disabled={isBusy(selected.id, "tryOn")}
                     onClick={() => createTryOn(selected.id)}
                   >
-                    {isPending && pendingId === selected.id
+                    {isBusy(selected.id, "tryOn")
                       ? "Dressing mannequin…"
                       : previewFor(selected)
                         ? "Refresh try-on"
@@ -362,14 +389,18 @@ export function CombinationList({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={isPending}
+                  disabled={isBusy(selected.id, "favorite")}
                   onClick={() => toggleFavorite(selected)}
                 >
-                  {selected.is_favorite ? "Unfavorite" : "Favorite"}
+                  {isBusy(selected.id, "favorite")
+                    ? "Saving…"
+                    : selected.is_favorite
+                      ? "Unfavorite"
+                      : "Favorite"}
                 </Button>
                 <DeleteIconButton
                   label="Discard look"
-                  pending={isPending}
+                  pending={isBusy(selected.id, "discard")}
                   onClick={() => discard(selected)}
                 />
               </div>

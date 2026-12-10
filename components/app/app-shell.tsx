@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/app/app-sidebar";
 import { MobileNavDrawer } from "@/components/app/mobile-nav-drawer";
 import { SignOutButton } from "@/components/app/sign-out-button";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import { CelebrationHost } from "@/components/growth/celebration-host";
 import { getOptionalUser } from "@/lib/auth/session";
 import { getProfileForUser } from "@/lib/profile/service";
 
@@ -66,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }
       />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:h-svh">
+      <div className="flex h-svh min-h-0 min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-border bg-background/90 px-4 py-3 pr-[calc(1rem+var(--drawer-scrollbar-compensation,0px))] backdrop-blur md:hidden">
           <BrandLogo href="/home" variant="wordmark" className="text-base" />
           <Suspense
@@ -80,6 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="relative min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
+        <CelebrationHost />
       </div>
     </div>
   );

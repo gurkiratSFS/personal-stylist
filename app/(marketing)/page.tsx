@@ -7,6 +7,7 @@ import { AudienceSection } from "@/components/marketing/audience-section";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqSection } from "@/components/marketing/faq-section";
 import { LandingHero } from "@/components/marketing/landing-hero";
+import { GrowthStories } from "@/components/marketing/growth-stories";
 import { PracticeShowcase } from "@/components/marketing/practice-showcase";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
@@ -179,6 +180,10 @@ export default function LandingPage() {
 
       <Suspense fallback={<PracticeShowcaseFallback />}>
         <PracticeShowcase />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <GrowthStories />
       </Suspense>
 
       <AudienceSection

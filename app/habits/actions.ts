@@ -44,6 +44,7 @@ function revalidateHabits() {
   revalidatePath("/habits/challenges");
   revalidatePath("/habits/reminders");
   revalidatePath("/habits/goals");
+  revalidatePath("/habits/growth");
   revalidatePath("/habits/progress");
   revalidatePath("/home");
 }

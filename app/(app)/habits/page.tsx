@@ -54,6 +54,10 @@ export default async function HabitsTodayPage() {
             Goals
           </Link>
           <span className="text-muted-foreground">·</span>
+          <Link href="/habits/growth" className="underline">
+            Growth
+          </Link>
+          <span className="text-muted-foreground">·</span>
           <Link href="/habits/progress" className="underline">
             Progress
           </Link>

@@ -777,12 +777,33 @@ export function createAssistantTools(userId: string) {
     }),
 
     get_user_progress: tool({
-      description: "Retrieve habit progress, streak, and achievements.",
+      description:
+        "Retrieve habit progress, streak, achievements, and growth journey links.",
       inputSchema: z.object({}),
       execute: async () => {
         try {
           const progress = await getProgressSnapshot(userId);
-          return { ok: true, progress, href: "/habits" };
+          const { createServiceSupabaseClient } = await import(
+            "@/lib/supabase/admin"
+          );
+          const supabase = createServiceSupabaseClient();
+          const { data: latestWrap } = await supabase
+            .from("monthly_recaps")
+            .select("period_key")
+            .eq("user_id", userId)
+            .order("period_key", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          return {
+            ok: true,
+            progress,
+            href: "/habits",
+            growthHref: "/habits/growth",
+            latestWrapPeriod: latestWrap?.period_key ?? null,
+            latestWrapHref: latestWrap
+              ? `/habits/growth/wraps/${latestWrap.period_key}`
+              : null,
+          };
         } catch (error) {
           return toolError(error);
         }
