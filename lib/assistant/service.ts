@@ -6,6 +6,7 @@ import {
   isOwnedChatAttachmentPath,
 } from "@/lib/assistant/access";
 import {
+  CHAT_MODEL_HISTORY_LIMIT,
   CONVERSATIONS_PAGE_SIZE,
   DRAFT_CONVERSATION_ID,
 } from "@/lib/assistant/constants";
@@ -203,6 +204,28 @@ export async function listMessages(userId: string, conversationId: string) {
 
   if (error) throw new Error(error.message);
   return data ?? [];
+}
+
+/** Newest `limit` messages, returned oldest→newest for model context. */
+export async function listRecentMessages(
+  userId: string,
+  conversationId: string,
+  limit = CHAT_MODEL_HISTORY_LIMIT,
+) {
+  const conversation = await getConversation(userId, conversationId);
+  if (!conversation) throw new Error("Conversation not found.");
+
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .select(MESSAGE_COLUMNS)
+    .eq("conversation_id", conversationId)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(error.message);
+  return (data ?? []).slice().reverse();
 }
 
 export async function appendMessage(userId: string, input: AppendMessageInput) {
@@ -417,13 +440,28 @@ export async function loadWorkspace(userId: string, conversationId?: string) {
     listFeedbackForConversation(userId, active.id),
   ]);
 
+  const messagesWithUrls = await Promise.all(
+    messages.map(async (message) => {
+      const attachments = Array.isArray(message.attachments)
+        ? (message.attachments as ChatAttachment[])
+        : [];
+      if (!attachments.length) return message;
+      try {
+        const withUrls = await resolveAttachmentUrls(userId, attachments);
+        return { ...message, attachments: withUrls };
+      } catch {
+        return message;
+      }
+    }),
+  );
+
   return {
     conversations:
       conversations.some((c) => c.id === active!.id)
         ? conversations
         : [active, ...conversations],
     conversation: active,
-    messages,
+    messages: messagesWithUrls,
     feedback,
     hasMoreConversations: total > conversations.length,
   };

@@ -1,11 +1,12 @@
 import type { UIMessage } from "ai";
 
 import { streamAssistantReply } from "@/lib/assistant/chat/stream";
+import { CHAT_MODEL_HISTORY_LIMIT } from "@/lib/assistant/constants";
 import { chatStreamRequestSchema } from "@/lib/assistant/schemas";
 import {
   appendMessage,
   getConversation,
-  listMessages,
+  listRecentMessages,
   signChatAttachment,
   type ChatAttachment,
 } from "@/lib/assistant/service";
@@ -24,6 +25,43 @@ function asAttachments(value: unknown): ChatAttachment[] {
       typeof (entry as { mime_type?: unknown }).mime_type === "string"
     );
   }) as ChatAttachment[];
+}
+
+function attachmentIdSet(attachments: Array<{ id: string }>) {
+  return new Set(attachments.map((item) => item.id));
+}
+
+function sameAttachmentIds(
+  left: Array<{ id: string }>,
+  right: Array<{ id: string }>,
+) {
+  if (left.length !== right.length) return false;
+  const rightIds = attachmentIdSet(right);
+  return left.every((item) => rightIds.has(item.id));
+}
+
+async function signFileParts(
+  userId: string,
+  attachments: Array<{
+    storage_path: string;
+    mime_type: string;
+  }>,
+): Promise<UIMessage["parts"]> {
+  const signed = await Promise.all(
+    attachments.map(async (attachment) => {
+      try {
+        const url = await signChatAttachment(userId, attachment.storage_path);
+        return {
+          type: "file" as const,
+          mediaType: attachment.mime_type || "image/jpeg",
+          url,
+        };
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return signed.filter((part): part is NonNullable<typeof part> => Boolean(part));
 }
 
 function extractText(message: UIMessage) {
@@ -72,34 +110,68 @@ export async function POST(request: Request) {
     return Response.json({ error: "Conversation not found." }, { status: 404 });
   }
 
-  const history = await listMessages(user.id, conversation.id);
-  const uiMessages: UIMessage[] = [];
+  const history = await listRecentMessages(
+    user.id,
+    conversation.id,
+    CHAT_MODEL_HISTORY_LIMIT,
+  );
 
-  for (const row of history) {
-    if (row.role !== "user" && row.role !== "assistant") continue;
-    const attachments = asAttachments(row.attachments);
+  const historyRows = history.filter(
+    (row) => row.role === "user" || row.role === "assistant",
+  );
+
+  // Sign every attachment in the recent window in parallel.
+  const signedByRow = await Promise.all(
+    historyRows.map(async (row) => {
+      const attachments = asAttachments(row.attachments);
+      const fileParts = await signFileParts(user.id, attachments);
+      return { row, attachments, fileParts };
+    }),
+  );
+
+  const uiMessages: UIMessage[] = [];
+  for (const { row, fileParts } of signedByRow) {
     const parts: UIMessage["parts"] = [];
     if (row.content?.trim()) {
       parts.push({ type: "text", text: row.content });
     }
-    for (const attachment of attachments) {
-      try {
-        const url = await signChatAttachment(user.id, attachment.storage_path);
-        parts.push({
-          type: "file",
-          mediaType: attachment.mime_type || "image/jpeg",
-          url,
-        });
-      } catch {
-        // skip broken attachments
-      }
-    }
+    parts.push(...fileParts);
     if (!parts.length) continue;
     uiMessages.push({
       id: row.id,
-      role: row.role,
+      role: row.role as "user" | "assistant",
       parts,
     });
+  }
+
+  const latestText = parsed.data.message.trim();
+  const latestAttachments = parsed.data.attachments;
+  const lastHistory = signedByRow[signedByRow.length - 1];
+  const alreadyPersisted =
+    lastHistory &&
+    lastHistory.row.role === "user" &&
+    (lastHistory.row.content ?? "").trim() === latestText &&
+    sameAttachmentIds(lastHistory.attachments, latestAttachments);
+
+  if (!alreadyPersisted && (latestText || latestAttachments.length)) {
+    const fileParts = await signFileParts(user.id, latestAttachments);
+    const parts: UIMessage["parts"] = [];
+    if (latestText) {
+      parts.push({ type: "text", text: latestText });
+    }
+    parts.push(...fileParts);
+    if (parts.length) {
+      uiMessages.push({
+        id: `request-${crypto.randomUUID()}`,
+        role: "user",
+        parts,
+      });
+    }
+  }
+
+  // Keep model context within the window even after appending the live turn.
+  while (uiMessages.length > CHAT_MODEL_HISTORY_LIMIT) {
+    uiMessages.shift();
   }
 
   if (!uiMessages.length) {

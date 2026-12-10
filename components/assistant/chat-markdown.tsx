@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { cn } from "@/lib/utils";
 
 export function ChatMarkdown({
@@ -12,6 +14,10 @@ export function ChatMarkdown({
   children: string;
   className?: string;
 }) {
+  const [viewer, setViewer] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
+
   return (
     <div
       className={cn(
@@ -44,10 +50,38 @@ export function ChatMarkdown({
               {linkChildren}
             </a>
           ),
+          img: ({ src, alt }) => {
+            if (!src || typeof src !== "string") return null;
+            const label = alt || "Chat image";
+            return (
+              <button
+                type="button"
+                onClick={() => setViewer({ src, alt: label })}
+                className="my-2 block max-w-full overflow-hidden rounded-xl border border-border bg-background/60 p-1 text-left"
+                aria-label={`View ${label}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={src}
+                  alt={label}
+                  className="max-h-72 w-auto max-w-full object-contain"
+                  loading="lazy"
+                />
+              </button>
+            );
+          },
         }}
       >
         {children}
       </ReactMarkdown>
+      {viewer ? (
+        <PhotoViewer
+          src={viewer.src}
+          alt={viewer.alt}
+          open
+          onClose={() => setViewer(null)}
+        />
+      ) : null}
     </div>
   );
 }

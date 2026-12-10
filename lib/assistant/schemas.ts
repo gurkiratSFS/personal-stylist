@@ -48,11 +48,25 @@ export const chatAttachmentUploadSchema = z.object({
   bytes: z.number().int().positive().max(50 * 1024 * 1024).optional(),
 });
 
-export const chatStreamRequestSchema = z.object({
-  conversation_id: z.uuid(),
-  message: z.string().trim().max(8000).optional(),
-  attachment_ids: z.array(z.uuid()).max(4).default([]),
+export const chatStreamAttachmentSchema = z.object({
+  id: z.string().uuid(),
+  storage_path: z.string().min(1).max(500),
+  mime_type: z.string().min(1).max(100),
+  filename: z.string().min(1).max(120).optional(),
 });
+
+export const chatStreamRequestSchema = z
+  .object({
+    conversation_id: z.uuid(),
+    message: z.string().trim().max(8000).default(""),
+    attachments: z.array(chatStreamAttachmentSchema).max(4).default([]),
+    /** @deprecated Prefer `attachments`; kept for older clients. */
+    attachment_ids: z.array(z.uuid()).max(4).default([]),
+  })
+  .refine(
+    (value) => value.message.trim().length > 0 || value.attachments.length > 0,
+    { message: "Message or attachments required." },
+  );
 
 export type ChatAttachment = z.infer<typeof chatAttachmentSchema>;
 export type AppendMessageInput = z.infer<typeof appendMessageSchema>;

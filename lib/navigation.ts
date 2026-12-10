@@ -34,13 +34,13 @@ export type UpcomingNavItem = NavItem & {
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { href: "/home", label: "Home", available: true, icon: Home },
   { href: "/analyze", label: "Analyze", available: true, icon: ScanSearch },
+  { href: "/assistant", label: "Assistant", available: true, icon: MessageSquare },
   { href: "/wardrobe", label: "Wardrobe", available: true, icon: Shirt },
   { href: "/color", label: "Color", available: true, icon: Palette },
   { href: "/grooming", label: "Grooming", available: true, icon: Scissors },
   { href: "/habits", label: "Habits", available: true, icon: Target },
   { href: "/discover", label: "Discover", available: true, icon: Compass },
   { href: "/shopping", label: "Shopping", available: true, icon: ShoppingBag },
-  { href: "/assistant", label: "Assistant", available: true, icon: MessageSquare },
   { href: "/profile", label: "Profile", available: true, icon: UserRound },
 ];
 

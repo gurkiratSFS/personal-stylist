@@ -8,7 +8,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
@@ -18,6 +17,7 @@ import {
   persistUserMessageAction,
   prepareChatAttachmentAction,
 } from "@/app/assistant/actions";
+import { ChatImageGrid } from "@/components/assistant/chat-image-grid";
 import { ChatMarkdown } from "@/components/assistant/chat-markdown";
 import { FeedbackButtons } from "@/components/assistant/feedback-buttons";
 import {
@@ -28,6 +28,7 @@ import {
   ThreadSidebar,
   type ThreadSummary,
 } from "@/components/assistant/thread-sidebar";
+import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { buttonVariants } from "@/components/ui/button";
 import { DRAFT_CONVERSATION_ID } from "@/lib/assistant/constants";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ type StoredMessage = {
   content: string;
   attachments: unknown;
   tool_calls: unknown;
+  tool_results?: unknown;
   created_at: string;
 };
 
@@ -54,24 +56,22 @@ type PendingAttachment = {
   previewUrl: string;
 };
 
-function attachmentList(value: unknown) {
-  if (!Array.isArray(value)) return [] as Array<{
-    id: string;
-    storage_path: string;
-    mime_type: string;
-    filename?: string;
-  }>;
+type ChatAttachmentView = {
+  id: string;
+  storage_path: string;
+  mime_type: string;
+  filename?: string;
+  url?: string;
+};
+
+function attachmentList(value: unknown): ChatAttachmentView[] {
+  if (!Array.isArray(value)) return [];
   return value.filter(
     (entry) =>
       entry &&
       typeof entry === "object" &&
       typeof (entry as { storage_path?: unknown }).storage_path === "string",
-  ) as Array<{
-    id: string;
-    storage_path: string;
-    mime_type: string;
-    filename?: string;
-  }>;
+  ) as ChatAttachmentView[];
 }
 
 function toolLabels(value: unknown) {
@@ -87,6 +87,47 @@ function toolLabels(value: unknown) {
       return typeof name === "string" ? name.replace(/_/g, " ") : null;
     })
     .filter(Boolean) as string[];
+}
+
+function collectImageUrls(value: unknown, into: string[]) {
+  if (!value) return;
+  if (typeof value === "string") {
+    if (/^https?:\/\//i.test(value) && /\.(png|jpe?g|webp|gif)(\?|$)/i.test(value)) {
+      into.push(value);
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectImageUrls(item, into);
+    return;
+  }
+  if (typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    for (const key of ["image_url", "imageUrl", "url", "src", "thumbnail_url"]) {
+      const candidate = record[key];
+      if (typeof candidate === "string" && /^https?:\/\//i.test(candidate)) {
+        if (
+          key !== "url" ||
+          /\.(png|jpe?g|webp|gif)(\?|$)/i.test(candidate) ||
+          /\/images?\//i.test(candidate) ||
+          candidate.includes("media-amazon") ||
+          candidate.includes("pinimg") ||
+          candidate.includes("ytimg")
+        ) {
+          into.push(candidate);
+        }
+      }
+    }
+    for (const nested of Object.values(record)) {
+      if (nested && typeof nested === "object") collectImageUrls(nested, into);
+    }
+  }
+}
+
+function toolImageUrls(...sources: unknown[]) {
+  const urls: string[] = [];
+  for (const source of sources) collectImageUrls(source, urls);
+  return [...new Set(urls)].slice(0, 8);
 }
 
 export function AssistantWorkspace({
@@ -123,6 +164,10 @@ export function AssistantWorkspace({
     isDraft || conversation.id === DRAFT_CONVERSATION_ID,
   );
   const [pendingFiles, setPendingFiles] = useState<PendingAttachment[]>([]);
+  const [previewViewer, setPreviewViewer] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
   const [streamingText, setStreamingText] = useState("");
   const [toolStatus, setToolStatus] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -255,11 +300,12 @@ export function AssistantWorkspace({
     }
 
     const attachments = pendingFiles.map(
-      ({ id, storage_path, mime_type, filename }) => ({
+      ({ id, storage_path, mime_type, filename, previewUrl }) => ({
         id,
         storage_path,
         mime_type,
         filename,
+        url: previewUrl,
       }),
     );
     const optimisticId = `local-${crypto.randomUUID()}`;
@@ -269,6 +315,7 @@ export function AssistantWorkspace({
       content: text,
       attachments,
       tool_calls: [],
+      tool_results: [],
       created_at: new Date().toISOString(),
     };
 
@@ -281,28 +328,82 @@ export function AssistantWorkspace({
     setToolStatus([]);
     setBusy(true);
 
+    const abort = new AbortController();
+    let persistSucceeded = false;
+
     try {
       const conversationId = await ensureConversationId();
-      const saved = await persistUserMessageAction({
+
+      const streamAttachments = attachments.map(
+        ({ id, storage_path, mime_type, filename }) => ({
+          id,
+          storage_path,
+          mime_type,
+          filename,
+        }),
+      );
+
+      const persistPromise = persistUserMessageAction({
         conversation_id: conversationId,
         content: text,
         attachments,
-      });
-      setLocalMessages((prev) =>
-        prev.map((message) =>
-          message.id === optimisticId ? (saved as StoredMessage) : message,
-        ),
-      );
+      })
+        .then((saved) => {
+          persistSucceeded = true;
+          setLocalMessages((prev) =>
+            prev.map((message) => {
+              if (message.id !== optimisticId) return message;
+              const prior = attachmentList(message.attachments);
+              const urlById = new Map(
+                prior.map((item) => [item.id, item.url] as const),
+              );
+              const savedAttachments = attachmentList(
+                (saved as StoredMessage).attachments,
+              ).map((item) => ({
+                ...item,
+                url: item.url || urlById.get(item.id),
+              }));
+              return {
+                ...(saved as StoredMessage),
+                attachments: savedAttachments,
+              };
+            }),
+          );
+          return saved;
+        })
+        .catch((error) => {
+          abort.abort();
+          throw error instanceof Error
+            ? error
+            : new Error("Failed to save your message.");
+        });
 
-      const response = await fetch("/api/assistant/chat", {
+      const responsePromise = fetch("/api/assistant/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: abort.signal,
         body: JSON.stringify({
           conversation_id: conversationId,
           message: text,
-          attachment_ids: attachments.map((a) => a.id),
+          attachments: streamAttachments,
+          attachment_ids: streamAttachments.map((a) => a.id),
         }),
       });
+
+      // Start stream without waiting on persist; fail the turn if persist rejects.
+      const [persistOutcome, response] = await Promise.all([
+        persistPromise.then(
+          () => ({ ok: true as const }),
+          (error: unknown) => ({ ok: false as const, error }),
+        ),
+        responsePromise,
+      ]);
+
+      if (!persistOutcome.ok) {
+        throw persistOutcome.error instanceof Error
+          ? persistOutcome.error
+          : new Error("Failed to save your message.");
+      }
 
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
@@ -418,7 +519,20 @@ export function AssistantWorkspace({
         router.refresh();
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      if (!persistSucceeded) {
+        setLocalMessages((prev) =>
+          prev.filter((message) => message.id !== optimisticId),
+        );
+      }
+      const aborted =
+        err instanceof DOMException && err.name === "AbortError";
+      setError(
+        aborted
+          ? "Failed to save your message."
+          : err instanceof Error
+            ? err.message
+            : "Something went wrong.",
+      );
       setBusy(false);
       setStreamingText("");
       setToolStatus([]);
@@ -563,6 +677,23 @@ export function AssistantWorkspace({
               const attachments = attachmentList(message.attachments);
               const tools = toolLabels(message.tool_calls);
               const isUser = message.role === "user";
+              const attachmentImages = attachments
+                .filter((item) => Boolean(item.url))
+                .map((item) => ({
+                  id: item.id,
+                  url: item.url as string,
+                  alt: item.filename || "Attached image",
+                }));
+              const content = message.content || "";
+              const resultImages = isUser
+                ? []
+                : toolImageUrls(message.tool_calls, message.tool_results)
+                    .filter((url) => !content.includes(url))
+                    .map((url, index) => ({
+                      id: `${message.id}-tool-${index}`,
+                      url,
+                      alt: "Suggested image",
+                    }));
               return (
                 <article
                   key={message.id}
@@ -588,7 +719,14 @@ export function AssistantWorkspace({
                         <ChatMarkdown>{message.content}</ChatMarkdown>
                       )
                     ) : null}
-                    {attachments.length ? (
+                    <ChatImageGrid
+                      images={attachmentImages}
+                      tone={isUser ? "user" : "neutral"}
+                    />
+                    {!isUser && resultImages.length ? (
+                      <ChatImageGrid images={resultImages} />
+                    ) : null}
+                    {attachments.length && !attachmentImages.length ? (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {attachments.map((attachment) => (
                           <span
@@ -661,18 +799,29 @@ export function AssistantWorkspace({
                 {pendingFiles.map((file) => (
                   <div
                     key={file.id}
-                    className="relative h-14 w-14 overflow-hidden rounded-lg ring-1 ring-border"
+                    className="relative h-14 w-14 overflow-hidden rounded-lg bg-mist ring-1 ring-border"
                   >
-                    <Image
-                      src={file.previewUrl}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      unoptimized
-                    />
                     <button
                       type="button"
-                      className="absolute right-0.5 top-0.5 rounded-full bg-ink/80 p-0.5 text-primary-foreground"
+                      className="absolute inset-0"
+                      onClick={() =>
+                        setPreviewViewer({
+                          src: file.previewUrl,
+                          alt: file.filename || "Attachment preview",
+                        })
+                      }
+                      aria-label={`View ${file.filename || "attachment"}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={file.previewUrl}
+                        alt=""
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className="absolute right-0.5 top-0.5 z-10 rounded-full bg-ink/80 p-0.5 text-primary-foreground"
                       onClick={() =>
                         setPendingFiles((prev) =>
                           prev.filter((item) => item.id !== file.id),
@@ -685,6 +834,14 @@ export function AssistantWorkspace({
                   </div>
                 ))}
               </div>
+            ) : null}
+            {previewViewer ? (
+              <PhotoViewer
+                src={previewViewer.src}
+                alt={previewViewer.alt}
+                open
+                onClose={() => setPreviewViewer(null)}
+              />
             ) : null}
             {error ? (
               <div

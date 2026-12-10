@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Minus, Plus, RotateCcw, X, Maximize2 } from "lucide-react";
 
@@ -107,12 +106,11 @@ function ViewerCanvas({
             transform: `scale(${scale}) rotate(${rotation}deg)`,
           }}
         >
-          <Image
+          {/* Plain img: supports blob previews + arbitrary product CDNs without next/image host allowlists. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={src}
             alt={alt}
-            width={1200}
-            height={1600}
-            unoptimized
             className="max-h-[min(75dvh,100%)] w-auto max-w-[90vw] object-contain"
           />
         </div>
