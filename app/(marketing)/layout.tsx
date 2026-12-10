@@ -12,7 +12,7 @@ export default function MarketingLayout({
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
-      <PublicChatWidget />
+      {/* <PublicChatWidget /> */}
     </div>
   );
 }
