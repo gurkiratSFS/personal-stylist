@@ -64,10 +64,12 @@ export function buildRootMetadata(): Metadata {
     applicationName: SITE_NAME,
     keywords: [
       "AI personal stylist",
+      "AI stylist chat",
       "outfit analyzer",
       "digital wardrobe",
       "color analysis",
       "grooming advice",
+      "style shopping",
       "style DNA",
       "fashion AI",
       SITE_NAME,

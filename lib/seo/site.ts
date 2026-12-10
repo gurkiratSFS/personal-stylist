@@ -18,7 +18,7 @@ export function getSiteUrl(): string {
 export const SITE_NAME = PRODUCT_NAME;
 
 export const DEFAULT_DESCRIPTION =
-  "AI personal stylist for outfits, wardrobe try-on, color analysis, grooming, and daily style practice — private Style DNA, honest scores, live modules only.";
+  "Chat-first AI personal stylist for outfits, wardrobe try-on, color analysis, grooming, shopping, and daily style practice — one private Style DNA with honest scores.";
 
 export const DEFAULT_OG_IMAGE = "/images/hero-editorial.jpg";
 
@@ -27,6 +27,7 @@ export const SITE_TAGLINE = PRODUCT_TAGLINE;
 /** Public URLs that should appear in the sitemap. */
 export const SITEMAP_ROUTES = [
   { path: "/", changeFrequency: "weekly" as const, priority: 1 },
+  { path: "/ai-stylist", changeFrequency: "weekly" as const, priority: 0.95 },
   { path: "/features", changeFrequency: "weekly" as const, priority: 0.9 },
   { path: "/how-it-works", changeFrequency: "monthly" as const, priority: 0.85 },
   { path: "/about", changeFrequency: "monthly" as const, priority: 0.7 },

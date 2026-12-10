@@ -187,11 +187,11 @@ export const COMING_FEATURES = FEATURES.filter(
 export const AUDIENCES = [
   {
     title: "Busy professionals",
-    body: "Need a reliable weekday look without scrolling endless feeds. Upload what you wore, get concrete fixes, and plan the week from pieces you already own.",
+    body: "Need a reliable weekday look without scrolling endless feeds. Message the AI stylist, upload what you wore, get concrete fixes, and plan the week from pieces you already own.",
   },
   {
     title: "Closet rebuilders",
-    body: "Tired of buying duplicates. Catalog what’s hanging, see gaps by occasion, and try combinations before you spend.",
+    body: "Tired of buying duplicates. Catalog what’s hanging, see gaps by occasion, try combinations before you spend, and shop the gaps when Amazon search is keyed.",
   },
   {
     title: "Color-curious dressers",
@@ -377,6 +377,6 @@ export const PAGE_SEO = {
   terms: {
     title: "Terms of Service",
     description:
-      "Terms governing use of DAILOOM — the AI personal style companion for outfits, wardrobe, color, and grooming.",
+      "Terms governing use of DAILOOM — the chat-first AI personal stylist for outfits, wardrobe, color, grooming, and shopping.",
   },
 } as const;

@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata = buildPageMetadata({
   title: "Sign in",
   description:
-    "Sign in to DAILOOM to continue your AI personal stylist — outfits, wardrobe, color, and grooming in one place.",
+    "Sign in to DAILOOM to continue your chat-first AI stylist — Home assistant, outfits, wardrobe, color, grooming, and shopping.",
   path: "/login",
 });
 

@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata = buildPageMetadata({
   title: "Create account",
   description:
-    "Create a free DAILOOM account to start your Style DNA — outfit analysis, wardrobe try-on, color, and grooming.",
+    "Create a free DAILOOM account to start your Style DNA — chat with your AI stylist, analyze outfits, wardrobe try-on, color, and grooming.",
   path: "/signup",
 });
 

@@ -13,7 +13,7 @@ Ship production SEO foundations (sitemap, robots, metadata, JSON-LD) and expand 
 
 ## Technical SEO
 
-1. `app/sitemap.ts` — marketing routes only: `/`, `/features`, `/how-it-works`, `/about`, `/contact`, `/privacy`, `/terms`, `/login`, `/signup`.
+1. `app/sitemap.ts` — marketing routes only: `/`, `/ai-stylist`, `/features`, `/how-it-works`, `/about`, `/contact`, `/privacy`, `/terms`, `/login`, `/signup`.
 2. `app/robots.ts` — allow public marketing; disallow authenticated app areas (`/home`, `/analyze`, `/wardrobe`, `/color`, `/grooming`, `/habits`, `/discover`, `/profile`, `/assistant`, `/shopping`, `/onboarding`, and related); sitemap URL included.
 3. Root `metadata` — `metadataBase`, richer description, Open Graph, Twitter card, default OG image (`/images/hero-editorial.jpg`).
 4. Per marketing page — unique title + description via shared SEO helpers.
