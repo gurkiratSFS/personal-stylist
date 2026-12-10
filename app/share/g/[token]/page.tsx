@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import { buttonVariants } from "@/components/ui/button";
 import { PRODUCT_NAME } from "@/lib/brand";
@@ -11,6 +12,8 @@ import {
 } from "@/lib/growth/share";
 import { getSiteUrl } from "@/lib/seo/site";
 import { cn } from "@/lib/utils";
+
+export const instant = false;
 
 export async function generateMetadata({
   params,
@@ -46,6 +49,7 @@ export default async function PublicShareCardPage({
 }: {
   params: Promise<{ token: string }>;
 }) {
+  await connection();
   const { token } = await params;
   const card = await getShareCardByToken(token);
   if (!card) notFound();
