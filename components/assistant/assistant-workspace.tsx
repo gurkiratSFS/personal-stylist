@@ -4,13 +4,20 @@ import {
   ImagePlus,
   LoaderCircle,
   Menu,
+  Plus,
   SendHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { createPortal } from "react-dom";
 
 import {
@@ -31,6 +38,7 @@ import {
 } from "@/components/assistant/thread-sidebar";
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { buttonVariants } from "@/components/ui/button";
+import { AssistantSkeleton } from "@/components/ui/section-skeletons";
 import { DRAFT_CONVERSATION_ID } from "@/lib/assistant/constants";
 import {
   isSoftAssistantError,
@@ -82,7 +90,7 @@ function attachmentList(value: unknown): ChatAttachmentView[] {
 
 function toolLabels(value: unknown) {
   if (!Array.isArray(value)) return [] as string[];
-  return value
+  const labels = value
     .map((entry) => {
       if (!entry || typeof entry !== "object") return null;
       const type = (entry as { type?: string }).type;
@@ -93,6 +101,7 @@ function toolLabels(value: unknown) {
       return typeof name === "string" ? name.replace(/_/g, " ") : null;
     })
     .filter(Boolean) as string[];
+  return [...new Set(labels)];
 }
 
 function collectImageUrls(value: unknown, into: string[]) {
@@ -153,6 +162,67 @@ function pushActionLink(into: ActionLink[], href: string, label?: string) {
     href,
     label: label?.trim() || labelForHref(href),
   });
+}
+
+function startOfLocalDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function formatRecentChatTime(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = startOfLocalDay(new Date());
+  const day = startOfLocalDay(date);
+  const diffDays = Math.round(
+    (today.getTime() - day.getTime()) / (24 * 60 * 60 * 1000),
+  );
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays > 1 && diffDays < 7) {
+    return date.toLocaleDateString("en-US", { weekday: "short" });
+  }
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: date.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
+  });
+}
+
+function messageDayKey(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = startOfLocalDay(date);
+  return `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+}
+
+function formatMessageDayLabel(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = startOfLocalDay(new Date());
+  const day = startOfLocalDay(date);
+  const diffDays = Math.round(
+    (today.getTime() - day.getTime()) / (24 * 60 * 60 * 1000),
+  );
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  return date.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: date.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
+  });
+}
+
+function formatMessageClock(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  // Fixed formatting avoids SSR/client locale mismatches (e.g. "PM" vs "pm").
+  let hours = date.getHours();
+  const minutes = date.getMinutes();
+  const suffix = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12;
+  if (hours === 0) hours = 12;
+  return `${hours}:${String(minutes).padStart(2, "0")} ${suffix}`;
 }
 
 /** Navigation / Analyze CTAs from tool outputs (never auto-route). */
@@ -266,6 +336,7 @@ export function AssistantWorkspace({
   const [toolStatus, setToolStatus] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [openingChat, setOpeningChat] = useState(false);
   const [localMessages, setLocalMessages] =
     useState<StoredMessage[]>(initialMessages);
   const [portalReady, setPortalReady] = useState(false);
@@ -281,8 +352,18 @@ export function AssistantWorkspace({
     setActiveConversation(conversation);
     setDraftMode(isDraft || conversation.id === DRAFT_CONVERSATION_ID);
     setLocalMessages(initialMessages);
+    setOpeningChat(false);
     if (initialDraft) setInput(initialDraft);
   }, [initialMessages, conversation, isDraft, initialDraft]);
+
+  function openExistingChat(threadId: string) {
+    if (threadId === activeConversation.id && !draftMode) return;
+    setOpeningChat(true);
+    setDrawerOpen(false);
+    startTransition(() => {
+      router.push(`${basePath}?c=${threadId}`);
+    });
+  }
 
   async function ensureConversationId() {
     if (!draftMode && activeConversation.id !== DRAFT_CONVERSATION_ID) {
@@ -325,25 +406,36 @@ export function AssistantWorkspace({
     };
   }, [drawerOpen]);
 
+  function startNewChat() {
+    setOpeningChat(false);
+    setDrawerOpen(false);
+    setDraftMode(true);
+    setActiveConversation({
+      id: DRAFT_CONVERSATION_ID,
+      title: "New chat",
+      pinned_at: null,
+      last_message_at: new Date(0).toISOString(),
+    });
+    setLocalMessages([]);
+    setInput("");
+    setPendingFiles([]);
+    setError(null);
+    setStreamingText("");
+    setToolStatus([]);
+    setBusy(false);
+    router.push(basePath);
+  }
+
   const sidebarProps = {
     conversations,
     activeId: activeConversation.id,
     basePath,
     hasMore: hasMoreConversations,
-    onNewDraft: () => {
-      setDraftMode(true);
-      setActiveConversation({
-        id: DRAFT_CONVERSATION_ID,
-        title: "New chat",
-        pinned_at: null,
-        last_message_at: new Date(0).toISOString(),
-      });
-      setLocalMessages([]);
-      setInput("");
-      setPendingFiles([]);
-      setError(null);
-    },
+    onNewDraft: startNewChat,
   } as const;
+
+  const isNewChat =
+    draftMode || activeConversation.title === "New chat";
 
   const feedbackMap = useMemo(() => {
     const map = new Map<string, "up" | "down">();
@@ -354,6 +446,18 @@ export function AssistantWorkspace({
     }
     return map;
   }, [feedback]);
+
+  const recentChats = useMemo(
+    () =>
+      [...conversations]
+        .sort(
+          (a, b) =>
+            new Date(b.last_message_at).getTime() -
+            new Date(a.last_message_at).getTime(),
+        )
+        .slice(0, 3),
+    [conversations],
+  );
 
   async function uploadFile(file: File) {
     const mime =
@@ -707,6 +811,19 @@ export function AssistantWorkspace({
     }
   }
 
+  if (openingChat) {
+    return (
+      <div
+        className={cn(
+          "relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background",
+          className,
+        )}
+      >
+        <AssistantSkeleton />
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -738,6 +855,7 @@ export function AssistantWorkspace({
               >
                 <ThreadSidebar
                   {...sidebarProps}
+                  onOpenThread={openExistingChat}
                   onNavigate={() => setDrawerOpen(false)}
                   onClose={() => setDrawerOpen(false)}
                 />
@@ -766,6 +884,7 @@ export function AssistantWorkspace({
           >
             <ThreadSidebar
               {...sidebarProps}
+              onOpenThread={openExistingChat}
               onNavigate={() => setDrawerOpen(false)}
             />
           </div>
@@ -805,14 +924,27 @@ export function AssistantWorkspace({
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-foreground">
-              {draftMode || activeConversation.title === "New chat" ? (
+              {isNewChat ? (
                 "New chat"
               ) : (
                 <TypewriterText text={activeConversation.title} />
               )}
             </p>
           </div>
-          <Sparkles className="size-4 shrink-0 text-accent" aria-hidden />
+          {!isNewChat ? (
+            <button
+              type="button"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "shrink-0 gap-1",
+              )}
+              onClick={startNewChat}
+              aria-label="Start a new chat"
+            >
+              <Plus className="size-3.5" />
+              New chat
+            </button>
+          ) : null}
         </header>
 
         {!chatReady ? (
@@ -829,7 +961,7 @@ export function AssistantWorkspace({
           className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
         >
           {localMessages.length === 0 && !busy ? (
-            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-4 px-6 text-center">
+            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-3 px-6 text-center">
               <p className="text-xs tracking-[0.18em] text-accent uppercase">
                 Try asking
               </p>
@@ -838,10 +970,30 @@ export function AssistantWorkspace({
                 Tap a prompt to fill the composer, or type your own. Nothing is
                 saved until you send the first message.
               </p>
+              {recentChats.length ? (
+                <ul className="mt-1 w-full max-w-md text-left">
+                  {recentChats.map((thread) => (
+                    <li key={thread.id}>
+                      <button
+                        type="button"
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 py-1 text-left transition hover:text-accent"
+                        onClick={() => openExistingChat(thread.id)}
+                      >
+                        <span className="min-w-0 cursor-pointer truncate text-sm font-medium text-foreground">
+                          {thread.title}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {formatRecentChatTime(thread.last_message_at)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           ) : (
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
-            {localMessages.map((message) => {
+            {localMessages.map((message, index) => {
               const attachments = attachmentList(message.attachments);
               const tools = toolLabels(message.tool_calls);
               const isUser = message.role === "user";
@@ -868,91 +1020,117 @@ export function AssistantWorkspace({
                     message.tool_calls,
                     message.tool_results,
                   );
+              const previous = localMessages[index - 1];
+              const showDaySeparator =
+                !previous ||
+                messageDayKey(previous.created_at) !==
+                  messageDayKey(message.created_at);
+              const clock = formatMessageClock(message.created_at);
               return (
-                <article
-                  key={message.id}
-                  className={cn(
-                    "flex w-full",
-                    isUser ? "justify-end" : "justify-start",
-                  )}
-                >
-                  <div
+                <Fragment key={message.id}>
+                  {showDaySeparator ? (
+                    <div className="flex justify-center py-1">
+                      <span className="text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+                        {formatMessageDayLabel(message.created_at)}
+                      </span>
+                    </div>
+                  ) : null}
+                  <article
                     className={cn(
-                      "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                      isUser
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-mist text-foreground",
+                      "group/msg relative flex w-full",
+                      isUser ? "justify-end" : "justify-start",
                     )}
                   >
-                    {message.content ? (
-                      isUser ? (
-                        <p className="whitespace-pre-wrap text-primary-foreground">
-                          {message.content}
-                        </p>
-                      ) : (
-                        <ChatMarkdown>{message.content}</ChatMarkdown>
-                      )
-                    ) : null}
-                    <ChatImageGrid
-                      images={attachmentImages}
-                      tone={isUser ? "user" : "neutral"}
-                    />
-                    {!isUser && resultImages.length ? (
-                      <ChatImageGrid images={resultImages} />
-                    ) : null}
-                    {attachments.length && !attachmentImages.length ? (
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {attachments.map((attachment) => (
-                          <span
-                            key={attachment.id}
-                            className={cn(
-                              "rounded-md px-2 py-1 text-xs",
-                              isUser
-                                ? "bg-primary-foreground/15 text-primary-foreground"
-                                : "bg-background text-muted-foreground",
-                            )}
-                          >
-                            Image attached
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                    {actionLinks.length ? (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {actionLinks.map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            className={cn(
-                              buttonVariants({ size: "sm" }),
-                              "no-underline",
-                            )}
-                          >
-                            {link.label}
-                          </Link>
-                        ))}
-                      </div>
-                    ) : null}
-                    {tools.length ? (
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {tools.map((tool) => (
-                          <span
-                            key={tool}
-                            className="rounded-full bg-background/80 px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted-foreground"
-                          >
-                            {tool}
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                    {!isUser ? (
-                      <FeedbackButtons
-                        messageId={message.id}
-                        initialRating={feedbackMap.get(message.id) ?? null}
+                    <div
+                      className={cn(
+                        "relative max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                        isUser
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-mist text-foreground",
+                      )}
+                    >
+                      {clock ? (
+                        <time
+                          dateTime={message.created_at}
+                          className={cn(
+                            "pointer-events-none absolute -top-5 text-[11px] text-muted-foreground tabular-nums opacity-0 transition-opacity",
+                            "group-hover/msg:opacity-100 group-focus-within/msg:opacity-100",
+                            isUser ? "right-1" : "left-1",
+                          )}
+                        >
+                          {clock}
+                        </time>
+                      ) : null}
+                      {message.content ? (
+                        isUser ? (
+                          <p className="whitespace-pre-wrap text-primary-foreground">
+                            {message.content}
+                          </p>
+                        ) : (
+                          <ChatMarkdown>{message.content}</ChatMarkdown>
+                        )
+                      ) : null}
+                      <ChatImageGrid
+                        images={attachmentImages}
+                        tone={isUser ? "user" : "neutral"}
                       />
-                    ) : null}
-                  </div>
-                </article>
+                      {!isUser && resultImages.length ? (
+                        <ChatImageGrid images={resultImages} />
+                      ) : null}
+                      {attachments.length && !attachmentImages.length ? (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {attachments.map((attachment) => (
+                            <span
+                              key={attachment.id}
+                              className={cn(
+                                "rounded-md px-2 py-1 text-xs",
+                                isUser
+                                  ? "bg-primary-foreground/15 text-primary-foreground"
+                                  : "bg-background text-muted-foreground",
+                              )}
+                            >
+                              Image attached
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                      {actionLinks.length ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {actionLinks.map((link) => (
+                            <Link
+                              key={link.href}
+                              href={link.href}
+                              className={cn(
+                                buttonVariants({ size: "sm" }),
+                                "no-underline",
+                              )}
+                            >
+                              {link.label}
+                            </Link>
+                          ))}
+                        </div>
+                      ) : null}
+                      {tools.length ? (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {tools.map((tool) => (
+                            <span
+                              key={tool}
+                              className="rounded-full bg-background/80 px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted-foreground"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                      {!isUser ? (
+                        <FeedbackButtons
+                          messageId={message.id}
+                          initialRating={feedbackMap.get(message.id) ?? null}
+                        />
+                      ) : null}
+                    </div>
+                  </article>
+                </Fragment>
               );
             })}
 

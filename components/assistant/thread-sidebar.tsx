@@ -28,6 +28,7 @@ export function ThreadSidebar({
   hasMore: initialHasMore = false,
   onNavigate,
   onNewDraft,
+  onOpenThread,
   onClose,
 }: {
   conversations: ThreadSummary[];
@@ -36,6 +37,8 @@ export function ThreadSidebar({
   hasMore?: boolean;
   onNavigate?: () => void;
   onNewDraft?: () => void;
+  /** Prefer this for instant loading UI when switching threads. */
+  onOpenThread?: (id: string) => void;
   /** Mobile drawer close control in the sidebar header. */
   onClose?: () => void;
 }) {
@@ -62,6 +65,10 @@ export function ThreadSidebar({
 
   function openThread(id: string) {
     onNavigate?.();
+    if (onOpenThread) {
+      onOpenThread(id);
+      return;
+    }
     router.push(`${basePath}?c=${id}`);
   }
 
@@ -198,7 +205,7 @@ export function ThreadSidebar({
                   <>
                     <button
                       type="button"
-                      className="min-w-0 flex-1 py-1 text-left"
+                      className="min-w-0 flex-1 cursor-pointer py-1 text-left"
                       onClick={() => openThread(thread.id)}
                     >
                       <span className="flex items-start gap-1.5">

@@ -151,17 +151,20 @@ export function DiscoverSkeleton() {
 
 export function AssistantSkeleton() {
   return (
-    <div className="flex h-[70svh] min-h-0 flex-col overflow-hidden rounded-[1.2rem] border border-border">
-      <div className="flex h-12 items-center gap-3 border-b border-border px-4">
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
+      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-3 md:px-4">
         <Pulse className="size-8 rounded-md" />
-        <Pulse className="h-4 w-32" />
+        <Pulse className="h-4 w-40 max-w-[40%]" />
       </div>
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6">
-        <Pulse className="h-8 w-72 max-w-full" />
-        <Pulse className="h-4 w-56 max-w-full" />
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-end gap-4 px-4 py-6">
+        <Pulse className="ml-auto h-16 w-[72%] max-w-md rounded-2xl" />
+        <Pulse className="h-20 w-[78%] max-w-lg rounded-2xl" />
+        <Pulse className="ml-auto h-12 w-[55%] max-w-sm rounded-2xl" />
       </div>
-      <div className="border-t border-border p-4">
-        <Pulse className="h-12 w-full rounded-xl" />
+      <div className="shrink-0 border-t border-border px-3 py-3 md:px-4">
+        <div className="mx-auto w-full max-w-3xl">
+          <Pulse className="h-12 w-full rounded-2xl" />
+        </div>
       </div>
     </div>
   );
