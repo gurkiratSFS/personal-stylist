@@ -108,7 +108,7 @@ export function WardrobeNeedsAttentionList({
               >
                 Edit
               </Link>
-              {visionReady && item.consent_ai_processing === "granted" ? (
+              {visionReady ? (
                 <Button
                   type="button"
                   size="sm"

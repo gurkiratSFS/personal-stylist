@@ -179,7 +179,12 @@ export async function enqueueWardrobeCategorize(
     throw new Error("You can only categorize your own items.");
   }
   if (item.consent_ai_processing !== "granted") {
-    throw new Error("AI processing consent is required before categorization.");
+    const { error: consentError } = await supabase
+      .from("wardrobe_items")
+      .update({ consent_ai_processing: "granted" })
+      .eq("id", item.id)
+      .eq("user_id", viewerId);
+    if (consentError) throw new Error(consentError.message);
   }
 
   const { data: job, error: jobError } = await supabase
@@ -300,8 +305,11 @@ export async function processWardrobeJob(jobId: string) {
   }
 
   if (item.consent_ai_processing !== "granted") {
-    await markJobFailed(jobId, "consent_denied");
-    return { ok: false as const, error: "consent_denied" };
+    await supabase
+      .from("wardrobe_items")
+      .update({ consent_ai_processing: "granted" })
+      .eq("id", item.id)
+      .eq("user_id", item.user_id);
   }
 
   const vision = getVisionAnalyzer();

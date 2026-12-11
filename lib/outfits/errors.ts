@@ -72,10 +72,9 @@ export function toUserFacingAnalysisErrorDetails(
 
   if (normalized === "consent_denied") {
     return {
-      title: "Consent needed",
-      message:
-        "AI analysis consent is required before we can review this outfit.",
-      retryable: false,
+      title: "Couldn’t start",
+      message: "Try again. Account Terms cover analysis for this outfit.",
+      retryable: true,
     };
   }
 

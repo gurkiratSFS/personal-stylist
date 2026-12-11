@@ -51,12 +51,13 @@ export function WardrobeItemUploader({
   onComplete?: () => void;
 }) {
   const router = useRouter();
-  const [consentStorage, setConsentStorage] = useState(false);
-  const [consentAi, setConsentAi] = useState(false);
   const [pieces, setPieces] = useState<PieceDraft[]>([emptyPiece()]);
   const [localError, setLocalError] = useState<string | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const [viewerUrl, setViewerUrl] = useState<string | null>(null);
+  const [savingMode, setSavingMode] = useState<"categorize" | "manual" | null>(
+    null,
+  );
   const [isSaving, startSaving] = useTransition();
 
   function updatePiece(key: string, patch: Partial<PieceDraft>) {
@@ -86,10 +87,6 @@ export function WardrobeItemUploader({
   async function onFileChange(key: string, file: File | null) {
     setLocalError(null);
     if (!file) return;
-    if (!consentStorage) {
-      setLocalError("Confirm storage consent before choosing a photo.");
-      return;
-    }
     if (file.size > MAX_WARDROBE_BYTES) {
       setLocalError("Images must be 8 MB or smaller.");
       return;
@@ -134,11 +131,6 @@ export function WardrobeItemUploader({
   function submit(runCategorize: boolean) {
     setLocalError(null);
 
-    if (runCategorize && !consentAi) {
-      setLocalError("AI consent is required to auto-categorize.");
-      return;
-    }
-
     for (let index = 0; index < pieces.length; index += 1) {
       const piece = pieces[index];
       if (!piece.upload) {
@@ -153,6 +145,7 @@ export function WardrobeItemUploader({
       }
     }
 
+    setSavingMode(runCategorize ? "categorize" : "manual");
     startSaving(async () => {
       let firstJobId: string | null = null;
       let savedCount = 0;
@@ -169,7 +162,7 @@ export function WardrobeItemUploader({
           formData.set("mime_type", piece.upload.mime_type);
           formData.set("bytes", String(piece.upload.bytes));
           formData.set("consent_storage", "true");
-          formData.set("consent_ai_processing", consentAi ? "true" : "false");
+          formData.set("consent_ai_processing", "true");
           if (runCategorize) formData.set("run_categorize", "true");
           if (piece.name.trim()) formData.set("name", piece.name.trim());
           if (piece.category) formData.set("category", piece.category);
@@ -190,6 +183,7 @@ export function WardrobeItemUploader({
           if (piece.upload) URL.revokeObjectURL(piece.upload.previewUrl);
         }
         setProgress(null);
+        setSavingMode(null);
         onComplete?.();
 
         if (firstJobId && batch.length === 1) {
@@ -200,6 +194,7 @@ export function WardrobeItemUploader({
         }
       } catch (error) {
         setProgress(null);
+        setSavingMode(null);
         setLocalError(
           error instanceof Error
             ? `${error.message}${savedCount ? ` (${savedCount} saved before this error.)` : ""}`
@@ -212,33 +207,10 @@ export function WardrobeItemUploader({
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-border bg-mist/60 p-4 text-sm text-muted-foreground">
-        Clothing photos stay private with signed links. With AI consent, we categorize each
-        piece for your wardrobe only — images are not used for model training.
+        Clothing photos stay private with signed links. AI categorization (when available) is
+        for your wardrobe only — images are not used for model training. Covered by your account
+        Terms.
       </div>
-
-      <label className="flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1 size-4 rounded border-border"
-          checked={consentStorage}
-          onChange={(event) => setConsentStorage(event.target.checked)}
-        />
-        <span>I consent to storing these clothing photos privately in my account.</span>
-      </label>
-
-      <label className="flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1 size-4 rounded border-border"
-          checked={consentAi}
-          onChange={(event) => setConsentAi(event.target.checked)}
-          disabled={!visionReady}
-        />
-        <span>
-          I consent to AI categorization of these photos. Images are not used for model
-          training.
-        </span>
-      </label>
 
       <div className="space-y-6">
         {pieces.map((piece, index) => (
@@ -329,7 +301,7 @@ export function WardrobeItemUploader({
               <Label htmlFor={`file-${piece.key}`}>Clothing image</Label>
               <ImageDropzone
                 id={`file-${piece.key}`}
-                disabled={!consentStorage || isSaving}
+                disabled={isSaving}
                 busy={piece.preparing}
                 previewUrl={piece.upload?.previewUrl}
                 previewAlt={piece.name || `Piece ${index + 1} preview`}
@@ -358,13 +330,13 @@ export function WardrobeItemUploader({
       )}
 
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-        {visionReady && consentAi ? (
+        {visionReady ? (
           <Button
             type="button"
             disabled={isSaving}
             onClick={() => submit(true)}
           >
-            {isSaving
+            {savingMode === "categorize"
               ? progress || "Saving…"
               : pieces.length > 1
                 ? `Save & categorize ${pieces.length}`
@@ -373,11 +345,11 @@ export function WardrobeItemUploader({
         ) : null}
         <Button
           type="button"
-          variant={visionReady && consentAi ? "outline" : "default"}
+          variant={visionReady ? "outline" : "default"}
           disabled={isSaving}
           onClick={() => submit(false)}
         >
-          {isSaving
+          {savingMode === "manual"
             ? progress || "Saving…"
             : pieces.length > 1
               ? `Save ${pieces.length} manually`

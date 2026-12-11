@@ -37,7 +37,6 @@ export function ColorAnalyzeForm({
   const [mode, setMode] = useState<"vault" | "upload">(
     photos.length ? "vault" : "upload",
   );
-  const [consentAi, setConsentAi] = useState(false);
   const [pendingUpload, setPendingUpload] = useState<{
     storage_path: string;
     previewUrl: string;
@@ -219,20 +218,12 @@ export function ColorAnalyzeForm({
         </div>
       )}
 
-      <label className="flex items-start gap-3 text-sm text-muted-foreground">
-        <input
-          type="checkbox"
-          name="consent_ai_processing"
-          checked={consentAi}
-          onChange={(event) => setConsentAi(event.target.checked)}
-          className="mt-1"
-        />
-        <span>
-          I consent to AI processing of this photo for a styling color estimate
-          only. Photos stay private and are not used to train models. No medical
-          or ethnicity claims are made.
-        </span>
-      </label>
+      <p className="text-sm text-muted-foreground">
+        Color analysis uses this photo for a styling estimate only — private,
+        not used for model training, no medical or ethnicity claims. Covered by
+        your account Terms.
+      </p>
+      <input type="hidden" name="consent_ai_processing" value="true" />
 
       {(localError || state.error) && (
         <p className="text-sm text-destructive" role="alert">
@@ -253,7 +244,6 @@ export function ColorAnalyzeForm({
         type="submit"
         disabled={
           pending ||
-          !consentAi ||
           !visionReady ||
           (mode === "vault" ? !selectedPhotoId : !pendingUpload)
         }

@@ -10,10 +10,10 @@ describe("color errors", () => {
     expect(details.message).toBe(toUserFacingColorUnavailableMessage());
   });
 
-  it("maps consent_denied clearly", () => {
+  it("maps consent_denied to retryable account-terms copy", () => {
     const details = toUserFacingColorErrorDetails("consent_denied");
-    expect(details.retryable).toBe(false);
-    expect(details.message).toMatch(/consent/i);
+    expect(details.retryable).toBe(true);
+    expect(details.message).toMatch(/Terms/i);
   });
 
   it("maps invalid_model_response as retryable", () => {

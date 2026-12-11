@@ -5,8 +5,12 @@ export const credentialsSchema = z.object({
   password: z.string().min(8).max(72),
 });
 
+export const TERMS_VERSION = "2026-12-11";
+
 export const signupSchema = credentialsSchema.extend({
   display_name: z.string().trim().min(1).max(80),
+  /** Required account-level Terms + Privacy acceptance (covers storage + AI). */
+  accept_terms: z.literal(true),
 });
 
 export const emailOnlySchema = z.object({

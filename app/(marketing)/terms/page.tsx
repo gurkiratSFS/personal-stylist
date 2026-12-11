@@ -28,7 +28,20 @@ export default function TermsPage() {
           <h2 className="font-display text-2xl text-foreground">Accounts</h2>
           <p>
             You are responsible for keeping login credentials secure and for
-            activity under your account.
+            activity under your account. Creating an account means you accept
+            these Terms and our Privacy Policy for the features you use.
+          </p>
+        </section>
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl text-foreground">Photos and AI features</h2>
+          <p>
+            When you upload photos or use analysis tools (outfit review, wardrobe
+            categorization, color, grooming, compare, and chat-assisted styling),
+            you authorize DAILOOM to store those images privately in your account
+            and to process them with AI for the requested feature. Processing is
+            for your guidance only. We do not use your images to train models.
+            Scores and suggestions describe styling — never attractiveness or
+            personal worth.
           </p>
         </section>
         <section className="space-y-3">

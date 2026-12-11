@@ -38,7 +38,6 @@ export function CompareView({
   );
   const [outfitA, setOutfitA] = useState(options[0]?.outfitId ?? "");
   const [outfitB, setOutfitB] = useState(options[1]?.outfitId ?? "");
-  const [consentAi, setConsentAi] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{ src: string; alt: string } | null>(null);
   const [uploads, setUploads] = useState<{
@@ -259,7 +258,7 @@ export function CompareView({
           <input type="hidden" name="image_path_b" value={uploads.b?.image_path ?? ""} />
           <input type="hidden" name="mime_type_b" value={uploads.b?.mime_type ?? ""} />
           <input type="hidden" name="bytes_b" value={uploads.b ? String(uploads.b.bytes) : ""} />
-          <input type="hidden" name="consent_ai_processing" value={consentAi ? "true" : "false"} />
+          <input type="hidden" name="consent_ai_processing" value="true" />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Look A</Label>
@@ -290,24 +289,16 @@ export function CompareView({
               />
             </div>
           </div>
-          <label className="flex items-start gap-3 text-sm">
-            <input
-              type="checkbox"
-              className="mt-1 size-4 rounded border-border"
-              checked={consentAi}
-              onChange={(event) => setConsentAi(event.target.checked)}
-            />
-            <span>
-              I consent to a one-time styling comparison of these photos. Images are not used for model training.
-            </span>
-          </label>
+          <p className="text-sm text-muted-foreground">
+            Comparison uses these photos for a one-time styling review. Images
+            are not used for model training. Covered by your account Terms.
+          </p>
           <Button
             type="submit"
             disabled={
               !visionReady ||
               uploadPending ||
               pending ||
-              !consentAi ||
               !uploads.a ||
               !uploads.b
             }

@@ -33,7 +33,6 @@ export function PhotoUploader({
   compact?: boolean;
   existing?: PhotoListItem[];
 }) {
-  const [consent, setConsent] = useState(false);
   const [photoType, setPhotoType] = useState("face");
   const [pendingUpload, setPendingUpload] = useState<{
     storage_path: string;
@@ -58,10 +57,6 @@ export function PhotoUploader({
     setLocalError(null);
     setPendingUpload(null);
     if (!file) return;
-    if (!consent) {
-      setLocalError("Confirm storage consent before choosing a photo.");
-      return;
-    }
     if (file.size > MAX_PHOTO_BYTES) {
       setLocalError("Images must be 8 MB or smaller.");
       return;
@@ -116,22 +111,10 @@ export function PhotoUploader({
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-border bg-mist/60 p-4 text-sm text-muted-foreground">
-        Photos stay in a private vault, accessible only to your account via signed links.
-        You can delete them anytime. We do not use your images for model training. AI features
-        that analyze a photo will ask for separate consent later.
+        Photos stay in a private vault with signed links. You can delete them anytime. We do
+        not use your images for model training. Account Terms cover private storage and AI
+        styling features.
       </div>
-
-      <label className="flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1 size-4 rounded border-border"
-          checked={consent}
-          onChange={(event) => setConsent(event.target.checked)}
-        />
-        <span>
-          I consent to storing this photo privately for my style profile and related features.
-        </span>
-      </label>
 
       <div className="space-y-2">
         <Label htmlFor="photo_type">Photo type</Label>
@@ -153,7 +136,6 @@ export function PhotoUploader({
         <Label htmlFor="photo_file">Image</Label>
         <ImageDropzone
           id="photo_file"
-          disabled={!consent}
           busy={isPreparing}
           previewUrl={pendingUpload?.previewUrl}
           previewAlt="Upload preview"

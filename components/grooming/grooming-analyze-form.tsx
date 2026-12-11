@@ -12,7 +12,6 @@ import {
 import { ImageDropzone } from "@/components/photos/image-dropzone";
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { MAX_PHOTO_BYTES } from "@/lib/photos/schemas";
 
 const initialState: GroomingActionState = { error: null, message: null };
@@ -40,7 +39,6 @@ export function GroomingAnalyzeForm({
   const [mode, setMode] = useState<"vault" | "upload">(
     photos.length ? "vault" : "upload",
   );
-  const [consentAi, setConsentAi] = useState(false);
   const [pendingUpload, setPendingUpload] = useState<{
     storage_path: string;
     previewUrl: string;
@@ -193,22 +191,11 @@ export function GroomingAnalyzeForm({
         />
       ) : null}
 
-      <div className="space-y-2">
-        <Label className="flex items-start gap-2 text-sm font-normal">
-          <input
-            type="checkbox"
-            name="consent_ai_processing"
-            checked={consentAi}
-            onChange={(event) => setConsentAi(event.target.checked)}
-            className="mt-1"
-          />
-          <span>
-            I consent to AI processing of this photo for grooming suggestions
-            and optional simulation previews. Photos stay private. Previews are
-            labeled simulations.
-          </span>
-        </Label>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Grooming guidance uses this photo for suggestions and optional labeled
+        simulation previews. Photos stay private. Covered by your account Terms.
+      </p>
+      <input type="hidden" name="consent_ai_processing" value="true" />
 
       {(localError || state.error) && (
         <p className="text-sm text-destructive">{localError || state.error}</p>
@@ -220,7 +207,6 @@ export function GroomingAnalyzeForm({
           !visionReady ||
           pending ||
           isPreparing ||
-          !consentAi ||
           (mode === "vault" ? !selectedPhotoId : !pendingUpload)
         }
       >

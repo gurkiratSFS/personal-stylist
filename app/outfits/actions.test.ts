@@ -66,11 +66,9 @@ describe("startOutfitAnalysis", () => {
     expect(enqueue).not.toHaveBeenCalled();
   });
 
-  it("surfaces consent denial from the service layer", async () => {
+  it("surfaces service failures to the user", async () => {
     visionConfigured.mockReturnValue(true);
-    enqueue.mockRejectedValue(
-      new Error("AI processing consent is required before analysis."),
-    );
+    enqueue.mockRejectedValue(new Error("Outfit not found."));
 
     const formData = new FormData();
     formData.set("outfit_id", "11111111-1111-4111-8111-111111111111");
@@ -81,6 +79,6 @@ describe("startOutfitAnalysis", () => {
       formData,
     );
 
-    expect(result.error).toMatch(/consent/i);
+    expect(result.error).toBeTruthy();
   });
 });

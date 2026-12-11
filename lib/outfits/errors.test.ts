@@ -51,11 +51,7 @@ describe("toUserFacingAnalysisError", () => {
     );
   });
 
-  it("keeps consent messaging", () => {
-    expect(
-      toUserFacingAnalysisError(
-        "AI processing consent is required before analysis.",
-      ),
-    ).toMatch(/consent/i);
+  it("maps legacy consent_denied to retryable account-terms copy", () => {
+    expect(toUserFacingAnalysisError("consent_denied")).toMatch(/Terms/i);
   });
 });

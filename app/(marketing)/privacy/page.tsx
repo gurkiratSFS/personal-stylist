@@ -20,9 +20,11 @@ export default function PrivacyPage() {
         <section className="space-y-3">
           <h2 className="font-display text-2xl text-foreground">What we collect</h2>
           <p>
-            Account details, locale preferences, and — when you choose —
-            photographs used for styling or grooming guidance. We explain why a
-            photo is requested before processing.
+            Account details, locale preferences, and photographs you upload for
+            styling or grooming guidance. At signup you agree to Terms and this
+            Privacy Policy; that account-level agreement covers private storage
+            and AI processing for the features you use — we do not ask for a
+            separate consent checkbox on each upload.
           </p>
         </section>
         <section className="space-y-3">
@@ -30,15 +32,15 @@ export default function PrivacyPage() {
           <p>
             Private storage for personal images, signed access, and row-level
             security so users only reach their own records. Secrets stay on the
-            server.
+            server. Images are processed for the requested feature only and are
+            not used to train models.
           </p>
         </section>
         <section className="space-y-3">
           <h2 className="font-display text-2xl text-foreground">Your controls</h2>
           <p>
             You can update preferences and request deletion of personal photos.
-            We do not use your images to train models without separate explicit
-            permission.
+            For privacy requests, contact us with “Privacy” in the subject line.
           </p>
         </section>
       </div>

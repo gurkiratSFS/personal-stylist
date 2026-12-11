@@ -69,9 +69,6 @@ export async function startColorAnalysisAction(
   formData: FormData,
 ): Promise<ColorActionState> {
   const user = await requireUser();
-  const consentAi =
-    formData.get("consent_ai_processing") === "on" ||
-    formData.get("consent_ai_processing") === "true";
 
   const photoId = String(formData.get("photo_id") ?? "").trim() || undefined;
   const storagePath =
@@ -80,13 +77,12 @@ export async function startColorAnalysisAction(
   const parsed = startColorAnalysisSchema.safeParse({
     photo_id: photoId,
     storage_path: storagePath,
-    consent_ai_processing: consentAi ? true : undefined,
+    consent_ai_processing: true,
   });
 
   if (!parsed.success) {
     return {
-      error:
-        "Choose a vault face photo or finish a new upload, and confirm AI processing consent.",
+      error: "Choose a vault face photo or finish a new upload.",
       message: null,
     };
   }

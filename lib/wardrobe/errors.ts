@@ -52,10 +52,9 @@ export function toUserFacingWardrobeErrorDetails(
 
   if (normalized === "consent_denied") {
     return {
-      title: "Consent needed",
-      message:
-        "AI processing consent is required before we can categorize or generate outfits.",
-      retryable: false,
+      title: "Couldn’t start",
+      message: "Try again. Account Terms cover wardrobe AI features.",
+      retryable: true,
     };
   }
 

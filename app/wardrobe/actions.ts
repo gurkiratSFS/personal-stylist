@@ -80,22 +80,14 @@ export async function createWardrobeItemAction(
   formData: FormData,
 ): Promise<WardrobeActionState> {
   const user = await requireUser();
-  const consentStorage =
-    formData.get("consent_storage") === "on" ||
-    formData.get("consent_storage") === "true";
-  const consentAi =
-    formData.get("consent_ai_processing") === "on" ||
-    formData.get("consent_ai_processing") === "true"
-      ? "granted"
-      : "denied";
   const runCategorize =
     formData.get("run_categorize") === "on" ||
     formData.get("run_categorize") === "true";
 
   const parsed = wardrobeUploadSchema.safeParse({
     image_path: String(formData.get("image_path") ?? ""),
-    consent_storage: consentStorage ? true : false,
-    consent_ai_processing: consentAi,
+    consent_storage: true,
+    consent_ai_processing: "granted",
     name: String(formData.get("name") ?? "") || undefined,
     category: String(formData.get("category") ?? "") || undefined,
     color: String(formData.get("color") ?? "") || undefined,
@@ -106,7 +98,7 @@ export async function createWardrobeItemAction(
 
   if (!parsed.success) {
     return {
-      error: "Confirm storage consent and finish the upload before saving.",
+      error: "Finish the upload before saving.",
       message: null,
     };
   }
@@ -115,7 +107,7 @@ export async function createWardrobeItemAction(
     const item = await registerWardrobeItem(user.id, parsed.data);
     let jobId: string | null = null;
 
-    if (runCategorize && parsed.data.consent_ai_processing === "granted") {
+    if (runCategorize) {
       if (!isVisionConfigured()) {
         revalidateWardrobe();
         return {

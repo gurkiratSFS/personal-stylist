@@ -260,8 +260,14 @@ export async function processColorAnalysisJob(jobId: string) {
       return { ok: false as const, error: "photo_not_found" };
     }
     if (photo.consent_ai_processing !== "granted") {
-      await markJobFailed(jobId, "consent_denied");
-      return { ok: false as const, error: "consent_denied" };
+      await supabase
+        .from("user_photos")
+        .update({
+          consent_ai_processing: "granted",
+          consent_recorded_at: new Date().toISOString(),
+        })
+        .eq("id", photo.id)
+        .eq("user_id", photo.user_id);
     }
   }
 

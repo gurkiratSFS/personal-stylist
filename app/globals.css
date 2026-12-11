@@ -87,6 +87,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  input[type="checkbox"] {
+    accent-color: var(--ink);
+  }
   body {
     @apply bg-background text-foreground antialiased;
   }

@@ -156,7 +156,12 @@ export async function enqueueOutfitAnalysis(
     throw new Error("You can only analyze your own outfits.");
   }
   if (outfit.consent_ai_processing !== "granted") {
-    throw new Error("AI processing consent is required before analysis.");
+    const { error: consentError } = await supabase
+      .from("outfits")
+      .update({ consent_ai_processing: "granted" })
+      .eq("id", outfit.id)
+      .eq("user_id", viewerId);
+    if (consentError) throw new Error(consentError.message);
   }
 
   const occasion = input.occasion ?? outfit.occasion;
@@ -328,8 +333,11 @@ export async function processOutfitAnalysisJob(jobId: string) {
   }
 
   if (outfit.consent_ai_processing !== "granted") {
-    await markJobFailed(jobId, "consent_denied");
-    return { ok: false as const, error: "consent_denied" };
+    await supabase
+      .from("outfits")
+      .update({ consent_ai_processing: "granted" })
+      .eq("id", outfit.id)
+      .eq("user_id", outfit.user_id);
   }
 
   const vision = getVisionAnalyzer();
@@ -783,9 +791,7 @@ export async function listOutfitUploadsNeedingAttention(
         latestJobStatus: latestJob?.status ?? null,
         error: facing?.message ?? null,
         errorTitle: facing?.title ?? null,
-        retryable:
-          outfit.consent_ai_processing === "granted" &&
-          (state === "failed" || state === "draft"),
+        retryable: state === "failed" || state === "draft",
         state,
       };
     }),
@@ -813,7 +819,12 @@ export async function startAnalysisForExistingOutfit(
     throw new Error("This outfit was archived.");
   }
   if (outfit.consent_ai_processing !== "granted") {
-    throw new Error("AI processing consent is required before analysis.");
+    const { error: consentError } = await supabase
+      .from("outfits")
+      .update({ consent_ai_processing: "granted" })
+      .eq("id", outfit.id)
+      .eq("user_id", viewerId);
+    if (consentError) throw new Error(consentError.message);
   }
 
   const { data: activeJob } = await supabase

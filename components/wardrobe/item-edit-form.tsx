@@ -134,7 +134,7 @@ export function WardrobeItemEditForm({
       </form>
 
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-        {visionReady && item.consent_ai_processing === "granted" ? (
+        {visionReady ? (
           <form action={catAction}>
             <input type="hidden" name="item_id" value={item.id} />
             <Button type="submit" variant="outline" disabled={catPending}>

@@ -1358,6 +1358,8 @@ export type Database = {
           id: string
           language: string | null
           shopping_recs_email_opt_in: boolean
+          terms_accepted_at: string | null
+          terms_version: string | null
           timezone: string | null
           updated_at: string
         }
@@ -1370,6 +1372,8 @@ export type Database = {
           id: string
           language?: string | null
           shopping_recs_email_opt_in?: boolean
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           timezone?: string | null
           updated_at?: string
         }
@@ -1381,6 +1385,8 @@ export type Database = {
           id?: string
           language?: string | null
           shopping_recs_email_opt_in?: boolean
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           timezone?: string | null
           updated_at?: string
         }

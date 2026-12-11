@@ -34,8 +34,6 @@ export function OutfitUploader({
   onJobStarted?: (jobId: string, imageSrc: string | null) => void;
 }) {
   const router = useRouter();
-  const [consentStorage, setConsentStorage] = useState(false);
-  const [consentAi, setConsentAi] = useState(false);
   const [feedbackDepth, setFeedbackDepth] = useState("detailed");
   const [occasion, setOccasion] = useState("");
   const [title, setTitle] = useState("");
@@ -70,10 +68,6 @@ export function OutfitUploader({
     setLocalError(null);
     setPendingUpload(null);
     if (!file) return;
-    if (!consentStorage) {
-      setLocalError("Confirm storage consent before choosing a photo.");
-      return;
-    }
     if (file.size > MAX_OUTFIT_BYTES) {
       setLocalError("Images must be 8 MB or smaller.");
       return;
@@ -111,10 +105,6 @@ export function OutfitUploader({
 
   function submit() {
     if (!pendingUpload) return;
-    if (!consentAi) {
-      setLocalError("AI processing consent is required to analyze this outfit.");
-      return;
-    }
     if (!visionReady) {
       setLocalError("Outfit analysis isn’t available right now. Please try again later.");
       return;
@@ -140,34 +130,10 @@ export function OutfitUploader({
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-border bg-mist/60 p-4 text-sm text-muted-foreground">
-        Outfit photos stay private to your account with signed links. If you consent to analysis,
-        your photo is used only for this review and is not used for model training. Scores describe
-        styling, never attractiveness or personal worth.
+        Outfit photos stay private with signed links. Analysis uses your photo for this review
+        only and is not used for model training. Scores describe styling, never attractiveness or
+        personal worth. Covered by your account Terms.
       </div>
-
-      <label className="flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1 size-4 rounded border-border"
-          checked={consentStorage}
-          onChange={(event) => setConsentStorage(event.target.checked)}
-        />
-        <span>I consent to storing this outfit photo privately in my account.</span>
-      </label>
-
-      <label className="flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1 size-4 rounded border-border"
-          checked={consentAi}
-          onChange={(event) => setConsentAi(event.target.checked)}
-          disabled={!visionReady}
-        />
-        <span>
-          I consent to a one-time AI styling analysis of this photo. Images are not used for model
-          training.
-        </span>
-      </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
@@ -223,7 +189,6 @@ export function OutfitUploader({
         <Label htmlFor="outfit_file">Outfit image</Label>
         <ImageDropzone
           id="outfit_file"
-          disabled={!consentStorage}
           busy={isPreparing}
           previewUrl={pendingUpload?.previewUrl}
           previewAlt="Outfit upload preview"
@@ -236,7 +201,7 @@ export function OutfitUploader({
         <div className="space-y-3">
           <Button
             type="button"
-            disabled={pending || isSaving || !consentAi || !visionReady}
+            disabled={pending || isSaving || !visionReady}
             onClick={submit}
           >
             {pending || isSaving ? "Starting analysis…" : "Analyze outfit"}

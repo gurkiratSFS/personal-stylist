@@ -8,6 +8,7 @@ import {
   credentialsSchema,
   emailOnlySchema,
   newPasswordSchema,
+  TERMS_VERSION,
   signupSchema,
 } from "@/lib/auth/schemas";
 import { postAuthDestination } from "@/lib/style-profile/redirect";
@@ -29,24 +30,37 @@ export async function signUp(
   _prev: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
+  const acceptTerms =
+    formData.get("accept_terms") === "on" ||
+    formData.get("accept_terms") === "true";
   const parsed = signupSchema.safeParse({
     ...formValues(formData),
     display_name: String(formData.get("display_name") ?? ""),
+    accept_terms: acceptTerms ? true : false,
   });
   if (!parsed.success) {
+    const termsIssue = parsed.error.issues.some(
+      (issue) => issue.path[0] === "accept_terms",
+    );
     return {
-      error:
-        "Enter your name, a valid email, and a password of at least 8 characters.",
+      error: termsIssue
+        ? "Agree to the Terms of Service and Privacy Policy to create an account."
+        : "Enter your name, a valid email, and a password of at least 8 characters.",
       message: null,
     };
   }
 
+  const termsAcceptedAt = new Date().toISOString();
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { display_name: parsed.data.display_name },
+      data: {
+        display_name: parsed.data.display_name,
+        terms_accepted_at: termsAcceptedAt,
+        terms_version: TERMS_VERSION,
+      },
     },
   });
 
@@ -56,9 +70,14 @@ export async function signUp(
 
   const userId = data.user?.id;
   if (userId) {
+    // Audit trail only — feature uploads do not re-fetch this field.
     await supabase
       .from("profiles")
-      .update({ display_name: parsed.data.display_name })
+      .update({
+        display_name: parsed.data.display_name,
+        terms_accepted_at: termsAcceptedAt,
+        terms_version: TERMS_VERSION,
+      })
       .eq("id", userId);
   }
   redirect(userId ? await postAuthDestination(userId) : "/onboarding");

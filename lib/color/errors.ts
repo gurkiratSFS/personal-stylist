@@ -49,10 +49,9 @@ export function toUserFacingColorErrorDetails(
 
   if (normalized === "consent_denied") {
     return {
-      title: "Consent needed",
-      message:
-        "AI processing consent is required before we can estimate your color profile.",
-      retryable: false,
+      title: "Couldn’t start",
+      message: "Try again. Account Terms cover color analysis.",
+      retryable: true,
     };
   }
 

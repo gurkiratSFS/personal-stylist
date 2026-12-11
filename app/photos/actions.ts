@@ -42,7 +42,6 @@ export async function confirmPhotoUpload(
   formData: FormData,
 ): Promise<PhotoActionState> {
   const user = await requireUser();
-  const consent = formData.get("consent_storage") === "on" || formData.get("consent_storage") === "true";
   const photoType = String(formData.get("photo_type") ?? "face");
   if (!(optionValues(PHOTO_TYPES) as string[]).includes(photoType)) {
     return { error: "Choose a valid photo type.", message: null };
@@ -51,14 +50,14 @@ export async function confirmPhotoUpload(
   const parsed = photoRegisterSchema.safeParse({
     photo_type: photoType,
     storage_path: String(formData.get("storage_path") ?? ""),
-    consent_storage: consent ? true : false,
+    consent_storage: true,
     bytes: Number(formData.get("bytes") || 0) || undefined,
     mime_type: String(formData.get("mime_type") || "") || undefined,
   });
 
   if (!parsed.success) {
     return {
-      error: "Confirm storage consent and finish the upload before saving.",
+      error: "Finish the upload before saving.",
       message: null,
     };
   }

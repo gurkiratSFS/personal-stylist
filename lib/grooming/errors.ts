@@ -60,9 +60,9 @@ export function toUserFacingGroomingError(raw: string | null | undefined) {
   }
   if (message === "consent_denied") {
     return {
-      title: "Consent required",
-      message: "AI processing consent is required before grooming analysis.",
-      retryable: false,
+      title: "Couldn’t start",
+      message: "Try again. Account Terms cover grooming analysis.",
+      retryable: true,
     };
   }
   return {

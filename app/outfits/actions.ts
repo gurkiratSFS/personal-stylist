@@ -73,19 +73,11 @@ export async function confirmOutfitUpload(
   formData: FormData,
 ): Promise<OutfitActionState> {
   const user = await requireUser();
-  const consentStorage =
-    formData.get("consent_storage") === "on" ||
-    formData.get("consent_storage") === "true";
-  const consentAi =
-    formData.get("consent_ai_processing") === "on" ||
-    formData.get("consent_ai_processing") === "true"
-      ? "granted"
-      : "denied";
 
   const parsed = outfitUploadSchema.safeParse({
     image_path: String(formData.get("image_path") ?? ""),
-    consent_storage: consentStorage ? true : false,
-    consent_ai_processing: consentAi,
+    consent_storage: true,
+    consent_ai_processing: "granted",
     title: String(formData.get("title") ?? "") || undefined,
     occasion: String(formData.get("occasion") ?? "") || undefined,
     notes: String(formData.get("notes") ?? "") || undefined,
@@ -95,7 +87,7 @@ export async function confirmOutfitUpload(
 
   if (!parsed.success) {
     return {
-      error: "Confirm storage consent and finish the upload before saving.",
+      error: "Finish the upload before saving.",
       message: null,
     };
   }
@@ -175,14 +167,6 @@ export async function createAndAnalyzeOutfit(
   );
   if (upload.error || !upload.outfitId) {
     return upload;
-  }
-
-  if (formData.get("consent_ai_processing") !== "true" && formData.get("consent_ai_processing") !== "on") {
-    return {
-      error: null,
-      message: "Outfit saved without AI analysis.",
-      outfitId: upload.outfitId,
-    };
   }
 
   const analysisForm = new FormData();
@@ -481,13 +465,6 @@ export async function compareUploadedLooksAction(
       message: null,
     };
   }
-  if (formData.get("consent_ai_processing") !== "true") {
-    return {
-      error: "AI processing consent is required to compare these photos.",
-      message: null,
-    };
-  }
-
   const left = outfitUploadSchema.safeParse({
     image_path: String(formData.get("image_path_a") ?? ""),
     consent_storage: true,

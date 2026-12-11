@@ -79,13 +79,47 @@ export function AuthForm(props: AuthFormProps) {
         />
       ) : null}
 
+      {props.mode === "signup" ? (
+        <label className="flex items-start gap-3 text-sm text-muted-foreground">
+          <input
+            type="checkbox"
+            name="accept_terms"
+            value="true"
+            required
+            className="mt-1 size-4 rounded border-border accent-ink"
+          />
+          <span>
+            I agree to the{" "}
+            <Link
+              href="/terms"
+              className="text-foreground underline-offset-4 hover:underline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              className="text-foreground underline-offset-4 hover:underline"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Privacy Policy
+            </Link>
+            , including private photo storage and AI styling features in the
+            app.
+          </span>
+        </label>
+      ) : null}
+
       {props.mode === "login" ? (
         <div className="flex items-center justify-between gap-3 text-sm">
           <label className="flex items-center gap-2 text-muted-foreground">
             <input
               type="checkbox"
               name="remember"
-              className="size-4 rounded border-border"
+              className="size-4 rounded border-border accent-ink"
               defaultChecked
             />
             Keep me signed in
