@@ -101,7 +101,7 @@ export function createAssistantTools(userId: string) {
   return {
     analyze_outfit: tool({
       description:
-        "Analyze an outfit. Provide outfit_id for an existing upload, or attachment_storage_path from a chat image.",
+        "Queue the same Analyze-tab outfit analysis. For chat uploads, pass attachment_storage_path (and mime_type/filename) from the [Chat attachments for tools] block. For an existing Analyze upload, pass outfit_id.",
       inputSchema: z.object({
         outfit_id: z.string().uuid().optional(),
         attachment_storage_path: z.string().min(3).max(500).optional(),
@@ -123,6 +123,8 @@ export function createAssistantTools(userId: string) {
               ok: true,
               ...result,
               href: `/analyze?outfit=${input.outfit_id}`,
+              status: "queued" as const,
+              label: "Open Analyze",
             };
           }
           if (!input.attachment_storage_path) {
@@ -137,7 +139,11 @@ export function createAssistantTools(userId: string) {
             filename: input.filename,
             feedback_depth: input.feedback_depth,
           });
-          return { ok: true, ...result };
+          return {
+            ok: true,
+            ...result,
+            label: "Open Analyze",
+          };
         } catch (error) {
           return toolError(error);
         }
@@ -811,9 +817,11 @@ export function createAssistantTools(userId: string) {
     }),
 
     navigate_to_page: tool({
-      description: "Return an in-app href for client navigation.",
+      description:
+        "Offer an in-app page link. The client shows a button after your reply — it does not navigate automatically.",
       inputSchema: z.object({
         href: z.string().min(1).max(200),
+        label: z.string().min(1).max(40).optional(),
       }),
       execute: async (input) => {
         const allowed = new Set(
@@ -839,7 +847,15 @@ export function createAssistantTools(userId: string) {
             allowed: [...allowed],
           };
         }
-        return { ok: true, href: input.href, navigate: true };
+        const navItem = APP_NAV_ITEMS.find(
+          (item) => path === item.href || path.startsWith(`${item.href}/`),
+        );
+        return {
+          ok: true,
+          href: input.href,
+          label: input.label?.trim() || navItem?.label || "Open page",
+          offerNavigation: true,
+        };
       },
     }),
 

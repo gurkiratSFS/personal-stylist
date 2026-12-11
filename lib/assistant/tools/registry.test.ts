@@ -39,11 +39,17 @@ describe("assistant tool registry", () => {
       "user-1",
       "navigate_to_page",
       { href: "/shopping" },
-    )) as { ok: boolean; href?: string; navigate?: boolean };
+    )) as {
+      ok: boolean;
+      href?: string;
+      offerNavigation?: boolean;
+      label?: string;
+    };
 
     expect(result.ok).toBe(true);
     expect(result.href).toBe("/shopping");
-    expect(result.navigate).toBe(true);
+    expect(result.offerNavigation).toBe(true);
+    expect(result.label).toBe("Shopping");
   });
 
   it("remove_wardrobe_item refuses without confirm", async () => {

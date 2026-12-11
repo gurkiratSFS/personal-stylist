@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const SCRIPT_ID = "dailoom-public-chat-widget";
 const SCRIPT_SRC = "https://ai-chat-widget-api-dpok.onrender.com/widget.js";
-const SITE_ID = "XmxUlSNoFOtToQxL";
+const SITE_ID = "pR-6F2Z5OvMvoms8";
 
 function teardownPublicChatWidget() {
   document.getElementById(SCRIPT_ID)?.remove();

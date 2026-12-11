@@ -64,6 +64,28 @@ async function signFileParts(
   return signed.filter((part): part is NonNullable<typeof part> => Boolean(part));
 }
 
+/** Machine-readable paths so tools like analyze_outfit can use chat uploads. */
+function attachmentToolHint(
+  attachments: Array<{
+    id?: string;
+    storage_path: string;
+    mime_type: string;
+    filename?: string;
+  }>,
+): string | null {
+  if (!attachments.length) return null;
+  const lines = attachments.map((attachment, index) => {
+    const filename = attachment.filename || "image.jpg";
+    const id = attachment.id || `attachment-${index + 1}`;
+    return `- id=${id}; attachment_storage_path=${attachment.storage_path}; mime_type=${attachment.mime_type}; filename=${filename}`;
+  });
+  return [
+    "[Chat attachments for tools]",
+    ...lines,
+    "When the user wants Analyze / outfit scoring, call analyze_outfit with attachment_storage_path (and mime_type/filename when available).",
+  ].join("\n");
+}
+
 function extractText(message: UIMessage) {
   return message.parts
     .filter((part) => part.type === "text")
@@ -130,10 +152,14 @@ export async function POST(request: Request) {
   );
 
   const uiMessages: UIMessage[] = [];
-  for (const { row, fileParts } of signedByRow) {
+  for (const { row, attachments, fileParts } of signedByRow) {
     const parts: UIMessage["parts"] = [];
     if (row.content?.trim()) {
       parts.push({ type: "text", text: row.content });
+    }
+    const hint = attachmentToolHint(attachments);
+    if (hint) {
+      parts.push({ type: "text", text: hint });
     }
     parts.push(...fileParts);
     if (!parts.length) continue;
@@ -158,6 +184,10 @@ export async function POST(request: Request) {
     const parts: UIMessage["parts"] = [];
     if (latestText) {
       parts.push({ type: "text", text: latestText });
+    }
+    const hint = attachmentToolHint(latestAttachments);
+    if (hint) {
+      parts.push({ type: "text", text: hint });
     }
     parts.push(...fileParts);
     if (parts.length) {

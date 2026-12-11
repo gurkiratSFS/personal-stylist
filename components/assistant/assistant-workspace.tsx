@@ -8,6 +8,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
@@ -31,6 +32,7 @@ import {
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { buttonVariants } from "@/components/ui/button";
 import { DRAFT_CONVERSATION_ID } from "@/lib/assistant/constants";
+import { APP_NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 type StoredMessage = {
@@ -128,6 +130,94 @@ function toolImageUrls(...sources: unknown[]) {
   const urls: string[] = [];
   for (const source of sources) collectImageUrls(source, urls);
   return [...new Set(urls)].slice(0, 8);
+}
+
+type ActionLink = { href: string; label: string };
+
+function labelForHref(href: string, fallback = "Open page") {
+  const path = href.split("?")[0];
+  const item = APP_NAV_ITEMS.find(
+    (entry) => path === entry.href || path.startsWith(`${entry.href}/`),
+  );
+  return item?.label || fallback;
+}
+
+function pushActionLink(into: ActionLink[], href: string, label?: string) {
+  if (!href.startsWith("/")) return;
+  if (into.some((link) => link.href === href)) return;
+  into.push({
+    href,
+    label: label?.trim() || labelForHref(href),
+  });
+}
+
+/** Navigation / Analyze CTAs from tool outputs (never auto-route). */
+function actionLinksFromTools(...sources: unknown[]): ActionLink[] {
+  const links: ActionLink[] = [];
+
+  function visit(value: unknown) {
+    if (!value) return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+      return;
+    }
+    if (typeof value !== "object") return;
+    const record = value as Record<string, unknown>;
+    const output =
+      record.output && typeof record.output === "object"
+        ? (record.output as Record<string, unknown>)
+        : record;
+    const href = typeof output.href === "string" ? output.href : null;
+    const ok = output.ok !== false;
+    if (href && ok) {
+      if (output.offerNavigation === true || output.navigate === true) {
+        pushActionLink(
+          links,
+          href,
+          typeof output.label === "string" ? output.label : undefined,
+        );
+      } else if (
+        typeof output.status === "string" &&
+        output.status === "queued"
+      ) {
+        pushActionLink(links, href, "Open Analyze");
+      } else if (
+        typeof record.toolName === "string" &&
+        (record.toolName === "navigate_to_page" ||
+          record.toolName === "analyze_outfit")
+      ) {
+        pushActionLink(
+          links,
+          href,
+          record.toolName === "analyze_outfit"
+            ? "Open Analyze"
+            : typeof output.label === "string"
+              ? output.label
+              : undefined,
+        );
+      } else if (
+        typeof record.type === "string" &&
+        (record.type.includes("navigate_to_page") ||
+          record.type.includes("analyze_outfit"))
+      ) {
+        pushActionLink(
+          links,
+          href,
+          record.type.includes("analyze_outfit")
+            ? "Open Analyze"
+            : typeof output.label === "string"
+              ? output.label
+              : undefined,
+        );
+      }
+    }
+    for (const nested of Object.values(record)) {
+      if (nested && typeof nested === "object") visit(nested);
+    }
+  }
+
+  for (const source of sources) visit(source);
+  return links;
 }
 
 export function AssistantWorkspace({
@@ -418,6 +508,7 @@ export function AssistantWorkspace({
       let assembled = "";
       let streamError: string | null = null;
       const tools = new Set<string>();
+      const actionLinks: ActionLink[] = [];
 
       while (true) {
         const { done, value } = await reader.read();
@@ -439,7 +530,14 @@ export function AssistantWorkspace({
               errorText?: string;
               error?: string;
               toolName?: string;
-              output?: { navigate?: boolean; href?: string };
+              output?: {
+                navigate?: boolean;
+                offerNavigation?: boolean;
+                href?: string;
+                label?: string;
+                status?: string;
+                ok?: boolean;
+              };
             };
             if (
               event.type === "error" ||
@@ -474,15 +572,24 @@ export function AssistantWorkspace({
                 event.type.replace(/^tool-/, "").replace(/-/g, " ");
               tools.add(name.replace(/_/g, " "));
               setToolStatus([...tools]);
-              if (event.output?.navigate && event.output.href) {
-                router.push(event.output.href);
+              const output = event.output;
+              if (output?.href && output.ok !== false) {
+                if (output.offerNavigation || output.navigate) {
+                  pushActionLink(actionLinks, output.href, output.label);
+                } else if (output.status === "queued") {
+                  pushActionLink(actionLinks, output.href, "Open Analyze");
+                } else if (
+                  event.toolName === "navigate_to_page" ||
+                  event.type.includes("navigate_to_page")
+                ) {
+                  pushActionLink(actionLinks, output.href, output.label);
+                } else if (
+                  event.toolName === "analyze_outfit" ||
+                  event.type.includes("analyze_outfit")
+                ) {
+                  pushActionLink(actionLinks, output.href, "Open Analyze");
+                }
               }
-            } else if (
-              event.type === "tool-output-available" &&
-              event.output?.navigate &&
-              event.output.href
-            ) {
-              router.push(event.output.href);
             }
           } catch {
             // ignore malformed sse chunks
@@ -508,6 +615,12 @@ export function AssistantWorkspace({
           content: assembled,
           attachments: [],
           tool_calls: [...tools].map((name) => ({ toolName: name })),
+          tool_results: actionLinks.map((link) => ({
+            offerNavigation: true,
+            href: link.href,
+            label: link.label,
+            ok: true,
+          })),
           created_at: new Date().toISOString(),
         },
       ]);
@@ -694,6 +807,12 @@ export function AssistantWorkspace({
                       url,
                       alt: "Suggested image",
                     }));
+              const actionLinks = isUser
+                ? []
+                : actionLinksFromTools(
+                    message.tool_calls,
+                    message.tool_results,
+                  );
               return (
                 <article
                   key={message.id}
@@ -740,6 +859,22 @@ export function AssistantWorkspace({
                           >
                             Image attached
                           </span>
+                        ))}
+                      </div>
+                    ) : null}
+                    {actionLinks.length ? (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {actionLinks.map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            className={cn(
+                              buttonVariants({ size: "sm" }),
+                              "no-underline",
+                            )}
+                          >
+                            {link.label}
+                          </Link>
                         ))}
                       </div>
                     ) : null}
