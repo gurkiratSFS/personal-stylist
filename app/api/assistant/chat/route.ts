@@ -11,6 +11,11 @@ import {
   type ChatAttachment,
 } from "@/lib/assistant/service";
 import { toUserFacingAiError } from "@/lib/ai/user-facing-errors";
+import {
+  isSoftAssistantError,
+  softAssistantChatCopy,
+  toolNamesFromParts,
+} from "@/lib/assistant/soft-reply";
 import { getOptionalUser } from "@/lib/auth/session";
 import { isChatConfigured } from "@/lib/env";
 
@@ -214,9 +219,14 @@ export async function POST(request: Request) {
       uiMessages,
     });
 
+    let streamFailure: string | null = null;
+
     return result.toUIMessageStreamResponse({
       originalMessages: uiMessages,
-      onError: (error) => friendlyAiError(error),
+      onError: (error) => {
+        streamFailure = friendlyAiError(error);
+        return streamFailure;
+      },
       onFinish: async ({ responseMessage, isAborted }) => {
         const text = extractText(responseMessage);
         const toolCalls: Array<Record<string, unknown>> = [];
@@ -233,27 +243,55 @@ export async function POST(request: Request) {
           }
         }
 
-        const content =
+        const toolNames = toolNamesFromParts(
+          responseMessage.parts as Array<{ type?: string; toolName?: string }>,
+        );
+
+        let softToolErrorText: string | null = null;
+        for (const part of toolResults) {
+          const output =
+            part && typeof part === "object" && "output" in part
+              ? (part.output as Record<string, unknown>)
+              : (part as Record<string, unknown>);
+          if (
+            output &&
+            output.ok === false &&
+            typeof output.error === "string" &&
+            isSoftAssistantError(output.error)
+          ) {
+            softToolErrorText = output.error;
+            break;
+          }
+        }
+
+        const softFallback =
+          softToolErrorText || streamFailure
+            ? softAssistantChatCopy(
+                softToolErrorText || streamFailure || "",
+                toolNames,
+              )
+            : null;
+
+        let content =
           text ||
           (isAborted
             ? "Reply was interrupted."
-            : toolResults.length
-              ? "Finished the requested actions."
-              : "");
+            : softFallback ||
+              (toolResults.length
+                ? "Finished the requested actions."
+                : ""));
 
         if (!content) {
-          // Stream may have already sent an error event; avoid "(no text)" ghosts.
-          await appendMessage(user.id, {
-            conversation_id: conversation.id,
-            role: "assistant",
-            content:
-              "I couldn't generate a reply. Check the error above or your VISION_PROVIDER API key, then try again.",
-            attachments: [],
-            tool_calls: toolCalls,
-            tool_results: toolResults,
-          });
-          return;
+          content = softAssistantChatCopy(
+            "I couldn’t generate a reply just now.",
+            toolNames,
+          );
         }
+
+        const draftsLink =
+          Boolean(softFallback) &&
+          (toolNames.some((name) => /analyze/i.test(name)) ||
+            Boolean(softToolErrorText));
 
         await appendMessage(user.id, {
           conversation_id: conversation.id,
@@ -261,7 +299,17 @@ export async function POST(request: Request) {
           content,
           attachments: [],
           tool_calls: toolCalls,
-          tool_results: toolResults,
+          tool_results: draftsLink
+            ? [
+                ...toolResults,
+                {
+                  offerNavigation: true,
+                  href: "/analyze/uploads",
+                  label: "View drafts",
+                  ok: true,
+                },
+              ]
+            : toolResults,
         });
       },
     });

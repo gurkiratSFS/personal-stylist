@@ -32,6 +32,10 @@ import {
 import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { buttonVariants } from "@/components/ui/button";
 import { DRAFT_CONVERSATION_ID } from "@/lib/assistant/constants";
+import {
+  isSoftAssistantError,
+  softAssistantChatCopy,
+} from "@/lib/assistant/soft-reply";
 import { APP_NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -169,7 +173,7 @@ function actionLinksFromTools(...sources: unknown[]): ActionLink[] {
         : record;
     const href = typeof output.href === "string" ? output.href : null;
     const ok = output.ok !== false;
-    if (href && ok) {
+    if (href && (ok || output.offerNavigation === true)) {
       if (output.offerNavigation === true || output.navigate === true) {
         pushActionLink(
           links,
@@ -573,7 +577,10 @@ export function AssistantWorkspace({
               tools.add(name.replace(/_/g, " "));
               setToolStatus([...tools]);
               const output = event.output;
-              if (output?.href && output.ok !== false) {
+              if (
+                output?.href &&
+                (output.ok !== false || output.offerNavigation)
+              ) {
                 if (output.offerNavigation || output.navigate) {
                   pushActionLink(actionLinks, output.href, output.label);
                 } else if (output.status === "queued") {
@@ -587,7 +594,11 @@ export function AssistantWorkspace({
                   event.toolName === "analyze_outfit" ||
                   event.type.includes("analyze_outfit")
                 ) {
-                  pushActionLink(actionLinks, output.href, "Open Analyze");
+                  pushActionLink(
+                    actionLinks,
+                    output.href,
+                    output.label || "Open Analyze",
+                  );
                 }
               }
             }
@@ -597,13 +608,36 @@ export function AssistantWorkspace({
         }
       }
 
+      const toolNameList = [...tools];
+      let replyText = assembled.trim();
+
+      // Soft failures (quota/busy) belong in the chat bubble, not the red banner.
       if (streamError) {
-        throw new Error(streamError);
+        if (replyText || isSoftAssistantError(streamError)) {
+          if (!replyText) {
+            replyText = softAssistantChatCopy(streamError, toolNameList);
+          }
+          if (
+            toolNameList.some((name) => /analyze/i.test(name)) &&
+            isSoftAssistantError(streamError)
+          ) {
+            pushActionLink(actionLinks, "/analyze/uploads", "View drafts");
+          }
+          streamError = null;
+        } else {
+          throw new Error(streamError);
+        }
       }
-      if (!assembled.trim() && tools.size === 0) {
+
+      if (!replyText && tools.size === 0) {
         throw new Error(
           "No reply came back. Check the API key for your VISION_PROVIDER and try again.",
         );
+      }
+
+      if (!replyText && tools.size > 0) {
+        replyText =
+          "I finished the requested actions. Use the button below if you want to open that section.";
       }
 
       // Keep the reply on screen while refresh hydrates the saved message.
@@ -612,9 +646,9 @@ export function AssistantWorkspace({
         {
           id: `local-assistant-${crypto.randomUUID()}`,
           role: "assistant",
-          content: assembled,
+          content: replyText,
           attachments: [],
-          tool_calls: [...tools].map((name) => ({ toolName: name })),
+          tool_calls: toolNameList.map((name) => ({ toolName: name })),
           tool_results: actionLinks.map((link) => ({
             offerNavigation: true,
             href: link.href,
@@ -639,13 +673,34 @@ export function AssistantWorkspace({
       }
       const aborted =
         err instanceof DOMException && err.name === "AbortError";
-      setError(
-        aborted
-          ? "Failed to save your message."
-          : err instanceof Error
-            ? err.message
-            : "Something went wrong.",
-      );
+      const rawMessage =
+        err instanceof Error ? err.message : "Something went wrong.";
+
+      // Last resort: still prefer a chat sentence for soft AI limits.
+      if (!aborted && persistSucceeded && isSoftAssistantError(rawMessage)) {
+        setLocalMessages((prev) => [
+          ...prev,
+          {
+            id: `local-assistant-${crypto.randomUUID()}`,
+            role: "assistant",
+            content: softAssistantChatCopy(rawMessage, []),
+            attachments: [],
+            tool_calls: [],
+            tool_results: [
+              {
+                offerNavigation: true,
+                href: "/analyze/uploads",
+                label: "View drafts",
+                ok: true,
+              },
+            ],
+            created_at: new Date().toISOString(),
+          },
+        ]);
+        setError(null);
+      } else {
+        setError(aborted ? "Failed to save your message." : rawMessage);
+      }
       setBusy(false);
       setStreamingText("");
       setToolStatus([]);

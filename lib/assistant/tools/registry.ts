@@ -1,6 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 
+import { toUserFacingAiError } from "@/lib/ai/user-facing-errors";
 import {
   analyzeChatAttachmentAsOutfit,
   compareProductsForUser,
@@ -9,6 +10,7 @@ import {
   searchTrendVideosForUser,
   searchTrendsForUser,
 } from "@/lib/assistant/tools/domain-helpers";
+import { toUserFacingAnalysisError } from "@/lib/outfits/errors";
 import {
   getColorProfileForUser,
   listGarmentSuggestions,
@@ -93,7 +95,8 @@ export type AssistantToolName = (typeof ASSISTANT_TOOL_NAMES)[number];
 function toolError(error: unknown) {
   return {
     ok: false as const,
-    error: error instanceof Error ? error.message : "Tool failed.",
+    soft: true as const,
+    error: toUserFacingAiError(error),
   };
 }
 
@@ -145,7 +148,21 @@ export function createAssistantTools(userId: string) {
             label: "Open Analyze",
           };
         } catch (error) {
-          return toolError(error);
+          const rawMessage =
+            error instanceof Error
+              ? error.message
+              : typeof error === "string"
+                ? error
+                : null;
+          return {
+            ok: false as const,
+            soft: true as const,
+            error: toUserFacingAnalysisError(rawMessage ?? "analysis_failed"),
+            href: "/analyze/uploads",
+            label: "View drafts",
+            offerNavigation: true,
+            hint: "The upload may still be in Analyze drafts / Needs attention. Tell the user calmly in chat (not as an error banner) and invite them to retry from there.",
+          };
         }
       },
     }),
