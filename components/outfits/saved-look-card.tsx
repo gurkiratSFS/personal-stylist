@@ -20,7 +20,7 @@ export function SavedLookCard({
 }) {
   return (
     <article className="overflow-hidden rounded-[1.3rem] border border-border bg-card">
-      <Link href={href} className="relative block aspect-[3/4] bg-mist">
+      <Link href={href} className="relative block h-44 bg-mist sm:h-48">
         {signedUrl ? (
           <Image
             src={signedUrl}
@@ -42,7 +42,9 @@ export function SavedLookCard({
             ? labelFor(OUTFIT_OCCASIONS, occasion)
             : "Occasion unspecified"}
         </p>
-        {notes ? <p className="text-sm text-muted-foreground">{notes}</p> : null}
+        {notes ? (
+          <p className="line-clamp-2 text-sm text-muted-foreground">{notes}</p>
+        ) : null}
         <Link href={href} className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
           Open
         </Link>

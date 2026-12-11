@@ -27,12 +27,16 @@ export default async function AnalyzePage() {
   const user = await requireUser();
   const visionReady = isVisionConfigured();
   const [analyses, saved, uploads, activeJob, wardrobeItems] = await Promise.all([
-    listRecentAnalyses(user.id, 6),
+    listRecentAnalyses(user.id, 40),
     listSavedLooks(user.id),
     listOutfitUploadsNeedingAttention(user.id, 12),
     findActiveOutfitAnalysisJob(user.id),
     listWardrobeItems(user.id),
   ]);
+  const recentAnalyses = analyses.slice(0, 6);
+  const analysisByOutfit = new Map(
+    analyses.map((item) => [item.outfit_id, item.id]),
+  );
   const readyWardrobeCount = wardrobeItems.filter(
     (item) => item.status === "ready",
   ).length;
@@ -144,7 +148,7 @@ export default async function AnalyzePage() {
             View all
           </Link>
         </div>
-        {analyses.length === 0 ? (
+        {recentAnalyses.length === 0 ? (
           <OutfitEmptyState
             title="No analyses yet"
             body={
@@ -157,7 +161,7 @@ export default async function AnalyzePage() {
           />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {analyses.map((item) => (
+            {recentAnalyses.map((item) => (
               <Link
                 key={item.id}
                 href={`/analyze/${item.id}`}
@@ -207,16 +211,19 @@ export default async function AnalyzePage() {
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {saved.slice(0, 3).map((item) => (
-              <SavedLookCard
-                key={item.id}
-                title={item.outfits?.title || "Saved look"}
-                occasion={item.outfits?.occasion ?? null}
-                signedUrl={item.signedUrl}
-                href="/analyze/saved"
-                notes={item.notes}
-              />
-            ))}
+            {saved.slice(0, 3).map((item) => {
+              const analysisId = analysisByOutfit.get(item.outfit_id);
+              return (
+                <SavedLookCard
+                  key={item.id}
+                  title={item.outfits?.title || "Saved look"}
+                  occasion={item.outfits?.occasion ?? null}
+                  signedUrl={item.signedUrl}
+                  href={analysisId ? `/analyze/${analysisId}` : "/analyze/history"}
+                  notes={item.notes}
+                />
+              );
+            })}
           </div>
         )}
       </section>
